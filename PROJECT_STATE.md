@@ -37,6 +37,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch154, temuan validasi run 2 dan ringkasan run baru.
-- **STATUS:** selesai, `NOT_VERIFIED` (belum dikompilasi). SpotBugs belum pernah berjalan pada kelas aplikasi.
-- **BERIKUTNYA:** baca laporan CI Batch154; triase temuan SpotBugs bila ada. `lint.xml` mengabaikan 5 isu (alasan di berkasnya).
+- **FITUR/BUG:** Batch155, kegagalan unduh dependensi (run 273 dan 274) sesudah Batch154.
+- **STATUS:** mirror ditambahkan, `NOT_VERIFIED`. Kode Batch154 juga belum pernah dikompilasi.
+- **BERIKUTNYA:** baca hasil CI Batch155; triase galat kompilasi dan temuan SpotBugs bila ada.

@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch155 — 2026-12-23 · Mirror Maven Central</b></summary>
+
+- Mirror Google untuk Maven Central didahulukan di kedua `settings.gradle.kts`, karena run 273 dan 274 gagal saat mengunduh dependensi.
+
+</details>
+
+<details>
 <summary><b>Batch154 — 2026-12-23 · Perbaikan temuan validasi dan ringkasan baru</b></summary>
 
 - detekt: pengecualian dicatat ke log; tangkapan luas yang disengaja diberi `@Suppress`; `!!` dan cast tidak aman dihapus.
