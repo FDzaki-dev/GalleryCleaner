@@ -3,6 +3,15 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch152 — 2026-12-23 · Dua workflow paralel</b></summary>
+
+- Build APK kini khusus membangun dan menerbitkan; APK dan catatan rilis disiapkan paralel.
+- Gerbang validasi baru: lint, detekt, SpotBugs, ArchUnit, uji unit, dan assembleDebug menghasilkan satu `laporan-untuk-claude.txt`.
+- Tidak ada perubahan pada aplikasi.
+
+</details>
+
+<details>
 <summary><b>Batch151 — 2026-12-23 · Perapian repositori</b></summary>
 
 - README baru dengan tabel pintasan dan bagian yang dapat diciutkan.

@@ -1,5 +1,6 @@
 name: Build APK
 
+# Khusus membangun dan menerbitkan APK. Validasi ada di android-artifact.yml.
 on:
   push:
     branches: ["main", "master"]
@@ -7,11 +8,18 @@ on:
 
 permissions:
   contents: write
+  actions: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
-  build:
-    runs-on: ubuntu-latest
-
+  # Fan-out: APK dan catatan rilis disiapkan paralel.
+  apk:
+    name: Bangun APK
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
     steps:
       - name: Ambil kode
         uses: actions/checkout@v4
@@ -30,7 +38,12 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
-          cache: gradle
+
+      - name: Siapkan Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "9.8.0"
+          cache-read-only: ${{ github.event_name != 'workflow_dispatch' }}
 
       - name: Siapkan Android SDK
         uses: android-actions/setup-android@v3
@@ -90,7 +103,7 @@ jobs:
           }
 
           set +e
-          gradle --no-daemon --stacktrace assembleRelease 2>&1 | tee "$LOG_FILE"
+          gradle --no-daemon --no-build-cache --stacktrace assembleRelease 2>&1 | tee "$LOG_FILE"
           BUILD_STATUS=${PIPESTATUS[0]}
           set -e
           exit "$BUILD_STATUS"
@@ -157,28 +170,35 @@ jobs:
 
           echo "OUT_NAME=$OUT_NAME" >> "$GITHUB_ENV"
 
-      - name: Unggah APK
+      - name: Unggah APK antara
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ env.OUT_NAME }}
+          name: lf-part-apk
           path: app/build/outputs/apk/release/${{ env.OUT_NAME }}
+          retention-days: 1
           if-no-files-found: error
+          overwrite: true
 
-      # Cegah rilis usang: batalkan bila main sudah bergerak sejak run ini dipicu.
-      - name: Cegah rilis usang
-        if: github.ref_name == 'main'
+      - name: Ringkasan bila gagal
+        if: failure()
         run: |
-          set -euo pipefail
+          {
+            echo "<details>"
+            echo "<summary>❌ Build gagal · run #${GITHUB_RUN_NUMBER}</summary>"
+            echo ""
+            echo "Log: artifact \`${LOG_FILE}\`"
+            echo ""
+            echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"
 
-          git fetch origin main
-          LATEST_MAIN="$(git rev-parse origin/main)"
-
-          if [ "$GITHUB_SHA" != "$LATEST_MAIN" ]; then
-            echo "::error::Run usang: dipicu oleh $GITHUB_SHA, tetapi origin/main sudah di $LATEST_MAIN. Rilis dibatalkan."
-            exit 1
-          fi
-
-          echo "Sesuai origin/main ($LATEST_MAIN), aman diterbitkan."
+  catatan:
+    name: Susun catatan rilis
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       # Catatan rilis dari pesan commit sejak tag terakhir. Lima butir pertama selalu terlihat
       # (dibaca UpdateChecker.kt); sisanya diciutkan.
@@ -188,7 +208,7 @@ jobs:
 
           PREV_TAG="$(git describe --tags --abbrev=0 2>/dev/null || true)"
           NEW_TAG="v1.0.${GITHUB_RUN_NUMBER}"
-          NOTES_FILE="$RUNNER_TEMP/release_notes.md"
+          NOTES_FILE="$RUNNER_TEMP/catatan-rilis.md"
 
           if [ -n "$PREV_TAG" ]; then
             RANGE=("${PREV_TAG}..HEAD")
@@ -224,7 +244,49 @@ jobs:
             echo "#### $LINKS"
           } > "$NOTES_FILE"
 
-          echo "NOTES_FILE=$NOTES_FILE" >> "$GITHUB_ENV"
+
+      - name: Unggah catatan antara
+        uses: actions/upload-artifact@v4
+        with:
+          name: lf-part-catatan
+          path: ${{ runner.temp }}/catatan-rilis.md
+          retention-days: 1
+          if-no-files-found: error
+          overwrite: true
+
+  # Fan-in: terbitkan hanya bila kedua cabang berhasil.
+  terbitkan:
+    name: Terbitkan rilis
+    needs: [apk, catatan]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Ambil kode
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      # Cegah rilis usang: batalkan bila main sudah bergerak sejak run ini dipicu.
+      - name: Cegah rilis usang
+        if: github.ref_name == 'main'
+        run: |
+          set -euo pipefail
+
+          git fetch origin main
+          LATEST_MAIN="$(git rev-parse origin/main)"
+
+          if [ "$GITHUB_SHA" != "$LATEST_MAIN" ]; then
+            echo "::error::Run usang: dipicu oleh $GITHUB_SHA, tetapi origin/main sudah di $LATEST_MAIN. Rilis dibatalkan."
+            exit 1
+          fi
+
+          echo "Sesuai origin/main ($LATEST_MAIN), aman diterbitkan."
+
+      - name: Unduh hasil antara
+        uses: actions/download-artifact@v4
+        with:
+          pattern: lf-part-*
+          merge-multiple: true
+          path: rilis
 
       - name: Terbitkan rilis
         id: release
@@ -233,129 +295,27 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: GalleryCleaner v1.0.${{ github.run_number }}
-          body_path: ${{ env.NOTES_FILE }}
-          files: app/build/outputs/apk/release/${{ env.OUT_NAME }}
+          body_path: rilis/catatan-rilis.md
+          files: rilis/*.apk
+          fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Ringkasan run yang singkat; tidak boleh menggagalkan build.
-      - name: Ringkasan run
-        if: always()
-        run: |
-          {
-            echo "### ${{ job.status == 'success' && '✅ Berhasil' || '❌ Gagal' }} · Snaply run #${GITHUB_RUN_NUMBER}"
-            REPO_URL="https://github.com/${GITHUB_REPOSITORY}"
-            RELEASE_URL="${{ steps.release.outputs.url }}"
-            if [ -n "$RELEASE_URL" ]; then
-              echo "[⬇️ Unduh APK]($RELEASE_URL) · [Riwayat perubahan]($REPO_URL/blob/main/CHANGELOG.md) · [Semua rilis]($REPO_URL/releases)"
-            fi
-            echo ""
-            echo "<details>"
-            echo "<summary>Rincian</summary>"
-            echo ""
-            echo "- Commit: \`${GITHUB_SHA:0:7}\` di \`${GITHUB_REF_NAME}\`"
-            if [ -n "${OUT_NAME:-}" ]; then
-              echo "- APK: \`${OUT_NAME}\` (${APK_SIZE:-ukuran tidak diketahui})"
-            fi
-            if [ "${{ job.status }}" != "success" ] && [ -n "${LOG_FILE:-}" ]; then
-              echo "- Log build: artifact \`${LOG_FILE}\`"
-            fi
-            echo ""
-            echo "</details>"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  # Analisis statis terpisah, tidak memblokir rilis.
-  static-analysis:
-    name: "Snaply · Analisis statis (detekt + lintDebug)"
-    runs-on: ubuntu-latest
-    continue-on-error: true
-
-    # Nilai tiruan (bukan secret) agar konfigurasi Gradle lolos; job ini tidak menandatangani apa pun.
-    env:
-      RELEASE_KEYSTORE_PATH: /tmp/unused-static-analysis.jks
-      RELEASE_KEYSTORE_PASSWORD: unused
-      RELEASE_KEY_ALIAS: unused
-      RELEASE_KEY_PASSWORD: unused
-
-    steps:
-      - name: Ambil kode
-        uses: actions/checkout@v4
-
-      - name: Siapkan JDK 17
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-          cache: gradle
-
-      - name: Siapkan Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: ''
-
-      - name: Pasang komponen Android SDK
-        run: |
-          sdkmanager "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
-
-      - name: detekt (tidak memblokir)
-        run: |
-          cd tools/static-analysis
-          gradle --no-daemon --stacktrace detekt 2>&1 | tee "$RUNNER_TEMP/detekt.log" || true
-
-      - name: lintDebug (tidak memblokir)
-        run: |
-          gradle --no-daemon --stacktrace lintDebug 2>&1 | tee "$RUNNER_TEMP/lint.log" || true
-
-      - name: Susun laporan + penanda Snaply
-        if: always()
-        run: |
-          STAGE="$RUNNER_TEMP/Snaply_static-analysis_run${GITHUB_RUN_NUMBER}"
-          mkdir -p "$STAGE/detekt" "$STAGE/lint" "$STAGE/log"
-          cp -r tools/static-analysis/build/reports/detekt/. "$STAGE/detekt/" 2>/dev/null || true
-          cp app/build/reports/lint-results-debug.* "$STAGE/lint/" 2>/dev/null || true
-          cp "$RUNNER_TEMP/detekt.log" "$RUNNER_TEMP/lint.log" "$STAGE/log/" 2>/dev/null || true
-
-          DETEKT_TXT="tools/static-analysis/build/reports/detekt/detekt.txt"
-          if [ -f "$DETEKT_TXT" ]; then
-            DETEKT_LINE="$(grep -c -E ' - \[.*\] at .*:[0-9]+:[0-9]+' "$DETEKT_TXT" || true) temuan"
-          else
-            DETEKT_LINE="laporan tidak terbentuk — lihat log/detekt.log"
-          fi
-          LINT_XML="app/build/reports/lint-results-debug.xml"
-          if [ -f "$LINT_XML" ]; then
-            LINT_LINE="$(grep -c 'severity="Error"' "$LINT_XML" || true) error, $(grep -c 'severity="Warning"' "$LINT_XML" || true) warning, $(grep -c 'severity="Fatal"' "$LINT_XML" || true) fatal"
-          else
-            LINT_LINE="laporan tidak terbentuk — lihat log/lint.log"
-          fi
-
-          {
-            echo "PROYEK    : Snaply"
-            echo "JENIS     : Laporan analisis statis (detekt + lintDebug), NON-BLOCKING"
-            echo "REPO      : ${GITHUB_REPOSITORY} (nama repositori bukan nama aplikasi)"
-            echo "RUN       : #${GITHUB_RUN_NUMBER} (attempt ${GITHUB_RUN_ATTEMPT})"
-            echo "BRANCH    : ${GITHUB_REF_NAME}"
-            echo "COMMIT    : ${GITHUB_SHA}"
-            echo "WAKTU     : $(date -u '+%Y-%m-%d %H:%M:%S') UTC"
-            echo "detekt    : ${DETEKT_LINE}"
-            echo "lintDebug : ${LINT_LINE}"
-          } > "$STAGE/SNAPLY.txt"
-
-          {
-            echo "<details>"
-            echo "<summary>🔎 Analisis statis · detekt: ${DETEKT_LINE} · lint: ${LINT_LINE}</summary>"
-            echo ""
-            echo "- Artifact: \`Snaply_static-analysis-reports_run${GITHUB_RUN_NUMBER}\`"
-            echo "- [Panduan](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/ANALISIS_STATIS.md)"
-            echo ""
-            echo "</details>"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Unggah laporan analisis statis (Snaply)
-        if: always()
+      - name: Unggah APK
+        id: unggah
         uses: actions/upload-artifact@v4
         with:
-          name: Snaply_static-analysis-reports_run${{ github.run_number }}
-          path: ${{ runner.temp }}/Snaply_static-analysis_run${{ github.run_number }}
-          if-no-files-found: warn
+          name: GalleryCleaner-v1.0.${{ github.run_number }}.apk
+          path: rilis/*.apk
+          if-no-files-found: error
+          overwrite: true
+
+      - name: Lini masa dan bersih-bersih
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          {
+            echo "### ✅ Rilis v1.0.${GITHUB_RUN_NUMBER}"
+            echo "[⬇️ Unduh APK](${{ steps.release.outputs.url }}) · [Riwayat perubahan](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md)"
+          } >> "$GITHUB_STEP_SUMMARY"
+          bash .github/scripts/lini-masa.sh hapus

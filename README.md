@@ -17,7 +17,7 @@
 | Aplikasi | Pengembangan | Dokumentasi |
 |---|---|---|
 | [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) | [Status build](https://github.com/FDzaki-dev/GalleryCleaner/actions/workflows/build.yml) | [Pusat dokumentasi](docs/README.md) |
-| [Semua rilis](https://github.com/FDzaki-dev/GalleryCleaner/releases) | [Jalankan build manual](https://github.com/FDzaki-dev/GalleryCleaner/actions/workflows/build.yml) | [Riwayat perubahan](CHANGELOG.md) |
+| [Semua rilis](https://github.com/FDzaki-dev/GalleryCleaner/releases) | [Gerbang validasi](https://github.com/FDzaki-dev/GalleryCleaner/actions/workflows/android-artifact.yml) | [Riwayat perubahan](CHANGELOG.md) |
 | [Laporkan masalah](https://github.com/FDzaki-dev/GalleryCleaner/issues/new) | [Riwayat commit](https://github.com/FDzaki-dev/GalleryCleaner/commits/main) | [Status proyek](PROJECT_STATE.md) |
 | [Daftar masalah](https://github.com/FDzaki-dev/GalleryCleaner/issues) | [Secrets penandatanganan](https://github.com/FDzaki-dev/GalleryCleaner/settings/secrets/actions) | [Peta jalan](docs/PETA_JALAN.md) |
 
@@ -53,7 +53,7 @@ APK dibangun otomatis oleh GitHub Actions pada setiap push ke `main`; tidak perl
 ├── tools/static-analysis/  Build terpisah untuk detekt
 ├── docs/                   Panduan dan peta jalan
 │   └── arsip/              Catatan lama (tidak diperbarui)
-├── .github/workflows/      Otomatisasi build dan rilis
+├── .github/                Workflow build, gerbang validasi, dan skripnya
 ├── CHANGELOG.md            Riwayat perubahan
 └── PROJECT_STATE.md        Status dan titik lanjut pekerjaan
 ```

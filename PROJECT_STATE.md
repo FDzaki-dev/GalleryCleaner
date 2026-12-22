@@ -12,14 +12,15 @@
 - Tiap sesi tampilkan batch terbaru beserta 1–2 baris pembaruan.
 - Validasi hanya dari lintDebug dan detekt di CI; jangan mengklaim sudah diuji di perangkat.
 - Dokumentasi aktif ditulis dalam bahasa Indonesia.
-- Aset terlindungi: berkas Gradle, `AndroidManifest.xml`, `.github/workflows/build.yml`, `.gitignore`, keystore (lewat secrets).
+- Aset terlindungi: berkas Gradle, `AndroidManifest.xml`, `.github/workflows/build.yml`, `.github/workflows/android-artifact.yml`, `.gitignore`, keystore (lewat secrets).
 - `UpdateChecker.kt` membaca isi catatan rilis: baris berawalan `#` dan `**Full Changelog` diabaikan, lima baris pertama ditampilkan. Blok `<details>` hanya boleh muncul setelah lima butir.
 
 <details>
 <summary><b>Fakta terverifikasi</b></summary>
 
 - Batch150 belum diverifikasi lewat CI menurut catatan terakhir.
-- Batch151 (dokumentasi, `build.yml`, satu komentar di `app/build.gradle.kts`): YAML dan skrip shell diperiksa lokal; belum dijalankan di CI.
+- Batch151–152 (dokumentasi dan CI): YAML dan skrip shell diperiksa lokal; Gradle gerbang validasi, SpotBugs, dan ArchUnit belum pernah dijalankan.
+- CI memakai Gradle 9.8.0 yang dipatok, `ubuntu-24.04`; cache hanya ditulis pada jalankan manual.
 - Komentar kode Kotlin/Gradle dan berkas di `docs/arsip/` belum diterjemahkan.
 
 </details>
@@ -36,6 +37,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch151, perapian repositori.
+- **FITUR/BUG:** Batch152, build khusus APK dan gerbang validasi paralel.
 - **STATUS:** selesai, `NOT_VERIFIED` di CI.
-- **BERIKUTNYA:** periksa run CI (catatan rilis dan ringkasan job), lalu baca `SNAPLY.txt` (harapan: 0 lint Error) dan lanjutkan antrean.
+- **BERIKUTNYA:** baca `laporan-untuk-claude.txt` dari run pertama; perbaiki dulu bagian `NOT_VERIFIED` (selain `unit`), baru triase temuan.

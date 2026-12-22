@@ -6,7 +6,7 @@
 |---|---|
 | [Panduan build](PANDUAN_BUILD.md) | Membangun APK dari ponsel atau komputer |
 | [Penandatanganan rilis](PENANDATANGANAN_RILIS.md) | Secrets yang dibutuhkan CI |
-| [Analisis statis](ANALISIS_STATIS.md) | detekt dan lintDebug |
+| [Gerbang validasi](ANALISIS_STATIS.md) | lint, detekt, SpotBugs, ArchUnit, uji, rakit |
 | [Peta jalan](PETA_JALAN.md) | Pekerjaan yang tersisa |
 | [Riwayat perubahan](../CHANGELOG.md) | Perubahan per batch |
 | [Status proyek](../PROJECT_STATE.md) | Aturan dan titik lanjut |
