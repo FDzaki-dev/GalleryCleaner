@@ -13,77 +13,47 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout
+      - name: Ambil kode
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
 
-      # [Batch130] Was previously computed ONLY inside "Build signed release
-      # APK" below — meaning ANY failure before that step (Set up JDK, Set
-      # up Android SDK, Install Android SDK components, Decode keystore)
-      # left env.LOG_FILE unset. "Upload build failure log" further down
-      # unconditionally passes `path: ${{ env.LOG_FILE }}`, and
-      # actions/upload-artifact@v4 treats an EMPTY path input as fatal
-      # ("Input required and not supplied: path") rather than the merely-
-      # missing-file case if-no-files-found already handles gracefully —
-      # so an early failure crashed the upload step too, on top of the
-      # original failure, with the actual error left buried in raw runner
-      # logs instead of surfaced the same way a Gradle failure already is.
-      # Root cause found via logs_94523079153.zip (2026-09-14): Set up
-      # Android SDK died first that run — see the packages: '' fix on that
-      # step below — which is exactly this blind spot in practice, not a
-      # hypothetical. Moved here, right after Checkout (earliest point
-      # `git rev-parse` has a repo to read), so LOG_FILE is a valid, unique,
-      # already-dynamic path (branch/run/attempt/sha — unchanged naming, see
-      # doc below) for the ENTIRE rest of the job, however early it fails.
-      - name: Compute failure-log path
+      # Jalur log kegagalan dihitung paling awal agar tersedia walau langkah berikutnya gagal.
+      - name: Tentukan jalur log kegagalan
         run: |
           SHORT_SHA="$(git rev-parse --short HEAD)"
           echo "LOG_FILE=log-fail_${GITHUB_REF_NAME}_run${GITHUB_RUN_NUMBER}-attempt${GITHUB_RUN_ATTEMPT}_${SHORT_SHA}.log" \
             >> "$GITHUB_ENV"
 
-      - name: Set up JDK 17
+      - name: Siapkan JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
           cache: gradle
 
-      - name: Set up Android SDK
+      - name: Siapkan Android SDK
         uses: android-actions/setup-android@v3
         with:
-          # [Batch130] 2026-09-14: Google removed the legacy 'tools' package
-          # from the SDK repository (external, same-day change — confirmed
-          # against multiple other unrelated projects hitting the identical
-          # break the same day, nothing in our own code/config caused this).
-          # This action's own default `packages` input is
-          # 'tools platform-tools' when left unset, so it tried to fetch the
-          # now-gone 'tools' package and the whole step crashed
-          # (sdkmanager exit 1, "Warning: Failed to find package 'tools'")
-          # before Gradle ever ran — the actual failure in
-          # logs_94523079153.zip. Empty string skips this action's own
-          # package install entirely; safe here because the very next step
-          # ("Install Android SDK components") already explicitly installs
-          # platform-tools plus the exact platform/build-tools this build
-          # needs — nothing was ever depending on THIS step's own default.
+          # Paket bawaan 'tools' sudah dihapus Google; komponen dipasang di langkah berikutnya.
           packages: ''
 
-      - name: Install Android SDK components
+      - name: Pasang komponen Android SDK
         run: |
-          echo "::group::sdkmanager output (verbose — safe to skip unless this step fails)"
+          echo "::group::Keluaran sdkmanager (buka hanya bila gagal)"
           sdkmanager "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
           echo "::endgroup::"
 
-      - name: Decode permanent release keystore
+      - name: Pulihkan keystore rilis
         env:
           RELEASE_KEYSTORE_BASE64: ${{ secrets.RELEASE_KEYSTORE_BASE64 }}
         run: |
           set -euo pipefail
 
           test -n "$RELEASE_KEYSTORE_BASE64" || {
-            echo "::error::RELEASE_KEYSTORE_BASE64 is missing."
+            echo "::error::RELEASE_KEYSTORE_BASE64 belum diisi."
             exit 1
           }
 
@@ -96,7 +66,7 @@ jobs:
           echo "RELEASE_KEYSTORE_PATH=$RUNNER_TEMP/gallerycleaner-release.jks" \
             >> "$GITHUB_ENV"
 
-      - name: Build signed release APK
+      - name: Bangun APK rilis bertanda tangan
         env:
           RELEASE_KEYSTORE_PASSWORD: ${{ secrets.RELEASE_KEYSTORE_PASSWORD }}
           RELEASE_KEY_ALIAS: ${{ secrets.RELEASE_KEY_ALIAS }}
@@ -105,29 +75,27 @@ jobs:
           set -euo pipefail
 
           test -n "$RELEASE_KEYSTORE_PASSWORD" || {
-            echo "::error::RELEASE_KEYSTORE_PASSWORD is missing."
+            echo "::error::RELEASE_KEYSTORE_PASSWORD belum diisi."
             exit 1
           }
 
           test -n "$RELEASE_KEY_ALIAS" || {
-            echo "::error::RELEASE_KEY_ALIAS is missing."
+            echo "::error::RELEASE_KEY_ALIAS belum diisi."
             exit 1
           }
 
           test -n "$RELEASE_KEY_PASSWORD" || {
-            echo "::error::RELEASE_KEY_PASSWORD is missing."
+            echo "::error::RELEASE_KEY_PASSWORD belum diisi."
             exit 1
           }
 
-          # LOG_FILE itself is set by "Compute failure-log path" right
-          # after Checkout (Batch130) — this step only writes into it.
           set +e
           gradle --no-daemon --stacktrace assembleRelease 2>&1 | tee "$LOG_FILE"
           BUILD_STATUS=${PIPESTATUS[0]}
           set -e
           exit "$BUILD_STATUS"
 
-      - name: Upload build failure log
+      - name: Unggah log kegagalan
         if: failure()
         uses: actions/upload-artifact@v4
         with:
@@ -135,7 +103,7 @@ jobs:
           path: ${{ env.LOG_FILE }}
           if-no-files-found: warn
 
-      - name: Verify APK exists and is signed
+      - name: Verifikasi APK dan tanda tangan
         run: |
           set -euo pipefail
 
@@ -146,14 +114,14 @@ jobs:
 
           APK_SIZE="$(du -h "$APK" | cut -f1)"
           echo "APK_SIZE=$APK_SIZE" >> "$GITHUB_ENV"
-          echo "APK size: $APK_SIZE"
+          echo "Ukuran APK: $APK_SIZE"
 
-          echo "Verifying APK signature..."
+          echo "Memverifikasi tanda tangan APK..."
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$APK"
 
-          echo "APK SIGNATURE VERIFIED SUCCESSFULLY"
+          echo "Tanda tangan APK valid."
 
-      - name: Verify versionCode matches GITHUB_RUN_NUMBER (Versioning Lock)
+      - name: Verifikasi kunci versi
         run: |
           set -euo pipefail
 
@@ -165,36 +133,22 @@ jobs:
           BAKED_VERSION_NAME="$(echo "$BADGING" | grep -oP "versionName='\K[^']+")"
           EXPECTED_VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
 
-          echo "Baked into APK -> versionCode=$BAKED_VERSION_CODE versionName=$BAKED_VERSION_NAME"
-          echo "Expected (CI)  -> versionCode=$GITHUB_RUN_NUMBER versionName=$EXPECTED_VERSION_NAME"
+          echo "Di dalam APK -> versionCode=$BAKED_VERSION_CODE versionName=$BAKED_VERSION_NAME"
+          echo "Seharusnya (CI) -> versionCode=$GITHUB_RUN_NUMBER versionName=$EXPECTED_VERSION_NAME"
 
           if [ "$BAKED_VERSION_CODE" != "$GITHUB_RUN_NUMBER" ] || [ "$BAKED_VERSION_NAME" != "$EXPECTED_VERSION_NAME" ]; then
-            echo "::error::Versioning Lock violated — APK's baked-in versionCode/versionName does not match GITHUB_RUN_NUMBER. This is the exact drift (Batch83, AUDIT_GAP.md #15) that once made the APK disagree with its own filename/GitHub Release tag. Check app/build.gradle.kts's versionCode source."
+            echo "::error::Kunci versi dilanggar: versionCode/versionName di APK tidak sama dengan GITHUB_RUN_NUMBER. Periksa app/build.gradle.kts."
             exit 1
           fi
 
-          echo "Versioning Lock OK — APK versionCode/versionName match GITHUB_RUN_NUMBER."
+          echo "Kunci versi sesuai."
 
-      - name: Rename APK
+      # Nama APK mengikuti GITHUB_RUN_NUMBER, sama dengan tag rilis.
+      - name: Ganti nama APK
         run: |
           set -euo pipefail
 
-          # VERSION_NAME used to be "1.0.$(git rev-list --count HEAD)" — a
-          # DIFFERENT counter than the release tag/name just below
-          # ("v1.0.${{ github.run_number }}"). Total commit count and CI
-          # run number drift apart over time (re-runs, workflow_dispatch,
-          # multiple commits batched into one push all bump run_number
-          # without matching 1:1 to commit count), which is exactly why the
-          # APK was showing v1.0.44 while the GitHub Release right next to
-          # it already said v1.0.165 — not a forgotten manual bump, two
-          # independent auto-generated numbers that were never the same
-          # thing. Now both use $GITHUB_RUN_NUMBER, so the APK filename and
-          # the release tag/name always match, by construction, permanently.
           VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
-          # No "-Release" suffix — matches the plain "{App}-v{version}.apk"
-          # convention (e.g. PromptVault-v7.2.0.apk), and the run number
-          # already embedded in VERSION_NAME is what makes each build's
-          # filename unique, the same job "-Release" used to do.
           OUT_NAME="GalleryCleaner-v${VERSION_NAME}.apk"
 
           cp \
@@ -203,32 +157,15 @@ jobs:
 
           echo "OUT_NAME=$OUT_NAME" >> "$GITHUB_ENV"
 
-      - name: Upload signed APK artifact
+      - name: Unggah APK
         uses: actions/upload-artifact@v4
         with:
           name: ${{ env.OUT_NAME }}
           path: app/build/outputs/apk/release/${{ env.OUT_NAME }}
           if-no-files-found: error
 
-      # Section 4 ("GitHub Workflow — Anti-Desync") requires this: if
-      # another push landed on main while THIS run was still building (JDK
-      # setup + SDK download + Gradle assembleRelease above can take
-      # several minutes), origin/main's tip will have moved past the
-      # commit that triggered this run. Publishing anyway would make an
-      # OLDER commit's APK the "latest" GitHub Release, silently regressing
-      # the version users see — the exact desync this guard exists to stop.
-      # Placed here (immediately before the publish step, not earlier) on
-      # purpose: checking right after checkout would only catch a push that
-      # already existed at trigger time, not one that lands *during* this
-      # run's own build — the race window this guard actually needs to
-      # close is between trigger and publish, so the check has to happen as
-      # close to publish as possible. Re-fetches origin/main fresh here
-      # rather than trusting the initial checkout's snapshot, since that
-      # snapshot is from job start and may itself now be behind. Scoped to
-      # `main` only (matches the instruction's literal wording, "tip 'main'
-      # lokal") — the `master` push trigger below is a separate legacy
-      # fallback this guard doesn't reason about.
-      - name: Stale Run Guard (Anti-Desync)
+      # Cegah rilis usang: batalkan bila main sudah bergerak sejak run ini dipicu.
+      - name: Cegah rilis usang
         if: github.ref_name == 'main'
         run: |
           set -euo pipefail
@@ -237,25 +174,15 @@ jobs:
           LATEST_MAIN="$(git rev-parse origin/main)"
 
           if [ "$GITHUB_SHA" != "$LATEST_MAIN" ]; then
-            echo "::error::Stale run — this run was triggered by commit $GITHUB_SHA, but origin/main has since moved to $LATEST_MAIN. A newer push exists; aborting so this run doesn't publish an outdated release."
+            echo "::error::Run usang: dipicu oleh $GITHUB_SHA, tetapi origin/main sudah di $LATEST_MAIN. Rilis dibatalkan."
             exit 1
           fi
 
-          echo "Up to date with origin/main ($LATEST_MAIN) — safe to publish."
+          echo "Sesuai origin/main ($LATEST_MAIN), aman diterbitkan."
 
-      # Batch76 — generate_release_notes: true groups changes by merged PR;
-      # this repo pushes straight to `main` from the Termux scripts (no PR,
-      # ever), so it had nothing to list — every release's body reduced to
-      # just a header + "Full Changelog" line, both of which
-      # UpdateChecker.kt's shortSummary filter (by design) strips, leaving
-      # 0 bullets → the same generic "New release available." fallback on
-      # every single update, not just one. Fix: build the body ourselves
-      # from real commit messages since the previous tag (the person
-      # already writes a meaningful one per push via the Daily Update
-      # script's [Deskripsi Perubahan]) — in the exact `## What's Changed`
-      # / `- <line>` / `**Full Changelog**: <url>` shape UpdateChecker.kt
-      # already expects, so 0 changes needed to that filtering logic.
-      - name: Generate changelog from commits
+      # Catatan rilis dari pesan commit sejak tag terakhir. Lima butir pertama selalu terlihat
+      # (dibaca UpdateChecker.kt); sisanya diciutkan.
+      - name: Susun catatan rilis
         run: |
           set -euo pipefail
 
@@ -263,30 +190,43 @@ jobs:
           NEW_TAG="v1.0.${GITHUB_RUN_NUMBER}"
           NOTES_FILE="$RUNNER_TEMP/release_notes.md"
 
-          # -n 30 (not a `| head` pipe) on purpose: piping git log into
-          # head can SIGPIPE the writer once head's limit is hit, which
-          # `pipefail` above would then treat as a step failure.
           if [ -n "$PREV_TAG" ]; then
-            BULLETS="$(git log "${PREV_TAG}..HEAD" --no-merges --pretty=format:'- %s')"
+            RANGE=("${PREV_TAG}..HEAD")
           else
-            BULLETS="$(git log --no-merges --pretty=format:'- %s' -n 30)"
+            RANGE=(-n 30 HEAD)
           fi
-          if [ -z "$BULLETS" ]; then
-            BULLETS="- No commit messages found for this build."
+          # Judul commit dipotong 100 karakter agar ringkas.
+          git log "${RANGE[@]}" --no-merges --pretty=format:'- %<(100,trunc)%s%n' \
+            | sed -e '/^$/d' -e 's/ *$//' > "$RUNNER_TEMP/butir.txt"
+          if [ ! -s "$RUNNER_TEMP/butir.txt" ]; then
+            echo "- Tidak ada pesan commit untuk build ini." > "$RUNNER_TEMP/butir.txt"
           fi
+          TOTAL="$(wc -l < "$RUNNER_TEMP/butir.txt")"
 
           {
-            echo "## What's Changed"
-            echo "$BULLETS"
-            echo ""
-            if [ -n "$PREV_TAG" ]; then
-              echo "**Full Changelog**: https://github.com/${GITHUB_REPOSITORY}/compare/${PREV_TAG}...${NEW_TAG}"
+            echo "## Yang berubah"
+            sed -n '1,5p' "$RUNNER_TEMP/butir.txt"
+            if [ "$TOTAL" -gt 5 ]; then
+              echo ""
+              echo "<details>"
+              echo "<summary>$((TOTAL - 5)) perubahan lainnya</summary>"
+              echo ""
+              sed -n '6,$p' "$RUNNER_TEMP/butir.txt"
+              echo ""
+              echo "</details>"
             fi
+            echo ""
+            LINKS="[Riwayat perubahan](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md)"
+            if [ -n "$PREV_TAG" ]; then
+              LINKS="$LINKS · [Bandingkan kode](https://github.com/${GITHUB_REPOSITORY}/compare/${PREV_TAG}...${NEW_TAG})"
+            fi
+            # Diawali '#' agar tidak tampil di dialog pembaruan aplikasi.
+            echo "#### $LINKS"
           } > "$NOTES_FILE"
 
           echo "NOTES_FILE=$NOTES_FILE" >> "$GITHUB_ENV"
 
-      - name: Publish GitHub Release
+      - name: Terbitkan rilis
         id: release
         if: github.ref_name == 'main' || github.ref_name == 'master'
         uses: softprops/action-gh-release@v2
@@ -298,50 +238,39 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      # Batch63: everything above this line reports its own result the
-      # usual GitHub Actions way (raw step logs + red ❌/green ✅ per step).
-      # This step doesn't replace that — it's `if: always()` purely to add
-      # a single at-a-glance Markdown card at the top of the run page
-      # ($GITHUB_STEP_SUMMARY), so "did this build succeed, what's the
-      # version, where's the APK/release" doesn't require scrolling raw
-      # logs to answer. Deliberately no `set -euo pipefail`: a hiccup in
-      # this purely-cosmetic step (e.g. `git rev-parse` failing for some
-      # unrelated reason) must never fail an otherwise-successful build.
-      - name: Job summary
+      # Ringkasan run yang singkat; tidak boleh menggagalkan build.
+      - name: Ringkasan run
         if: always()
         run: |
           {
-            echo "## 📦 GalleryCleaner — run #${GITHUB_RUN_NUMBER}"
-            echo ""
-            echo "| | |"
-            echo "|---|---|"
-            echo "| Result | ${{ job.status == 'success' && '✅ Success' || '❌ Failed' }} |"
-            echo "| Commit | \`$(git rev-parse --short HEAD 2>/dev/null || echo unknown)\` on \`${GITHUB_REF_NAME}\` |"
-            if [ -n "${OUT_NAME:-}" ]; then
-              echo "| APK | \`${OUT_NAME}\` (${APK_SIZE:-size unknown}) |"
+            echo "### ${{ job.status == 'success' && '✅ Berhasil' || '❌ Gagal' }} · Snaply run #${GITHUB_RUN_NUMBER}"
+            REPO_URL="https://github.com/${GITHUB_REPOSITORY}"
+            RELEASE_URL="${{ steps.release.outputs.url }}"
+            if [ -n "$RELEASE_URL" ]; then
+              echo "[⬇️ Unduh APK]($RELEASE_URL) · [Riwayat perubahan]($REPO_URL/blob/main/CHANGELOG.md) · [Semua rilis]($REPO_URL/releases)"
             fi
-            if [ -n "${{ steps.release.outputs.url }}" ]; then
-              echo "| Release | ${{ steps.release.outputs.url }} |"
+            echo ""
+            echo "<details>"
+            echo "<summary>Rincian</summary>"
+            echo ""
+            echo "- Commit: \`${GITHUB_SHA:0:7}\` di \`${GITHUB_REF_NAME}\`"
+            if [ -n "${OUT_NAME:-}" ]; then
+              echo "- APK: \`${OUT_NAME}\` (${APK_SIZE:-ukuran tidak diketahui})"
             fi
             if [ "${{ job.status }}" != "success" ] && [ -n "${LOG_FILE:-}" ]; then
-              echo "| Build log | \`${LOG_FILE}\` — see the uploaded artifact above ⬆️ |"
+              echo "- Log build: artifact \`${LOG_FILE}\`"
             fi
+            echo ""
+            echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
 
-  # [Batch148] Validasi statis NON-BLOCKING: detekt + lintDebug sebagai acuan utama
-  # validasi ketat. Job TERPISAH dari `build` (jalan paralel) dan `continue-on-error`,
-  # jadi hasil analisis — apa pun isinya — tidak pernah menahan APK/rilis. Laporan
-  # diunggah sebagai artifact; ringkasan jumlah temuan ada di Job Summary.
+  # Analisis statis terpisah, tidak memblokir rilis.
   static-analysis:
-    name: "Snaply · Static analysis (detekt + lintDebug, non-blocking)"
+    name: "Snaply · Analisis statis (detekt + lintDebug)"
     runs-on: ubuntu-latest
     continue-on-error: true
 
-    # signingConfigs.release di app/build.gradle.kts melempar GradleException saat
-    # KONFIGURASI jika 4 variabel ini kosong, sehingga setiap invokasi Gradle
-    # (termasuk lintDebug) memerlukannya. Job ini tidak pernah menandatangani apa
-    # pun, jadi nilai dummy (bukan secret) cukup — berkasnya tidak perlu ada karena
-    # hanya dibaca saat proses penandatanganan.
+    # Nilai tiruan (bukan secret) agar konfigurasi Gradle lolos; job ini tidak menandatangani apa pun.
     env:
       RELEASE_KEYSTORE_PATH: /tmp/unused-static-analysis.jks
       RELEASE_KEYSTORE_PASSWORD: unused
@@ -349,41 +278,36 @@ jobs:
       RELEASE_KEY_PASSWORD: unused
 
     steps:
-      - name: Checkout
+      - name: Ambil kode
         uses: actions/checkout@v4
 
-      - name: Set up JDK 17
+      - name: Siapkan JDK 17
         uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: "17"
           cache: gradle
 
-      - name: Set up Android SDK
+      - name: Siapkan Android SDK
         uses: android-actions/setup-android@v3
         with:
           packages: ''
 
-      - name: Install Android SDK components
+      - name: Pasang komponen Android SDK
         run: |
           sdkmanager "platform-tools" \
             "platforms;android-35" \
             "build-tools;35.0.0"
 
-      # Build Gradle terpisah (tools/static-analysis) — lihat settings.gradle.kts di sana.
-      - name: detekt (non-blocking)
+      - name: detekt (tidak memblokir)
         run: |
           cd tools/static-analysis
           gradle --no-daemon --stacktrace detekt 2>&1 | tee "$RUNNER_TEMP/detekt.log" || true
 
-      - name: lintDebug (non-blocking)
+      - name: lintDebug (tidak memblokir)
         run: |
           gradle --no-daemon --stacktrace lintDebug 2>&1 | tee "$RUNNER_TEMP/lint.log" || true
 
-      # [Batch149] Penanda proyek: repositori ini bernama GalleryCleaner (itu juga yang
-      # tertulis di path laporan), sedangkan aplikasinya Snaply — dan proyek lain milik
-      # user punya artifact berjudul serupa. Jadi nama artifact, nama folder staging,
-      # berkas SNAPLY.txt, dan judul ringkasan semuanya memuat "Snaply".
       - name: Susun laporan + penanda Snaply
         if: always()
         run: |
@@ -419,14 +343,16 @@ jobs:
           } > "$STAGE/SNAPLY.txt"
 
           {
-            echo "## 🔎 Snaply — analisis statis (non-blocking) — run #${GITHUB_RUN_NUMBER}"
+            echo "<details>"
+            echo "<summary>🔎 Analisis statis · detekt: ${DETEKT_LINE} · lint: ${LINT_LINE}</summary>"
             echo ""
-            echo "- **detekt**: ${DETEKT_LINE}"
-            echo "- **lintDebug**: ${LINT_LINE}"
-            echo "- **Artifact**: \`Snaply_static-analysis-reports_run${GITHUB_RUN_NUMBER}\`"
+            echo "- Artifact: \`Snaply_static-analysis-reports_run${GITHUB_RUN_NUMBER}\`"
+            echo "- [Panduan](https://github.com/${GITHUB_REPOSITORY}/blob/main/docs/ANALISIS_STATIS.md)"
+            echo ""
+            echo "</details>"
           } >> "$GITHUB_STEP_SUMMARY"
 
-      - name: Upload laporan analisis statis (Snaply)
+      - name: Unggah laporan analisis statis (Snaply)
         if: always()
         uses: actions/upload-artifact@v4
         with:

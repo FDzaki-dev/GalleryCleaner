@@ -126,7 +126,7 @@ android {
     // tools/static-analysis (build Gradle sendiri, sengaja tidak menyentuh build
     // ini). Catatan: abortOnError = false juga berlaku untuk lintVitalRelease yang
     // otomatis jalan di assembleRelease — sebelumnya lint "fatal" bisa menggagalkan
-    // build rilis, sekarang hanya dilaporkan. Panduan: konfigurasi_detekt_lint.md.
+    // build rilis, sekarang hanya dilaporkan. Panduan: docs/ANALISIS_STATIS.md.
     lint {
         abortOnError = false
         warningsAsErrors = false
