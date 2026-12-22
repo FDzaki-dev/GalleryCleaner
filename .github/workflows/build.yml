@@ -25,12 +25,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Tentukan label artifact
+        run: bash .github/scripts/label.sh
 
       # Jalur log kegagalan dihitung paling awal agar tersedia walau langkah berikutnya gagal.
       - name: Tentukan jalur log kegagalan
         run: |
-          SHORT_SHA="$(git rev-parse --short HEAD)"
-          echo "LOG_FILE=log-fail_${GITHUB_REF_NAME}_run${GITHUB_RUN_NUMBER}-attempt${GITHUB_RUN_ATTEMPT}_${SHORT_SHA}.log" \
+          echo "LOG_FILE=SNP_log-gagal_${LABEL}.log" \
             >> "$GITHUB_ENV"
 
       - name: Siapkan JDK 17
@@ -115,6 +116,7 @@ jobs:
           name: ${{ env.LOG_FILE }}
           path: ${{ env.LOG_FILE }}
           if-no-files-found: warn
+          overwrite: true
 
       - name: Verifikasi APK dan tanda tangan
         run: |
@@ -162,7 +164,7 @@ jobs:
           set -euo pipefail
 
           VERSION_NAME="1.0.${GITHUB_RUN_NUMBER}"
-          OUT_NAME="GalleryCleaner-v${VERSION_NAME}.apk"
+          OUT_NAME="SNP_apk_v${VERSION_NAME}_${LABEL}.apk"
 
           cp \
             app/build/outputs/apk/release/app-release.apk \
@@ -173,7 +175,7 @@ jobs:
       - name: Unggah APK antara
         uses: actions/upload-artifact@v4
         with:
-          name: lf-part-apk
+          name: lf-part-apk-SNP_${{ env.LABEL }}
           path: app/build/outputs/apk/release/${{ env.OUT_NAME }}
           retention-days: 1
           if-no-files-found: error
@@ -199,6 +201,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Tentukan label artifact
+        run: bash .github/scripts/label.sh
 
       # Catatan rilis dari pesan commit sejak tag terakhir. Lima butir pertama selalu terlihat
       # (dibaca UpdateChecker.kt); sisanya diciutkan.
@@ -248,7 +252,7 @@ jobs:
       - name: Unggah catatan antara
         uses: actions/upload-artifact@v4
         with:
-          name: lf-part-catatan
+          name: lf-part-catatan-SNP_${{ env.LABEL }}
           path: ${{ runner.temp }}/catatan-rilis.md
           retention-days: 1
           if-no-files-found: error
@@ -264,6 +268,8 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+      - name: Tentukan label artifact
+        run: bash .github/scripts/label.sh
 
       # Cegah rilis usang: batalkan bila main sudah bergerak sejak run ini dipicu.
       - name: Cegah rilis usang
@@ -305,7 +311,7 @@ jobs:
         id: unggah
         uses: actions/upload-artifact@v4
         with:
-          name: GalleryCleaner-v1.0.${{ github.run_number }}.apk
+          name: SNP_apk_${{ env.LABEL }}
           path: rilis/*.apk
           if-no-files-found: error
           overwrite: true

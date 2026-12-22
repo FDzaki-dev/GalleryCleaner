@@ -34,6 +34,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+      - name: Tentukan label artifact
+        run: bash .github/scripts/label.sh
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -66,7 +68,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: lf-part-${{ matrix.bagian }}
+          name: lf-part-${{ matrix.bagian }}-SNP_${{ env.LABEL }}
           path: hasil
           retention-days: 1
           if-no-files-found: warn
@@ -80,20 +82,22 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      - name: Tentukan label artifact
+        run: bash .github/scripts/label.sh
       - uses: actions/download-artifact@v4
         continue-on-error: true
         with:
           pattern: lf-part-*
           merge-multiple: true
           path: hasil
-      - name: Susun laporan-untuk-claude.txt
-        run: bash .github/scripts/laporan-untuk-claude.sh hasil laporan-untuk-claude.txt
+      - name: Susun laporan untuk Claude
+        run: bash .github/scripts/laporan-untuk-claude.sh hasil "SNP_laporan-untuk-claude_${LABEL}.txt"
       - name: Unggah laporan
         id: unggah
         uses: actions/upload-artifact@v4
         with:
-          name: Snaply_laporan-untuk-claude_run${{ github.run_number }}
-          path: laporan-untuk-claude.txt
+          name: SNP_laporan-untuk-claude_${{ env.LABEL }}
+          path: SNP_laporan-untuk-claude_${{ env.LABEL }}.txt
           retention-days: 7
           if-no-files-found: error
           overwrite: true

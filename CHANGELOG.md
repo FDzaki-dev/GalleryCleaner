@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch153 — 2026-12-23 · Label artifact seragam</b></summary>
+
+- Semua artifact workflow berlabel `SNP_<jenis>_run_<N>_batch_<B>`, termasuk berkas APK dan laporan.
+
+</details>
+
+<details>
 <summary><b>Batch152 — 2026-12-23 · Dua workflow paralel</b></summary>
 
 - Build APK kini khusus membangun dan menerbitkan; APK dan catatan rilis disiapkan paralel.

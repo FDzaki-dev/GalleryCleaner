@@ -12,6 +12,7 @@
 - Tiap sesi tampilkan batch terbaru beserta 1–2 baris pembaruan.
 - Validasi hanya dari lintDebug dan detekt di CI; jangan mengklaim sudah diuji di perangkat.
 - Dokumentasi aktif ditulis dalam bahasa Indonesia.
+- Artifact CI berlabel `SNP_<jenis>_run_<N>_batch_<B>` (`lf-part-*` memakai awalan `lf-part-`). Batch dibaca dari entri `<b>Batch<B>` teratas di `CHANGELOG.md`, jadi entri baru wajib ditaruh paling atas.
 - Aset terlindungi: berkas Gradle, `AndroidManifest.xml`, `.github/workflows/build.yml`, `.github/workflows/android-artifact.yml`, `.gitignore`, keystore (lewat secrets).
 - `UpdateChecker.kt` membaca isi catatan rilis: baris berawalan `#` dan `**Full Changelog` diabaikan, lima baris pertama ditampilkan. Blok `<details>` hanya boleh muncul setelah lima butir.
 
@@ -37,6 +38,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch152, build khusus APK dan gerbang validasi paralel.
+- **FITUR/BUG:** Batch153, label artifact seragam.
 - **STATUS:** selesai, `NOT_VERIFIED` di CI.
-- **BERIKUTNYA:** baca `laporan-untuk-claude.txt` dari run pertama; perbaiki dulu bagian `NOT_VERIFIED` (selain `unit`), baru triase temuan.
+- **BERIKUTNYA:** baca `SNP_laporan-untuk-claude_*.txt` dari run pertama; perbaiki dulu bagian `NOT_VERIFIED` (selain `unit`), baru triase temuan.

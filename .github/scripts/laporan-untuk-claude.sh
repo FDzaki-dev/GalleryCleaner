@@ -38,6 +38,7 @@ cuplik() { # judul, berkas, jumlah byte, head|tail
   echo "===== PENANDA PROYEK ====="
   echo "PROYEK : Snaply"
   echo "REPO   : ${GITHUB_REPOSITORY}"
+  echo "LABEL  : SNP_run_${GITHUB_RUN_NUMBER}_batch_${BATCH:-?}"
   echo "RUN    : #${GITHUB_RUN_NUMBER} (percobaan ${GITHUB_RUN_ATTEMPT})"
   echo "BRANCH : ${GITHUB_REF_NAME}"
   echo "COMMIT : ${GITHUB_SHA}"
@@ -64,7 +65,7 @@ head -c "$MAX_REPORT_BYTES" "$KELUARAN.tmp" > "$KELUARAN"
 rm -f "$KELUARAN.tmp"
 
 {
-  echo "### Gerbang validasi: $AKHIR · run #${GITHUB_RUN_NUMBER}"
+  echo "### Gerbang validasi: $AKHIR · SNP run_${GITHUB_RUN_NUMBER} batch_${BATCH:-?}"
   echo ""
   echo "<details>"
   echo "<summary>Status per bagian</summary>"

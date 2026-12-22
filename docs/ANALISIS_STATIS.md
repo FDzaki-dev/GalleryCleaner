@@ -4,7 +4,7 @@
 
 Acuan utama validasi proyek. Sifatnya **tidak memblokir**: temuan hanya dilaporkan dan tidak menggagalkan build atau rilis.
 
-Alurnya: tujuh bagian berjalan paralel (fan-out), lalu digabung menjadi satu berkas `laporan-untuk-claude.txt` (fan-in). Unduh artifact `Snaply_laporan-untuk-claude_run<N>` (disimpan 7 hari) dan lampirkan ke Claude.
+Alurnya: tujuh bagian berjalan paralel (fan-out), lalu digabung menjadi satu berkas `SNP_laporan-untuk-claude_run_<N>_batch_<B>.txt` (fan-in). Unduh artifact bernama sama (disimpan 7 hari) dan lampirkan ke Claude.
 
 | Bagian | Isi |
 |---|---|
@@ -22,7 +22,7 @@ Status: `PASS`, `FAIL` (ada temuan), atau `NOT_VERIFIED` (tidak bisa dijalankan 
 <summary><b>Berkas terkait</b></summary>
 
 - `.github/workflows/android-artifact.yml`
-- `.github/scripts/analisis.sh`, `laporan-untuk-claude.sh`, `lini-masa.sh`, `classpath.init.gradle.kts`
+- `.github/scripts/label.sh`, `analisis.sh`, `laporan-untuk-claude.sh`, `lini-masa.sh`, `classpath.init.gradle.kts`
 - `config/detekt/detekt.yml`, `app/lint.xml`, `tools/static-analysis/`
 
 Cache Gradle hanya ditulis saat workflow dijalankan manual (**Run workflow**). Jalankan manual sesekali agar build berikutnya lebih cepat.
