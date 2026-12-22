@@ -68,6 +68,7 @@ class CleaningReminderWorker(
             return Result.success()
         }
 
+        //noinspection InlinedApi -- di API 31-32 cabang READ_EXTERNAL_STORAGE yang berlaku
         val hasReadPermission = ActivityCompat.checkSelfPermission(
             applicationContext, Manifest.permission.READ_MEDIA_IMAGES
         ) == PackageManager.PERMISSION_GRANTED || ActivityCompat.checkSelfPermission(
@@ -153,19 +154,18 @@ class CleaningReminderWorker(
         text: String
     ): Boolean {
         val manager =
-            applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            requireNotNull(applicationContext.getSystemService(NotificationManager::class.java))
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            manager.createNotificationChannel(
-                NotificationChannel(
-                    channelId,
-                    channelName,
-                    NotificationManager.IMPORTANCE_DEFAULT
-                ).apply {
-                    description = channelDescription
-                }
-            )
-        }
+        manager.createNotificationChannel(
+            NotificationChannel(
+                channelId,
+                channelName,
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = channelDescription
+            }
+        )
+    
 
         // API 33+ enforces this at the moment of posting, not just when it
         // was granted — re-check right here rather than trust an earlier check.
@@ -198,6 +198,7 @@ class CleaningReminderWorker(
             manager.notify(notificationId, builder.build())
             true
         } catch (e: SecurityException) {
+            android.util.Log.w("CleaningReminderWorker", "Kegagalan ditangani", e)
             // Defensive only — shouldn't happen given the permission check
             // above, but a background worker must never crash the app.
             false

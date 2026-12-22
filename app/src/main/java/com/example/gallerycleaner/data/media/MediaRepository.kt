@@ -115,5 +115,5 @@ object MediaRepository {
         }
     }
 
-    private fun monthKey(millis: Long): String = monthFormat.get().format(millis)
+    private fun monthKey(millis: Long): String = requireNotNull(monthFormat.get()).format(millis)
 }

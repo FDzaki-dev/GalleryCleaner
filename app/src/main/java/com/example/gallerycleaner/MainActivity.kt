@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import androidx.compose.runtime.mutableFloatStateOf
 import android.Manifest
 import android.app.RecoverableSecurityException
 import android.content.Context
@@ -113,6 +114,7 @@ class MainActivity : FragmentActivity() {
             val fullStackTrace = stringWriter.toString()
 
             // Simpan paksa ke memori sebelum aplikasi menutup diri
+            //noinspection ApplySharedPref -- proses akan mati; tulisan harus sinkron
             prefs.edit().putString("last_crash_log", fullStackTrace).commit()
             
             // Biarkan aplikasi menutup diri secara normal setelah data aman
@@ -664,7 +666,7 @@ fun AppRoot(
     // progress/cancel in this batch and ScanState is shared across all
     // three (changing it risks their behavior too).
     var duplicateScanState by remember { mutableStateOf<ScanState<List<MediaItem>>>(ScanState.Idle) }
-    var duplicateScanProgress by remember { mutableStateOf(0f) }
+    var duplicateScanProgress by remember { mutableFloatStateOf(0f) }
     var duplicateScanJob by remember { mutableStateOf<Job?>(null) }
 
     fun scanDuplicates() {
@@ -793,8 +795,8 @@ fun AppRoot(
             scope.launch(Dispatchers.IO) {
                 var saved = 0L
                 items.forEach { item ->
-                    val result = ImageCompressor.compressInPlace(context, item)
-                    if (result is ImageCompressor.Result.Success) saved += result.savedBytes
+                    val outcome = ImageCompressor.compressInPlace(context, item)
+                    if (outcome is ImageCompressor.Result.Success) saved += outcome.savedBytes
                 }
                 withContext(Dispatchers.Main) {
                     snackbarHostState.showSnackbar(
@@ -825,7 +827,9 @@ fun AppRoot(
                         pendingCompressRetry = items
                         compressRequestLauncher.launch(IntentSenderRequest.Builder(pending.intentSender).build())
                     }
-                } catch (e: Exception) {
+                } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                    if (e is kotlin.coroutines.cancellation.CancellationException) throw e
+                    android.util.Log.w("MainActivity", "Kegagalan ditangani", e)
                     withContext(Dispatchers.Main) {
                         snackbarHostState.showSnackbar("Gagal meminta izin kompresi")
                     }
@@ -885,43 +889,11 @@ fun AppRoot(
     // so it needed no change.
     suspend fun proceedWithPermanentDeletion(items: List<MediaItem>) {
         val uris = items.map { it.uri }
-        if (Build.VERSION.SDK_INT >= 30) {
-            pendingDeleteRetry = items
-            val pendingIntent = withContext(Dispatchers.IO) {
-                MediaStore.createDeleteRequest(context.contentResolver, uris)
-            }
-            deleteRequestLauncher.launch(IntentSenderRequest.Builder(pendingIntent.intentSender).build())
-        } else {
-            try {
-                val failed = withContext(Dispatchers.IO) { DeleteHelper.deleteDirectly(context, uris) }
-                val deleted = items.filterNot { failed.contains(it.uri) }
-                val deletedIds = deleted.map { it.id }
-                allMedia = allMedia.filterNot { item -> deletedIds.contains(item.id) }.toPersistentList()
-                scope.launch {
-                    trashStore.remove(deletedIds)
-                    statsStore.recordDeletion(deleted.sumOf { it.sizeBytes }, deleted.size)
-                }
-                if (deleted.isNotEmpty()) {
-                    scope.launch {
-                        snackbarHostState.showSnackbar(
-                            context.resources.getQuantityString(
-                                R.plurals.main_deleted_photos, deleted.size, deleted.size,
-                                formatBytes(deleted.sumOf { it.sizeBytes })
-                            )
-                        )
-                    }
-                }
-                if (failed.isNotEmpty()) {
-                    scope.launch {
-                        snackbarHostState.showSnackbar("Gagal menghapus ${failed.size} berkas. Periksa izinnya.")
-                    }
-                }
-            } catch (e: RecoverableSecurityException) {
-                val sender: IntentSender = e.userAction.actionIntent.intentSender
-                pendingDeleteRetry = items
-                deleteRequestLauncher.launch(IntentSenderRequest.Builder(sender).build())
-            }
+        pendingDeleteRetry = items
+        val pendingIntent = withContext(Dispatchers.IO) {
+            MediaStore.createDeleteRequest(context.contentResolver, uris)
         }
+        deleteRequestLauncher.launch(IntentSenderRequest.Builder(pendingIntent.intentSender).build())
     }
 
     /** ROADMAP Fase B item 7. Backup (if enabled) must run BEFORE the
@@ -1044,7 +1016,9 @@ fun AppRoot(
                         pendingOrganizeRetry = items to targetFolder
                         organizeRequestLauncher.launch(IntentSenderRequest.Builder(pending.intentSender).build())
                     }
-                } catch (e: Exception) {
+                } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                    if (e is kotlin.coroutines.cancellation.CancellationException) throw e
+                    android.util.Log.w("MainActivity", "Kegagalan ditangani", e)
                     withContext(Dispatchers.Main) {
                         snackbarHostState.showSnackbar("Gagal meminta izin untuk memindahkan berkas")
                     }
@@ -1106,12 +1080,13 @@ fun AppRoot(
     BackHandler(enabled = showTrash) { showTrash = false }
     BackHandler(enabled = showSettings) { showSettings = false }
 
+    val openGroup = selectedGroup
     val currentScreen = when {
         !hasPermission -> Screen.Permission
         !hasSeenOnboarding -> Screen.Onboarding
         showTrash -> Screen.Trash
         showSettings -> Screen.Settings
-        selectedGroup != null -> Screen.Swipe(selectedGroup!!)
+        openGroup != null -> Screen.Swipe(openGroup)
         else -> Screen.Home
     }
 
@@ -1205,7 +1180,9 @@ fun AppRoot(
                                         trashStore.remove(ids)
                                     }
                                 }
-                            } catch (e: Exception) {
+                            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                                if (e is kotlin.coroutines.cancellation.CancellationException) throw e
+                                android.util.Log.w("MainActivity", "Kegagalan ditangani", e)
                                 snackbarHostState.showSnackbar("Gagal memproses data geseran")
                             }
                         }
@@ -1299,7 +1276,7 @@ fun AppRoot(
                             .verticalScroll(rememberScrollState())
                     ) {
                         Text(
-                            text = activeCrashLog!!,
+                            text = activeCrashLog.orEmpty(),
                             style = MaterialTheme.typography.bodySmall,
                             fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace
                         )

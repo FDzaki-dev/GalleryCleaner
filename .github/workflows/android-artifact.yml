@@ -17,7 +17,7 @@ concurrency:
 jobs:
   # Fan-out: tiap alat berjalan paralel.
   analisis:
-    name: ${{ matrix.bagian }}
+    name: analisis (${{ matrix.bagian }})
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     strategy:
@@ -50,18 +50,7 @@ jobs:
       - name: Pasang komponen Android SDK
         run: sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0" > /dev/null
 
-      - name: Catat lingkungan
-        if: matrix.bagian == 'rakit'
-        run: |
-          mkdir -p hasil/rakit
-          {
-            echo "Runner : ${ImageOS:-?} ${ImageVersion:-?} (${RUNNER_ARCH})"
-            echo "SDK    : ${ANDROID_HOME}"
-            java -version 2>&1
-            gradle --version
-          } > hasil/rakit/lingkungan.txt
-
-      - name: Jalankan ${{ matrix.bagian }}
+      - name: Analisis bagian ${{ matrix.bagian }} (NON-BLOCKING)
         run: bash .github/scripts/analisis.sh "${{ matrix.bagian }}"
 
       - name: Unggah hasil antara
@@ -76,7 +65,7 @@ jobs:
 
   # Fan-in: satu laporan akhir.
   gabung:
-    name: Gabungkan laporan
+    name: laporan (gabung)
     needs: analisis
     if: ${{ !cancelled() }}
     runs-on: ubuntu-24.04

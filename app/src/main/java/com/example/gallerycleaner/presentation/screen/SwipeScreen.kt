@@ -8,7 +8,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Share
@@ -235,7 +235,7 @@ fun SwipeScreen(
                 title = { Text(displayName) },
                 navigationIcon = {
                     IconButton(onClick = { finishAndExit() }) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = "Kembali")
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
                     }
                 },
                 actions = {
@@ -264,7 +264,7 @@ fun SwipeScreen(
                             IconButton(
                                 enabled = !isTransitioning,
                                 onClick = {
-                                    val (item, decision) = lastDecision!!
+                                    val (item, decision) = lastDecision ?: return@IconButton
                                     if (decision is SwipeDecision.Delete) pendingDeletes.remove(item)
                                     index = (index - 1).coerceAtLeast(0)
                                     lastDecision = null

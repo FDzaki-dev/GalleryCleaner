@@ -24,7 +24,8 @@ import android.os.VibratorManager
 private fun vibrator(context: Context): Vibrator? = try {
     val manager = context.getSystemService(Context.VIBRATOR_MANAGER_SERVICE) as? VibratorManager
     manager?.defaultVibrator
-} catch (e: Exception) {
+} catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+    android.util.Log.w("HapticFeedback", "Kegagalan ditangani", e)
     null
 }
 
@@ -35,7 +36,8 @@ private fun vibrate(context: Context, pattern: LongArray) {
         val v = vibrator(context) ?: return
         if (!v.hasVibrator()) return
         v.vibrate(VibrationEffect.createWaveform(pattern, -1))
-    } catch (e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        android.util.Log.w("HapticFeedback", "Kegagalan ditangani", e)
         // Never worth crashing or interrupting a swipe over this.
     }
 }

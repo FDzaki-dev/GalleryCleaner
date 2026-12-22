@@ -45,7 +45,7 @@ object DeleteHelper {
                 // (RecoverableSecurityException caught ahead of the generic
                 // Exception catch, never folded into it).
                 throw e
-            } catch (e: Exception) {
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
                 Log.e("DeleteHelper", "Kesalahan saat menghapus: $uri", e)
                 failed.add(uri)
             }

@@ -46,11 +46,7 @@ object CrashLogger {
         val fileName = "crash_${fileNameFormat.format(now)}_${UUID.randomUUID()}.txt"
         val content = buildLogContent(context, thread, throwable, now)
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            writeViaMediaStore(context, fileName, content)
-        } else {
-            writeViaLegacyFile(fileName, content)
-        }
+        writeViaMediaStore(context, fileName, content)
     }
 
     private fun writeViaMediaStore(context: Context, fileName: String, content: String) {
@@ -68,17 +64,6 @@ object CrashLogger {
         }
 
         enforceFifoRetentionMediaStore(context, relativePath)
-    }
-
-    /** API 24-28 fallback — MediaStore's RELATIVE_PATH column requires API 29+. */
-    private fun writeViaLegacyFile(fileName: String, content: String) {
-        val docsDir = android.os.Environment.getExternalStoragePublicDirectory(
-            android.os.Environment.DIRECTORY_DOCUMENTS
-        )
-        val logDir = java.io.File(docsDir, "$APP_FOLDER/$LOG_SUBDIR")
-        if (!logDir.exists()) logDir.mkdirs()
-        java.io.File(logDir, fileName).writeText(content, Charsets.UTF_8)
-        enforceFifoRetentionLegacy(logDir)
     }
 
     private fun buildLogContent(
@@ -147,19 +132,4 @@ object CrashLogger {
         }
     }
 
-    /** API 24-28 FIFO fallback — plain file listing sorted by lastModified. */
-    private fun enforceFifoRetentionLegacy(logDir: java.io.File) {
-        val files = logDir.listFiles { f -> f.name.startsWith("crash_") && f.name.endsWith(".txt") }
-            ?: return
-        if (files.size <= MAX_LOGS) return
-        files.sortedByDescending { it.lastModified() }
-            .drop(MAX_LOGS)
-            .forEach { old ->
-                try {
-                    old.delete()
-                } catch (_: Exception) {
-                    // best-effort cleanup
-                }
-            }
-    }
 }

@@ -113,13 +113,7 @@ object MediaDataSource {
         mediaType: MediaType
     ): List<MediaItem> {
         val result = mutableListOf<MediaItem>()
-        val useRelativePath = Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q
-        val pathColumnName = if (useRelativePath) {
-            MediaStore.MediaColumns.RELATIVE_PATH
-        } else {
-            @Suppress("DEPRECATION")
-            MediaStore.MediaColumns.DATA // deprecated but still the only path column pre-Android 10
-        }
+        val pathColumnName = MediaStore.MediaColumns.RELATIVE_PATH
         // DURATION is only requested for the video collection — it's
         // defined on MediaStore.Video.VideoColumns specifically, and while
         // it's meaningless for images anyway, only querying it against the
@@ -141,28 +135,19 @@ object MediaDataSource {
             if (includeDuration) add(MediaStore.Video.VideoColumns.DURATION)
         }.toTypedArray()
 
-        // ContentResolver's structured LIMIT/OFFSET query args only exist from
-        // API 30 onward; below that, MediaStore (backed by SQLite) still
-        // honors LIMIT/OFFSET appended directly to the sort order string —
-        // a long-standing, widely-used trick for paging this provider.
-        val cursor = if (Build.VERSION.SDK_INT >= 30) {
-            val queryArgs = Bundle().apply {
-                putStringArray(
-                    ContentResolver.QUERY_ARG_SORT_COLUMNS,
-                    arrayOf(MediaStore.MediaColumns.DATE_ADDED)
-                )
-                putInt(
-                    ContentResolver.QUERY_ARG_SORT_DIRECTION,
-                    ContentResolver.QUERY_SORT_DIRECTION_DESCENDING
-                )
-                putInt(ContentResolver.QUERY_ARG_LIMIT, limit)
-                putInt(ContentResolver.QUERY_ARG_OFFSET, offset)
-            }
-            context.contentResolver.query(collection, projection, queryArgs, null)
-        } else {
-            val sortOrder = "${MediaStore.MediaColumns.DATE_ADDED} DESC LIMIT $limit OFFSET $offset"
-            context.contentResolver.query(collection, projection, null, null, sortOrder)
+        val queryArgs = Bundle().apply {
+            putStringArray(
+                ContentResolver.QUERY_ARG_SORT_COLUMNS,
+                arrayOf(MediaStore.MediaColumns.DATE_ADDED)
+            )
+            putInt(
+                ContentResolver.QUERY_ARG_SORT_DIRECTION,
+                ContentResolver.QUERY_SORT_DIRECTION_DESCENDING
+            )
+            putInt(ContentResolver.QUERY_ARG_LIMIT, limit)
+            putInt(ContentResolver.QUERY_ARG_OFFSET, offset)
         }
+        val cursor = context.contentResolver.query(collection, projection, queryArgs, null)
 
         cursor?.use {
             val idCol = it.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
@@ -187,14 +172,7 @@ object MediaDataSource {
                 val dateTaken = it.getLong(dateTakenCol).let { taken ->
                     if (taken > 0) taken else it.getLong(dateAddedCol) * 1000L
                 }
-                val rawPath = it.getString(pathCol) ?: ""
-                // On pre-Q devices this column holds the full absolute file path
-                // instead of a relative folder — trim it down to just the folder.
-                val folderPath = if (useRelativePath) {
-                    rawPath
-                } else {
-                    rawPath.substringBeforeLast('/', "").substringAfter("/storage/emulated/0/", "")
-                }
+                val folderPath = it.getString(pathCol) ?: ""
                 result += MediaItem(
                     id = id,
                     uri = uri,

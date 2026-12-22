@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -44,7 +45,7 @@ internal fun GroupRow(
     onClick: () -> Unit,
     onRename: ((String) -> Unit)?
 ) {
-    var reviewed by remember(group.key) { mutableStateOf(0) }
+    var reviewed by remember(group.key) { mutableIntStateOf(0) }
     // Batch98: rememberSaveable, same reasoning as Batch97's HomeScreen
     // search fix — MainActivity has no configChanges override, so a
     // rotation while this dialog is open used to just silently close it

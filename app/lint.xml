@@ -35,4 +35,13 @@
     <!-- minSdk 31 (Batch105): cabang SDK_INT lama jadi kode mati — tandai agar bisa dibersihkan. -->
     <issue id="ObsoleteSdkInt" severity="warning" />
     <issue id="UnusedResources" severity="warning" />
+
+    <!-- Versi dependensi dan targetSdk sengaja dipatok (Kotlin 1.9.24); dinaikkan hanya atas instruksi. -->
+    <issue id="GradleDependency" severity="ignore" />
+    <issue id="OldTargetApi" severity="ignore" />
+    <!-- Antarmuka berbahasa Indonesia tidak membedakan bentuk jamak. -->
+    <issue id="PluralsCandidate" severity="ignore" />
+    <!-- Keputusan produk yang belum diambil (lihat docs/PETA_JALAN.md). -->
+    <issue id="SelectedPhotoAccess" severity="ignore" />
+    <issue id="DataExtractionRules" severity="ignore" />
 </lint>

@@ -84,19 +84,18 @@ class TrashExpiryWorker(
 
     private fun postNotification(count: Int) {
         val manager =
-            applicationContext.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            requireNotNull(applicationContext.getSystemService(NotificationManager::class.java))
 
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            manager.createNotificationChannel(
-                NotificationChannel(
-                    CHANNEL_ID,
-                    "Sampah siap dikosongkan",
-                    NotificationManager.IMPORTANCE_DEFAULT
-                ).apply {
-                    description = "Memberi tahu Anda jika isi Sampah telah melewati batas simpan dan siap dihapus permanen"
-                }
-            )
-        }
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_ID,
+                "Sampah siap dikosongkan",
+                NotificationManager.IMPORTANCE_DEFAULT
+            ).apply {
+                description = "Memberi tahu Anda jika isi Sampah telah melewati batas simpan dan siap dihapus permanen"
+            }
+        )
+    
 
         // API 33+ enforces this at the moment of posting, not just when it
         // was granted — same re-check CleaningReminderWorker does, for the
@@ -134,6 +133,7 @@ class TrashExpiryWorker(
         try {
             manager.notify(NOTIFICATION_ID, builder.build())
         } catch (e: SecurityException) {
+            android.util.Log.w("TrashExpiryWorker", "Kegagalan ditangani", e)
             // Defensive only, mirrors CleaningReminderWorker — a background
             // worker must never crash the app over a notification failing.
         }

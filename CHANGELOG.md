@@ -3,6 +3,16 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch154 — 2026-12-23 · Perbaikan temuan validasi dan ringkasan baru</b></summary>
+
+- detekt: pengecualian dicatat ke log; tangkapan luas yang disengaja diberi `@Suppress`; `!!` dan cast tidak aman dihapus.
+- Kode mati sebelum API 31 dihapus; peringatan Kotlin dibereskan.
+- SpotBugs (`-textui`) dan ArchUnit (`fileClasspath`) diperbaiki; uji unit pertama ditambahkan.
+- Ringkasan run baru: status 7 alat dan tabel lini masa.
+
+</details>
+
+<details>
 <summary><b>Batch153 — 2026-12-23 · Label artifact seragam</b></summary>
 
 - Semua artifact workflow berlabel `SNP_<jenis>_run_<N>_batch_<B>`, termasuk berkas APK dan laporan.

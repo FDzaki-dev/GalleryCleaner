@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -158,7 +159,6 @@ internal fun LargestFilesCard(items: List<MediaItem>, onClick: () -> Unit) {
 internal fun StorageDashboard(
     totalLibraryBytes: Long,
     trashReclaimableBytes: Long,
-    largestItems: List<MediaItem> = emptyList(),
     totalFreedBytes: Long,
     totalDeletedCount: Int,
     cleanupGoalBytes: Long = DEFAULT_CLEANUP_GOAL_BYTES,
@@ -274,7 +274,7 @@ private fun CleanupGoalDialog(
 ) {
     val presetsBytes = listOf(500_000_000L, 1_000_000_000L, 2_000_000_000L, 5_000_000_000L, 10_000_000_000L)
     // Batch103: rememberSaveable, same reasoning as Batch97/98/99 — rotation survival sweep
-    var sliderBytes by rememberSaveable { mutableStateOf(currentGoalBytes.toFloat()) }
+    var sliderBytes by rememberSaveable { mutableFloatStateOf(currentGoalBytes.toFloat()) }
 
     AlertDialog(
         onDismissRequest = onDismiss,

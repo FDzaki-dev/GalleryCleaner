@@ -68,13 +68,11 @@ for i in semua:
     lok = f"{l.get('file')}:{l.get('line', '?')}" if l is not None else "?"
     baris.append(f"{i.get('severity')} | {i.get('id')} | {lok} | {' '.join(i.get('message', '').split())[:240]}")
 open(sys.argv[2], "w").write("".join(b + "\n" for b in sorted(baris)))
-berat = sum(i.get("severity") in ("Error", "Fatal") for i in semua)
-print(berat, len(semua) - berat)
+print(len(semua))
 PY
 )" || selesai NOT_VERIFIED "laporan lint tidak terbaca"
-    read -r BERAT LAIN <<< "$HASIL"
-    [ "$BERAT" = "0" ] && selesai PASS "0 error/fatal, $LAIN lainnya"
-    selesai FAIL "$BERAT error/fatal, $LAIN lainnya"
+    [ "$HASIL" = "0" ] && selesai PASS "0 isu"
+    selesai FAIL "$HASIL isu"
     ;;
   detekt)
     (cd "$ALAT" && jalankan detekt)
@@ -92,7 +90,7 @@ PY
     ;;
   archunit)
     siapkan_kelas
-    (cd "$ALAT" && jalankan test -PdirKelas="$KELAS")
+    (cd "$ALAT" && jalankan test -PdirKelas="$KELAS" -PfileClasspath="$CP_FILE")
     KODE=$?
     XML_DIR="$ALAT/build/test-results/test"
     ;;
@@ -110,7 +108,10 @@ PY
     grep -iE 'deprecat' "$LOG" | grep -v '^w: ' | sort -u > "$OUT/gradle_usang.txt"
     [ "$KODE" -eq 0 ] && [ -n "$(find app/build/outputs/apk/debug -name '*.apk' 2>/dev/null)" ] \
       || selesai FAIL "assembleDebug keluar $KODE"
-    selesai PASS "$(wc -l < "$OUT/peringatan_kotlin.txt") peringatan Kotlin, $(wc -l < "$OUT/gradle_usang.txt") baris deprecation"
+    JUMLAH="$(wc -l < "$OUT/peringatan_kotlin.txt")"
+    [ "$JUMLAH" = "0" ] && selesai PASS "0"
+    cp "$OUT/peringatan_kotlin.txt" "$OUT/temuan.txt"
+    selesai FAIL "$JUMLAH"
     ;;
   *)
     selesai NOT_VERIFIED "bagian tidak dikenal"
@@ -120,19 +121,22 @@ esac
 # Penilaian bersama untuk hasil uji JUnit (archunit dan unit).
 HASIL="$(python3 -I - "$XML_DIR" "$OUT/temuan.txt" <<'PY'
 import glob, sys, xml.etree.ElementTree as ET
-total, gagal, baris = 0, 0, []
+total, gagal, lewat, baris = 0, 0, 0, []
 for f in glob.glob(sys.argv[1] + "/*.xml"):
     for t in ET.parse(f).getroot().findall("testcase"):
         total += 1
+        lewat += t.find("skipped") is not None
         salah = t.findall("failure") + t.findall("error")
         if salah:
             gagal += 1
             baris.append(f"GAGAL {t.get('classname')}.{t.get('name')}\n{(salah[0].text or '')[:4000]}")
 open(sys.argv[2], "w").write("\n".join(baris))
-print(total, gagal)
+print(total, gagal, lewat)
 PY
 )"
-read -r TOTAL GAGAL <<< "$HASIL"
+read -r TOTAL GAGAL LEWAT <<< "$HASIL"
 [ "${TOTAL:-0}" -gt 0 ] || selesai NOT_VERIFIED "tidak ada uji yang berjalan (gradle keluar $KODE)"
-[ "$GAGAL" -eq 0 ] && [ "$KODE" -eq 0 ] && selesai PASS "$TOTAL uji lulus"
-selesai FAIL "$GAGAL dari $TOTAL uji gagal"
+if [ "$BAGIAN" = archunit ]; then RINGKAS="$TOTAL aturan, $GAGAL pelanggaran"
+else RINGKAS="$TOTAL tes, $LEWAT dilewati"; [ "$GAGAL" -eq 0 ] || RINGKAS="$RINGKAS, $GAGAL gagal"; fi
+[ "$GAGAL" -eq 0 ] && [ "$KODE" -eq 0 ] && selesai PASS "$RINGKAS"
+selesai FAIL "$RINGKAS"

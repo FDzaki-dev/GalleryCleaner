@@ -21,7 +21,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -152,6 +152,7 @@ fun SettingsScreen(
         try {
             context.packageManager.getPackageInfo(context.packageName, 0).versionName ?: "?"
         } catch (e: PackageManager.NameNotFoundException) {
+            android.util.Log.w("SettingsScreen", "Kegagalan ditangani", e)
             "?"
         }
     }
@@ -234,7 +235,7 @@ fun SettingsScreen(
     ) {
         val current = updateState
         if (current is UpdateUiState.ReadyToInstall &&
-            (Build.VERSION.SDK_INT < Build.VERSION_CODES.O || context.packageManager.canRequestPackageInstalls())
+            context.packageManager.canRequestPackageInstalls()
         ) {
             launchInstall(current.file)
         }
@@ -288,9 +289,7 @@ fun SettingsScreen(
     }
 
     fun onInstallUpdate(file: File) {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
-            !context.packageManager.canRequestPackageInstalls()
-        ) {
+        if (!context.packageManager.canRequestPackageInstalls()) {
             installSourcePermissionLauncher.launch(
                 Intent(
                     Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
@@ -319,7 +318,7 @@ fun SettingsScreen(
                 title = { Text(stringResource(R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(onClick = onBack) {
-                        Icon(Icons.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back_cd))
+                        Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back_cd))
                     }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(
@@ -822,7 +821,7 @@ fun SettingsScreen(
                             strokeWidth = 2.dp
                         )
                         is UpdateUiState.Downloading -> CircularProgressIndicator(
-                            progress = (updateState as UpdateUiState.Downloading).progress,
+                            progress = { (updateState as UpdateUiState.Downloading).progress },
                             modifier = Modifier.size(20.dp),
                             strokeWidth = 2.dp
                         )
@@ -890,7 +889,7 @@ fun SettingsScreen(
                         is UpdateUiState.Available -> {}
                         is UpdateUiState.Downloading -> {
                             LinearProgressIndicator(
-                                progress = dialogState.progress,
+                                progress = { dialogState.progress },
                                 modifier = Modifier.fillMaxWidth()
                             )
                             Spacer(Modifier.height(8.dp))

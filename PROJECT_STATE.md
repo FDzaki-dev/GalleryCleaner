@@ -10,7 +10,7 @@
 - Folder Termux harus persis `GalleryCleaner`.
 - `versionCode`/`versionName` berasal dari `GITHUB_RUN_NUMBER`; jangan dinaikkan manual.
 - Tiap sesi tampilkan batch terbaru beserta 1–2 baris pembaruan.
-- Validasi hanya dari lintDebug dan detekt di CI; jangan mengklaim sudah diuji di perangkat.
+- Validasi hanya dari gerbang CI; jangan mengklaim sudah diuji di perangkat.
 - Dokumentasi aktif ditulis dalam bahasa Indonesia.
 - Artifact CI berlabel `SNP_<jenis>_run_<N>_batch_<B>` (`lf-part-*` memakai awalan `lf-part-`). Batch dibaca dari entri `<b>Batch<B>` teratas di `CHANGELOG.md`, jadi entri baru wajib ditaruh paling atas.
 - Aset terlindungi: berkas Gradle, `AndroidManifest.xml`, `.github/workflows/build.yml`, `.github/workflows/android-artifact.yml`, `.gitignore`, keystore (lewat secrets).
@@ -29,8 +29,7 @@
 <details>
 <summary><b>Antrean pekerjaan</b></summary>
 
-- detekt: `SwallowedException` dan `TooGenericExceptionCaught`, ditinjau satu per satu; jangan menelan `CancellationException`.
-- lint: `ObsoleteSdkInt`, `PluralsCandidate`, `SelectedPhotoAccess`, `ApplySharedPref` (`MainActivity.kt:116`).
+- lint: keputusan `SelectedPhotoAccess` dan aturan cadangan data.
 - `GradleDependency`: jangan naikkan versi tanpa instruksi (terikat Kotlin 1.9.24).
 - Fitur: lihat [Peta jalan](docs/PETA_JALAN.md).
 
@@ -38,6 +37,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch153, label artifact seragam.
-- **STATUS:** selesai, `NOT_VERIFIED` di CI.
-- **BERIKUTNYA:** baca `SNP_laporan-untuk-claude_*.txt` dari run pertama; perbaiki dulu bagian `NOT_VERIFIED` (selain `unit`), baru triase temuan.
+- **FITUR/BUG:** Batch154, temuan validasi run 2 dan ringkasan run baru.
+- **STATUS:** selesai, `NOT_VERIFIED` (belum dikompilasi). SpotBugs belum pernah berjalan pada kelas aplikasi.
+- **BERIKUTNYA:** baca laporan CI Batch154; triase temuan SpotBugs bila ada. `lint.xml` mengabaikan 5 isu (alasan di berkasnya).

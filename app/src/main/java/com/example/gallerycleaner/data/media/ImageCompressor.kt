@@ -103,7 +103,7 @@ object ImageCompressor {
         } catch (e: OutOfMemoryError) {
             Log.e("ImageCompressor", "OOM decoding ${item.uri} (${item.displayName})", e)
             null
-        } catch (e: Exception) {
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             Log.e("ImageCompressor", "Gagal mendekode: ${item.uri}", e)
             null
         } ?: return Result.Failed
@@ -120,7 +120,7 @@ object ImageCompressor {
         } catch (e: OutOfMemoryError) {
             Log.e("ImageCompressor", "OOM writing ${item.uri}", e)
             Result.Failed
-        } catch (e: Exception) {
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
             Log.e("ImageCompressor", "Gagal menulis: ${item.uri}", e)
             Result.Failed
         } finally {
@@ -149,7 +149,8 @@ object ImageCompressor {
         }
         return try {
             context.contentResolver.openInputStream(uri)?.use { it.available().toLong() }
-        } catch (e: Exception) {
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            android.util.Log.w("ImageCompressor", "Kegagalan ditangani", e)
             null
         }
     }
@@ -159,5 +160,5 @@ object ImageCompressor {
      *  same cutoff as MediaStore.createDeleteRequest(). Below this, a
      *  RecoverableSecurityException thrown per-item (caught above) is the
      *  only mechanism available, same as DeleteHelper's fallback path. */
-    fun supportsBatchWriteRequest(): Boolean = Build.VERSION.SDK_INT >= 30
+    fun supportsBatchWriteRequest(): Boolean = true
 }

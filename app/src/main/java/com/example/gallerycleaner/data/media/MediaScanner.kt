@@ -186,7 +186,8 @@ object MediaScanner {
             }
         }
         digest.digest().joinToString("") { "%02x".format(it) }
-    } catch (e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        android.util.Log.w("MediaScanner", "Kegagalan ditangani", e)
         null
     }
 
@@ -215,6 +216,7 @@ object MediaScanner {
             }
         }
     } catch (e: OutOfMemoryError) {
+        android.util.Log.w("MediaScanner", "Kegagalan ditangani", e)
         // Same class of bug as ImageCompressor's fix: this already caps
         // dimensions via inSampleSize, so it's inherently far safer than
         // the old unguarded full-res decode was — but OutOfMemoryError
@@ -225,7 +227,8 @@ object MediaScanner {
         // stays as a defensive backstop even though decodeSampledBitmap
         // wasn't the crash's actual cause.
         null
-    } catch (e: Exception) {
+    } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+        android.util.Log.w("MediaScanner", "Kegagalan ditangani", e)
         null
     }
 
@@ -310,7 +313,8 @@ object MediaScanner {
             if (values.isEmpty()) return null
             val mean = values.average()
             return values.sumOf { (it - mean) * (it - mean) } / values.size
-        } catch (e: Exception) {
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            android.util.Log.w("MediaScanner", "Kegagalan ditangani", e)
             return null
         } finally {
             bitmap.recycle()
@@ -402,7 +406,8 @@ object MediaScanner {
             } finally {
                 if (scaled !== source) scaled.recycle()
             }
-        } catch (e: Exception) {
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            android.util.Log.w("MediaScanner", "Kegagalan ditangani", e)
             return null
         } finally {
             source.recycle()

@@ -195,7 +195,8 @@ object UpdateChecker {
         } catch (e: IOException) {
             Log.w(TAG, "Update check failed (network)", e)
             CheckResult.Error(e.message ?: "Masalah jaringan")
-        } catch (e: Exception) {
+        } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+            if (e is kotlin.coroutines.cancellation.CancellationException) throw e
             Log.w(TAG, "Update check failed (parse)", e)
             CheckResult.Error(e.message ?: "Kesalahan tak terduga")
         }

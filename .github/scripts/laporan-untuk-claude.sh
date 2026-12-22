@@ -1,81 +1,63 @@
 #!/usr/bin/env bash
-# Fan-in: menggabungkan hasil semua bagian menjadi satu berkas laporan-untuk-claude.txt. Selalu keluar 0.
+# Fan-in: menulis ringkasan job, anotasi, dan berkas laporan. Temuan hanya disertakan bila ada yang tidak lulus.
 # Pakai: laporan-untuk-claude.sh <folder-hasil> <berkas-keluaran>
 set +e
 
 HASIL="$1"
 KELUARAN="$2"
 MAX_REPORT_BYTES=600000
-MAKS_BAGIAN=70000
-BAGIAN=(lint detekt detekt-tipe spotbugs archunit unit rakit)
-declare -A STATUS RINCIAN DURASI
+BAGIAN=(archunit spotbugs detekt detekt-tipe lint unit rakit)
+declare -A NAMA=([archunit]="ArchUnit" [spotbugs]="SpotBugs" [detekt]="detekt"
+  [detekt-tipe]="detekt typed (detektDebug)" [lint]="lintDebug" [unit]="Tes unit"
+  [rakit]="Peringatan kompilator Kotlin")
+declare -A STATUS RINCIAN
 
-AKHIR=PASS
+LULUS=0
+BARIS=()
 for b in "${BAGIAN[@]}"; do
-  if [ -s "$HASIL/$b/status.txt" ]; then
-    IFS='|' read -r STATUS[$b] RINCIAN[$b] DURASI[$b] < "$HASIL/$b/status.txt"
-  else
-    STATUS[$b]=NOT_VERIFIED
-    RINCIAN[$b]="hasil tidak ada (job gagal atau dibatalkan)"
-    DURASI[$b]="-"
-  fi
+  STATUS[$b]=NOT_VERIFIED
+  RINCIAN[$b]="hasil tidak ada"
+  [ -s "$HASIL/$b/status.txt" ] && IFS='|' read -r STATUS[$b] RINCIAN[$b] _ < "$HASIL/$b/status.txt"
   case "${STATUS[$b]}" in
-    PASS) ;;
-    FAIL) AKHIR=FAIL ;;
-    *) [ "$AKHIR" = PASS ] && AKHIR=NOT_VERIFIED ;;
+    PASS) TANDA="✅ LULUS"; LULUS=$((LULUS + 1)) ;;
+    FAIL) TANDA="❌ GAGAL" ;;
+    *) TANDA="⚠️ NOT_VERIFIED" ;;
   esac
+  BARIS+=("${NAMA[$b]}: $TANDA (${RINCIAN[$b]})")
 done
-
-cuplik() { # judul, berkas, jumlah byte, head|tail
-  [ -s "$2" ] || return
-  echo "--- $1 ---"
-  "$4" -c "$3" "$2"
-  echo ""
-  [ "$(wc -c < "$2")" -gt "$3" ] && echo "[dipotong: $(wc -c < "$2") byte, ditampilkan $3]"
-}
+TOTAL=${#BAGIAN[@]}
+IKON="✅"; [ "$LULUS" -eq "$TOTAL" ] || IKON="❌"
+JUDUL="$IKON Analisis: $LULUS/$TOTAL lulus"
+ARTIFACT="$(basename "$KELUARAN" .txt)"
 
 {
-  echo "===== PENANDA PROYEK ====="
-  echo "PROYEK : Snaply"
-  echo "REPO   : ${GITHUB_REPOSITORY}"
-  echo "LABEL  : SNP_run_${GITHUB_RUN_NUMBER}_batch_${BATCH:-?}"
-  echo "RUN    : #${GITHUB_RUN_NUMBER} (percobaan ${GITHUB_RUN_ATTEMPT})"
-  echo "BRANCH : ${GITHUB_REF_NAME}"
-  echo "COMMIT : ${GITHUB_SHA}"
-  echo "WAKTU  : $(date -u '+%Y-%m-%d %H:%M:%S') UTC"
-  echo ""
-  echo "===== GERBANG VALIDASI: $AKHIR ====="
+  echo "$JUDUL"
+  printf -- '- %s\n' "${BARIS[@]}" "Artifact: $ARTIFACT"
   for b in "${BAGIAN[@]}"; do
-    printf '%-12s %-13s %s (%s dtk)\n' "$b" "${STATUS[$b]}" "${RINCIAN[$b]}" "${DURASI[$b]}"
-  done
-  echo ""
-  echo "===== LINGKUNGAN ====="
-  cat "$HASIL"/rakit/lingkungan.txt 2>/dev/null || echo "NOT_VERIFIED"
-  for b in "${BAGIAN[@]}"; do
+    [ "${STATUS[$b]}" = PASS ] && continue
     echo ""
-    echo "===== $b: ${STATUS[$b]} ====="
-    cuplik "temuan" "$HASIL/$b/temuan.txt" "$MAKS_BAGIAN" head
-    cuplik "peringatan Kotlin" "$HASIL/$b/peringatan_kotlin.txt" 30000 head
-    cuplik "deprecation Gradle" "$HASIL/$b/gradle_usang.txt" 15000 head
-    [ "${STATUS[$b]}" != PASS ] && cuplik "ekor log" "$HASIL/$b/gradle.log" 8000 tail
+    echo "===== ${NAMA[$b]} ====="
+    if [ -s "$HASIL/$b/temuan.txt" ]; then
+      head -c 70000 "$HASIL/$b/temuan.txt"
+    elif [ -s "$HASIL/$b/gradle.log" ]; then
+      sed -n '/What went wrong/,/\* Try:/p' "$HASIL/$b/gradle.log" | head -c 6000
+      grep -E '^e: |Caused by:|Exception in thread' "$HASIL/$b/gradle.log" | head -n 40
+    fi
   done
-} > "$KELUARAN.tmp"
-
-head -c "$MAX_REPORT_BYTES" "$KELUARAN.tmp" > "$KELUARAN"
-rm -f "$KELUARAN.tmp"
+} | head -c "$MAX_REPORT_BYTES" > "$KELUARAN"
 
 {
-  echo "### Gerbang validasi: $AKHIR · SNP run_${GITHUB_RUN_NUMBER} batch_${BATCH:-?}"
+  echo "### $JUDUL"
   echo ""
   echo "<details>"
-  echo "<summary>Status per bagian</summary>"
+  echo "<summary>Rincian per alat</summary>"
   echo ""
-  echo "| Bagian | Status | Rincian | Detik |"
-  echo "|---|---|---|---|"
-  for b in "${BAGIAN[@]}"; do
-    echo "| $b | ${STATUS[$b]} | ${RINCIAN[$b]} | ${DURASI[$b]} |"
-  done
+  printf -- '- %s\n' "${BARIS[@]}" "Artifact: \`$ARTIFACT\`"
   echo ""
   echo "</details>"
+  echo ""
 } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
+
+RINGKAS="$(printf '%s · ' "${BARIS[@]}")"
+echo "::notice::${RINGKAS% · }"
 exit 0

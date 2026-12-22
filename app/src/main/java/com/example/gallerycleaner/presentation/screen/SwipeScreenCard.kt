@@ -30,8 +30,8 @@ import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay10
 import androidx.compose.material.icons.filled.ScreenLockRotation
 import androidx.compose.material.icons.filled.ScreenRotation
-import androidx.compose.material.icons.filled.VolumeOff
-import androidx.compose.material.icons.filled.VolumeUp
+import androidx.compose.material.icons.automirrored.filled.VolumeOff
+import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
@@ -526,7 +526,7 @@ private fun VideoPlayerSurface(
     // NOT reset when swiping to a new video, since that would forcibly
     // reset the user's actual system volume on every video switch.
     val audioManager = remember {
-        context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
+        requireNotNull(context.getSystemService(AudioManager::class.java))
     }
     val maxVolumeSteps = remember {
         audioManager.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1)
@@ -1098,7 +1098,7 @@ private fun VideoControlBar(
         ) {
             IconButton(onClick = onToggleMute) {
                 Icon(
-                    if (isMuted) Icons.Filled.VolumeOff else Icons.Filled.VolumeUp,
+                    if (isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
                     contentDescription = if (isMuted) "Nyalakan suara" else "Bisukan",
                     tint = Color.White
                 )
