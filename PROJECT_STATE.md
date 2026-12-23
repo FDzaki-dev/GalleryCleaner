@@ -38,6 +38,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch168, tahap 2c selesai: semua `collectAsState` sudah `collectAsStateWithLifecycle`.
-- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; cek suara video di layar geser dan animasi tombol).
-- **BERIKUTNYA:** tahap 3 = audit `verticalScroll` (`SwipeScreenControls.kt`, `MainActivity.kt`), blur di `ui/`, target sentuh 48dp, state ke ViewModel.
+- **FITUR/BUG:** Batch169, tahap 3a: target sentuh 48dp di `SwipeScreenCard` (tutup) dan `SwipeScreenGrid` (perbesar).
+- **FAKTA (audit kode):** `verticalScroll` di `SwipeScreenControls`/`MainActivity` berada di dalam dialog, dibiarkan; pencarian `.blur(`/`RenderEffect` hanya menemukan komentar.
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; cek posisi kedua tombol).
+- **BERIKUTNYA:** tahap 3b = state ke ViewModel (mulai dari `SettingsScreen`; mengubah kontrak data, rencanakan dulu).

@@ -296,21 +296,24 @@ internal fun FullscreenViewer(item: MediaItem, onDismiss: () -> Unit) {
                 modifier = Modifier.align(Alignment.TopStart)
             ) {
                 Row(
-                    modifier = Modifier.padding(16.dp),
+                    modifier = Modifier.padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    Icon(
-                        Icons.Filled.Close,
-                        contentDescription = "Tutup",
-                        tint = Color.White,
-                        modifier = Modifier
-                            .size(28.dp)
-                            .clip(CircleShape)
-                            .background(Color.Black.copy(alpha = 0.45f))
-                            .clickable { onDismiss() }
-                            .padding(4.dp)
-                    )
-                    Spacer(modifier = Modifier.width(12.dp))
+                    Box(
+                        modifier = Modifier.size(48.dp).clip(CircleShape).clickable { onDismiss() },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Filled.Close,
+                            contentDescription = "Tutup",
+                            tint = Color.White,
+                            modifier = Modifier
+                                .size(32.dp)
+                                .background(Color.Black.copy(alpha = 0.45f), CircleShape)
+                                .padding(6.dp)
+                        )
+                    }
+                    Spacer(modifier = Modifier.width(4.dp))
                     Text(
                         item.displayName,
                         color = Color.White,

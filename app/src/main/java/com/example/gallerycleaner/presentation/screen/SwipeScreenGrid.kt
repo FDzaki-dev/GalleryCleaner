@@ -122,19 +122,23 @@ internal fun GridSelectContent(
                     // Compose resolves the tap to whichever one is actually
                     // under the finger, so tapping this icon zooms without
                     // also toggling selection underneath it.
-                    Icon(
-                        painterResource(id = R.drawable.ic_zoom_in),
-                        contentDescription = "Lihat ukuran penuh",
-                        tint = Color.White,
+                    Box(
                         modifier = Modifier
                             .align(Alignment.TopStart)
-                            .padding(4.dp)
-                            .size(20.dp)
-                            .clip(CircleShape)
-                            .background(Color.Black.copy(alpha = 0.45f))
+                            .size(48.dp)
                             .clickable { onZoomRequest(item) }
-                            .padding(2.dp)
-                    )
+                    ) {
+                        Icon(
+                            painterResource(id = R.drawable.ic_zoom_in),
+                            contentDescription = "Lihat ukuran penuh",
+                            tint = Color.White,
+                            modifier = Modifier
+                                .padding(4.dp)
+                                .size(32.dp)
+                                .background(Color.Black.copy(alpha = 0.45f), CircleShape)
+                                .padding(6.dp)
+                        )
+                    }
                     if (isSelected) {
                         Box(
                             modifier = Modifier
