@@ -1,5 +1,10 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.withAccent
+import com.example.gallerycleaner.ui.components.reliefRecessed
+import com.example.gallerycleaner.ui.components.rememberPressAction
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.rememberScrollState
@@ -119,15 +124,21 @@ private fun RoundActionButton(
     enabled: Boolean = true,
     onClick: () -> Unit
 ) {
+    val tokens = rememberReliefTokens().withAccent(background)
+    val source = remember { MutableInteractionSource() }
+    val press = rememberPressAction(source, onClick)
+    val relief = if (press.pressed) {
+        Modifier.reliefRecessed(CircleShape, tokens, inset = 4, accent = true)
+    } else {
+        Modifier.reliefRaised(CircleShape, tokens, depth = 4, accent = true)
+    }
     Box(
         modifier = Modifier
             .size(size)
-            // Dimmed while disabled — a clear, immediate signal that the tap
-            // during a spam burst was seen but intentionally ignored, rather
-            // than the button just silently doing nothing.
-            .background(if (enabled) background else background.copy(alpha = 0.4f), CircleShape)
-            .clip(CircleShape)
-            .clickable(enabled = enabled, onClick = onClick),
+            // Redup saat nonaktif: tanda ketukan beruntun sengaja diabaikan.
+            .graphicsLayer { alpha = if (enabled) 1f else 0.4f }
+            .then(relief)
+            .clickable(source, indication = null, enabled = enabled, onClick = press.onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(symbol, color = symbolColor, style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold)

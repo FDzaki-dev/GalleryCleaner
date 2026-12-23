@@ -1,5 +1,14 @@
 package com.example.gallerycleaner.ui.components
 
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.delay
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.getValue
+import androidx.compose.foundation.interaction.collectIsPressedAsState
+import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.gallerycleaner.ui.theme.LocalMaterialStyle
 import com.example.gallerycleaner.ui.theme.MaterialStyle
@@ -121,20 +130,55 @@ private fun ReliefProfile.tokens(accent: Color, isDark: Boolean): ReliefTokens {
     )
 }
 
+fun reliefTokensFor(style: MaterialStyle, accent: Color, dark: Boolean): ReliefTokens {
+    val profile = when (style) {
+        MaterialStyle.NEUMORPH -> Amber
+        MaterialStyle.CUPERTINO -> Indigo
+        MaterialStyle.PAINTED -> Sage
+        MaterialStyle.GLASS, MaterialStyle.SKEUO_LITE -> Glass
+    }
+    return profile.tokens(accent, dark)
+}
+
+fun ReliefTokens.withAccent(color: Color): ReliefTokens = copy(
+    accent = color,
+    accentWall = lerp(color, Color.Black, WALL_SHADE),
+    accentRim = lerp(color, Color.White, RIM_TINT)
+)
+
 @Composable
 fun rememberReliefTokens(): ReliefTokens {
     val scheme = MaterialTheme.colorScheme
     val style = LocalMaterialStyle.current
     val dark = scheme.background.luminance() < 0.5f
-    return remember(style, scheme.primary, dark) {
-        val profile = when (style) {
-            MaterialStyle.NEUMORPH -> Amber
-            MaterialStyle.CUPERTINO -> Indigo
-            MaterialStyle.PAINTED -> Sage
-            MaterialStyle.GLASS, MaterialStyle.SKEUO_LITE -> Glass
+    return remember(style, scheme.primary, dark) { reliefTokensFor(style, scheme.primary, dark) }
+}
+
+@Immutable
+data class PressAction(val pressed: Boolean, val onClick: () -> Unit)
+
+private const val PRESS_HOLD_MS = 120L
+
+/** Tahan tampilan tertekan sebentar sebelum aksi, agar ketukan cepat tetap terlihat. */
+@Composable
+fun rememberPressAction(source: InteractionSource, onClick: () -> Unit): PressAction {
+    val touching by source.collectIsPressedAsState()
+    var held by remember { mutableStateOf(false) }
+    val scope = rememberCoroutineScope()
+    val latest by rememberUpdatedState(onClick)
+    val click: () -> Unit = remember(scope) {
+        {
+            if (!held) {
+                held = true
+                scope.launch {
+                    delay(PRESS_HOLD_MS)
+                    latest()
+                    held = false
+                }
+            }
         }
-        profile.tokens(scheme.primary, dark)
     }
+    return PressAction(touching || held, click)
 }
 
 /** +Z: ekstrusi padat, bevel atas-kiri, tanpa blur. */

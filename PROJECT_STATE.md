@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch177, pembeda identitas 4 tema di mesin relief. Empat berkas kode: bentuk dan tebal kini bagian kontrak `ReliefTokens`.
-- **STATUS:** `NOT_VERIFIED` untuk Batch177. Batch176 dilaporkan pengguna tanpa cacat.
-- **BERIKUTNYA:** cek pembeda 4 tema di perangkat, lalu fase 3 (`DangerButton`, bilah atas, tombol bulat geser) dan fase 4 (alur, teks timbul/pahat). Surface lama belum dihapus (perlu izin).
+- **FITUR/BUG:** Batch178, fase 3 (tombol bulat geser, `DangerButton`), showcase tema, efek tekan telat (`rememberPressAction`, tahan 120 ms). Lima berkas kode: kontrak tekan bersama.
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi).
+- **BERIKUTNYA:** cek ketuk cepat di perangkat. Sisa: `AdaptiveTopBar`, `GlassButton` pakai `rememberPressAction`, teks deskripsi 4 tema di `strings.xml` sudah usang, fase 4 (alur, teks pahat). Surface lama belum dihapus (perlu izin).
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`) di APK 1.0.291. Penyebab belum diketahui.

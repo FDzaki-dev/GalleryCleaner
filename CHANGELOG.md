@@ -3,6 +3,15 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch178 — 2026-12-23 · Showcase tema dan efek tekan</b></summary>
+
+- Kartu pilihan tema tampil dengan warna, siluet, dan kedalaman temanya sendiri.
+- Ketukan cepat pada ubin kini menampilkan efek tekan sebelum pindah.
+- Tombol bulat di layar geser dan tombol hapus memakai mesin relief.
+
+</details>
+
+<details>
 <summary><b>Batch177 — 2026-12-23 · Identitas tiap tema</b></summary>
 
 - Signature: biru malam, sudut bulat besar. Amber: magenta, sudut potong, bibir sian, timbul paling tebal.

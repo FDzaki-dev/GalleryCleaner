@@ -1,8 +1,8 @@
 package com.example.gallerycleaner.ui.components
 
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
@@ -31,7 +31,8 @@ fun GlassCard(
     val tokens = rememberReliefTokens()
     val themedShape = shape ?: tokens.card
     val source = remember { MutableInteractionSource() }
-    val pressed by source.collectIsPressedAsState()
+    val press = rememberPressAction(source) { onClick?.invoke() }
+    val pressed = press.pressed
     val depth = if (elevation >= 8.dp) tokens.depth else (tokens.depth - 2).coerceAtLeast(2)
     val relief = if (pressed) {
         Modifier.reliefRecessed(themedShape, tokens)
@@ -39,11 +40,16 @@ fun GlassCard(
         Modifier.reliefRaised(themedShape, tokens, depth)
     }
     val click = if (onClick != null) {
-        Modifier.clickable(source, indication = null, enabled = enabled, onClick = onClick)
+        Modifier.clickable(source, indication = null, enabled = enabled, onClick = press.onClick)
     } else {
         Modifier
     }
-    Box(modifier = modifier.then(relief).then(click).padding(contentPadding)) {
+    val sink = Modifier.graphicsLayer {
+        val scale = if (pressed) 0.97f else 1f
+        scaleX = scale
+        scaleY = scale
+    }
+    Box(modifier = modifier.then(sink).then(relief).then(click).padding(contentPadding)) {
         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface) {
             content()
         }

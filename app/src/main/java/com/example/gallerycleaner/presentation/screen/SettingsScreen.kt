@@ -1,5 +1,15 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.theme.materialStyleFor
+import com.example.gallerycleaner.ui.components.withAccent
+import com.example.gallerycleaner.ui.components.extrudedShadow
+import com.example.gallerycleaner.ui.components.reliefRecessed
+import com.example.gallerycleaner.ui.components.reliefRaised
+import com.example.gallerycleaner.ui.components.rememberPressAction
+import com.example.gallerycleaner.ui.components.reliefTokensFor
+import com.example.gallerycleaner.ui.components.ReliefTokens
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -19,8 +29,6 @@ import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -42,7 +50,6 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -53,14 +60,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.gallerycleaner.ui.components.GlassCard
 import com.example.gallerycleaner.ui.theme.DustyRoseDelete
-import com.example.gallerycleaner.ui.theme.IndigoBg
 import com.example.gallerycleaner.ui.theme.Neumorph
 import com.example.gallerycleaner.ui.theme.OxbloodDelete
 import com.example.gallerycleaner.ui.theme.Painted
 import com.example.gallerycleaner.ui.theme.PeriwinkleKeep
 import com.example.gallerycleaner.ui.theme.SageKeep
 import com.example.gallerycleaner.ui.theme.CoralDelete
-import com.example.gallerycleaner.ui.theme.MidnightGlass
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -900,7 +905,6 @@ private class ThemeStyle(
     val appTheme: AppTheme,
     @StringRes val labelRes: Int,
     @StringRes val descriptionRes: Int,
-    val previewBg: Color,
     val swatchKeep: Color,
     val swatchDelete: Color
 )
@@ -910,7 +914,6 @@ private val THEME_STYLES = listOf(
         appTheme = AppTheme.SIGNATURE,
         labelRes = R.string.settings_theme_signature_label,
         descriptionRes = R.string.settings_theme_signature_desc,
-        previewBg = MidnightGlass.NavyCore,
         swatchKeep = SageKeep,
         swatchDelete = CoralDelete
     ),
@@ -920,7 +923,6 @@ private val THEME_STYLES = listOf(
         // Batch36 redesign: was "Espresso skeuomorphism-lite — raised
         // brass-bevel panels, not glass." (Batch27/28) — now pure Soft UI.
         descriptionRes = R.string.settings_theme_amber_reserve_desc,
-        previewBg = Neumorph.DeepNavy,
         swatchKeep = Neumorph.ClassicBrass,
         swatchDelete = OxbloodDelete
     ),
@@ -928,7 +930,6 @@ private val THEME_STYLES = listOf(
         appTheme = AppTheme.INDIGO_NOIR,
         labelRes = R.string.settings_theme_indigo_noir_label,
         descriptionRes = R.string.settings_theme_indigo_noir_desc,
-        previewBg = IndigoBg,
         swatchKeep = PeriwinkleKeep,
         swatchDelete = DustyRoseDelete
     ),
@@ -939,7 +940,6 @@ private val THEME_STYLES = listOf(
         appTheme = AppTheme.SAGE_WASH,
         labelRes = R.string.settings_theme_sage_wash_label,
         descriptionRes = R.string.settings_theme_sage_wash_desc,
-        previewBg = Painted.Bg,
         swatchKeep = Painted.Moss,
         swatchDelete = Painted.Terracotta
     )
@@ -947,71 +947,61 @@ private val THEME_STYLES = listOf(
 
 @Composable
 private fun ThemeStyleCard(style: ThemeStyle, selected: Boolean, onClick: () -> Unit) {
-    // Theme-agnostic by design: this card is used to pick between Signature
-    // (Midnight-Blue Glassmorphism), Amber Reserve, Indigo Noir, and — as
-    // of Batch119 — Sage Wash, so it stays plain M3 (colorScheme-driven)
-    // rather than any one theme's own components — using GlassCard here
-    // would look wrong once any non-Signature style is selected. Manual
-    // clip+background+border Row, same technique kept since before
-    // Batch10's short-lived Tactile/Glass migration.
-    Row(
+    // Tiap kartu digambar dengan token temanya sendiri, apa pun tema yang sedang aktif.
+    val dark = MaterialTheme.colorScheme.background.luminance() < 0.5f
+    val tokens = remember(style.appTheme, dark) {
+        reliefTokensFor(materialStyleFor(style.appTheme), style.swatchKeep, dark)
+    }
+    val source = remember { MutableInteractionSource() }
+    val press = rememberPressAction(source, onClick)
+    val relief = if (press.pressed) {
+        Modifier.reliefRecessed(tokens.card, tokens)
+    } else {
+        Modifier.reliefRaised(tokens.card, tokens, tokens.depth)
+    }
+    val ink = if (dark) Color(0xFFF2F4F8) else Color(0xFF14161C)
+    val outline = if (selected) Modifier.border(2.dp, tokens.accent, tokens.card) else Modifier
+    Column(
         modifier = Modifier
             .fillMaxWidth()
-            .clip(RoundedCornerShape(14.dp))
-            .background(MaterialTheme.colorScheme.surface)
-            .border(
-                width = if (selected) 2.dp else 1.dp,
-                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outline,
-                shape = RoundedCornerShape(14.dp)
-            )
-            .clickable(onClick = onClick)
-            .padding(horizontal = 14.dp, vertical = 12.dp),
-        verticalAlignment = Alignment.CenterVertically
+            .padding(end = 8.dp, bottom = 8.dp)
+            .then(relief)
+            .then(outline)
+            .clickable(source, indication = null, onClick = press.onClick)
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(10.dp)
     ) {
-        // Small preview swatch: the style's actual background with its two
-        // accent dots overlapping on top — a miniature of what the app will
-        // actually look like, not just a color name.
-        Box(
-            modifier = Modifier
-                .size(40.dp)
-                .clip(CircleShape)
-                .background(style.previewBg)
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(16.dp)
-                    .align(Alignment.CenterStart)
-                    .padding(start = 4.dp)
-                    .clip(CircleShape)
-                    .background(style.swatchKeep)
-            )
-            Box(
-                modifier = Modifier
-                    .size(16.dp)
-                    .align(Alignment.CenterEnd)
-                    .padding(end = 4.dp)
-                    .clip(CircleShape)
-                    .background(style.swatchDelete)
-            )
-        }
-        Spacer(Modifier.width(14.dp))
-        Column(Modifier.weight(1f).padding(end = 12.dp)) {
-            Text(stringResource(style.labelRes), style = MaterialTheme.typography.titleMedium)
-            Spacer(Modifier.height(2.dp))
+        Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                stringResource(style.descriptionRes),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
+                stringResource(style.labelRes),
+                style = MaterialTheme.typography.titleLarge.copy(shadow = tokens.extrudedShadow()),
+                color = ink,
+                modifier = Modifier.weight(1f)
             )
+            if (selected) {
+                Icon(
+                    Icons.Filled.Check,
+                    contentDescription = stringResource(R.string.settings_theme_selected_cd),
+                    tint = tokens.accent
+                )
+            }
         }
-        if (selected) {
-            Spacer(Modifier.width(8.dp))
-            Icon(
-                Icons.Filled.Check,
-                contentDescription = stringResource(R.string.settings_theme_selected_cd),
-                tint = MaterialTheme.colorScheme.primary
-            )
-        }
+        Text(stringResource(style.descriptionRes), style = MaterialTheme.typography.bodySmall, color = ink)
+        ThemeSpecimen(tokens, style.swatchDelete)
+    }
+}
+
+/** Contoh mini: cekungan, tombol simpan, dan tombol hapus dalam siluet tema itu. */
+@Composable
+private fun ThemeSpecimen(tokens: ReliefTokens, deleteColor: Color) {
+    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+        Box(Modifier.weight(1f).height(36.dp).reliefRecessed(tokens.card, tokens, inset = 4))
+        Box(Modifier.size(64.dp, 36.dp).reliefRaised(tokens.button, tokens, tokens.depth, accent = true))
+        Box(
+            Modifier
+                .size(36.dp)
+                .reliefRaised(tokens.chip, tokens.withAccent(deleteColor), tokens.depth, accent = true)
+        )
     }
 }
 
