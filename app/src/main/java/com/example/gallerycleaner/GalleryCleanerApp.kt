@@ -1,12 +1,23 @@
 package com.example.gallerycleaner
 
 import android.app.Application
+import android.content.Context
+import android.graphics.drawable.BitmapDrawable
+import android.net.Uri
+import android.provider.MediaStore
+import android.util.Size
 import coil.ImageLoader
 import coil.ImageLoaderFactory
+import coil.decode.DataSource
 import coil.decode.ImageDecoderDecoder
 import coil.decode.VideoFrameDecoder
 import coil.disk.DiskCache
+import coil.fetch.DrawableResult
+import coil.fetch.FetchResult
+import coil.fetch.Fetcher
 import coil.memory.MemoryCache
+import coil.request.Options
+import coil.size.Dimension
 
 /**
  * Without this, Coil only knows how to decode still images — pointing it at
@@ -49,6 +60,7 @@ class GalleryCleanerApp : Application(), ImageLoaderFactory {
     override fun newImageLoader(): ImageLoader =
         ImageLoader.Builder(this)
             .components {
+                add(VideoThumbnailFetcher.Factory())
                 add(ImageDecoderDecoder.Factory())
                 add(VideoFrameDecoder.Factory())
             }
@@ -64,4 +76,40 @@ class GalleryCleanerApp : Application(), ImageLoaderFactory {
                     .build()
             }
             .build()
+}
+
+private const val VIDEO_THUMB_FALLBACK_PX = 1024
+
+/**
+ * Thumbnail video dari cache sistem (MediaStore). Mengembalikan null bila bukan
+ * video atau gagal, sehingga Coil lanjut ke VideoFrameDecoder.
+ */
+private class VideoThumbnailFetcher(
+    private val context: Context,
+    private val uri: Uri,
+    private val options: Options
+) : Fetcher {
+
+    override suspend fun fetch(): FetchResult? {
+        val bitmap = try {
+            if (context.contentResolver.getType(uri)?.startsWith("video/") != true) return null
+            val width = (options.size.width as? Dimension.Pixels)?.px ?: VIDEO_THUMB_FALLBACK_PX
+            val height = (options.size.height as? Dimension.Pixels)?.px ?: VIDEO_THUMB_FALLBACK_PX
+            context.contentResolver.loadThumbnail(uri, Size(width, height), null)
+        } catch (e: Exception) {
+            return null
+        }
+        return DrawableResult(
+            drawable = BitmapDrawable(context.resources, bitmap),
+            isSampled = true,
+            dataSource = DataSource.DISK
+        )
+    }
+
+    class Factory : Fetcher.Factory<Uri> {
+        override fun create(data: Uri, options: Options, imageLoader: ImageLoader): Fetcher? =
+            if (data.scheme == "content" && data.authority == MediaStore.AUTHORITY) {
+                VideoThumbnailFetcher(options.context, data, options)
+            } else null
+    }
 }

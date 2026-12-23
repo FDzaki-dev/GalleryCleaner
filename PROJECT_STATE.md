@@ -37,8 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch183, `enableOnBackInvokedCallback="true"` (izin pengguna 23-12, khusus perubahan ini). Tidak ada `onBackPressed`/`KEYCODE_BACK` di kode.
-- **STATUS:** `NOT_VERIFIED`.
-- **BERIKUTNYA:** uji gestur kembali di Beranda, Pengaturan, Sampah, layar geser, pencarian, dan saat mengunduh pembaruan.
-- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, kemungkinan dari APK sebelum Batch174. Belum terbukti hilang.
-- **KANDIDAT:** `MediaMetadataRetrieverJNI` 47 kali (bingkai video kosong). Fase 4 dan 5 relief ditunda.
+- **FITUR/BUG:** Batch184, thumbnail video lewat `loadThumbnail` (`GalleryCleanerApp.kt`); Fase 4 relief (alur dan progres) di `HomeScreenSections.kt`.
+- **STATUS:** `NOT_VERIFIED` (belum dibangun maupun diuji). Gestur kembali Batch183 juga belum diuji per layar.
+- **BERIKUTNYA:** cek thumbnail video dan hitungan `MediaMetadataRetrieverJNI` di log baru; sisa Fase 4 (`HomeScreen.kt`, `UpdateCard.kt`, slider); lalu Fase 5 tipografi timbul/pahat (primitif 6). Pembagian Fase 4/5 ini asumsi dari spesifikasi relief.
+- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.

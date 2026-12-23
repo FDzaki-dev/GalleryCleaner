@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch184 — 2026-12-23 · Thumbnail video dan alur pahat</b></summary>
+
+- Thumbnail video diambil dari sistem lebih dulu; dekoder bingkai lama menjadi cadangan.
+- Beranda: garis pemisah menjadi alur pahat dan bilah target menjadi jalur cekung.
+
+</details>
+
+<details>
 <summary><b>Batch183 — 2026-12-23 · Gestur kembali Android</b></summary>
 
 - `enableOnBackInvokedCallback` diaktifkan di manifest atas izin pengguna.

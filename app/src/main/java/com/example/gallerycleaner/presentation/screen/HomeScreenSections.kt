@@ -3,6 +3,7 @@ package com.example.gallerycleaner
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.progressSemantics
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
@@ -33,6 +34,11 @@ import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import com.example.gallerycleaner.ui.components.DangerButton
 import com.example.gallerycleaner.ui.components.GlassCard
+import com.example.gallerycleaner.ui.components.reliefGroove
+import com.example.gallerycleaner.ui.components.reliefRaised
+import com.example.gallerycleaner.ui.components.reliefRecessed
+import com.example.gallerycleaner.ui.components.rememberReliefTokens
+import com.example.gallerycleaner.ui.components.withAccent
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import java.util.Calendar
@@ -67,6 +73,38 @@ internal fun ExpiryBanner(count: Int, expiryDays: Int, onClean: () -> Unit) {
             }
             Spacer(Modifier.width(12.dp))
             DangerButton(text = "Bersihkan", onClick = onClean)
+        }
+    }
+}
+
+/** -Z: parit pemisah. */
+@Composable
+private fun GrooveDivider(modifier: Modifier = Modifier) {
+    val tokens = rememberReliefTokens()
+    Box(modifier.fillMaxWidth().height(3.dp).reliefGroove(tokens))
+}
+
+/** Jalur cekung (-Z) dengan isi timbul berwarna aksen. */
+@Composable
+private fun GrooveProgress(progress: Float, color: Color) {
+    val tokens = rememberReliefTokens()
+    val fill = remember(tokens, color) { tokens.withAccent(color) }
+    val shape = RoundedCornerShape(6.dp)
+    Box(
+        Modifier
+            .fillMaxWidth()
+            .height(12.dp)
+            .progressSemantics(progress)
+            .reliefRecessed(shape, tokens, inset = 2)
+            .padding(2.dp)
+    ) {
+        if (progress > 0f) {
+            Box(
+                Modifier
+                    .fillMaxWidth(progress)
+                    .fillMaxHeight()
+                    .reliefRaised(shape, fill, depth = 0, accent = true)
+            )
         }
     }
 }
@@ -145,10 +183,7 @@ internal fun LargestFilesCard(items: List<MediaItem>, onClick: () -> Unit) {
                     )
                 }
                 if (index < items.lastIndex) {
-                    HorizontalDivider(
-                        modifier = Modifier.padding(start = 52.dp),
-                        color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f)
-                    )
+                    GrooveDivider(Modifier.padding(start = 52.dp))
                 }
             }
         }
@@ -196,7 +231,7 @@ internal fun StorageDashboard(
             // useful information (motivates a first session) whereas an
             // empty "all time" line would just be noise.
             Spacer(Modifier.height(14.dp))
-            HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+            GrooveDivider()
             Spacer(Modifier.height(14.dp))
             Row(
                 modifier = Modifier.fillMaxWidth().clickable { showGoalDialog = true },
@@ -218,15 +253,10 @@ internal fun StorageDashboard(
             val goalProgress = if (cleanupGoalBytes > 0) {
                 (totalFreedBytes.toFloat() / cleanupGoalBytes.toFloat()).coerceIn(0f, 1f)
             } else 0f
-            LinearProgressIndicator(
-                progress = { goalProgress },
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(8.dp)
-                    .clip(RoundedCornerShape(4.dp)),
+            GrooveProgress(
+                progress = goalProgress,
                 color = if (goalProgress >= 1f) MaterialTheme.colorScheme.primary
-                        else MaterialTheme.colorScheme.secondary,
-                trackColor = MaterialTheme.colorScheme.surfaceVariant
+                        else MaterialTheme.colorScheme.secondary
             )
             if (goalProgress >= 1f) {
                 Spacer(Modifier.height(6.dp))
@@ -238,7 +268,7 @@ internal fun StorageDashboard(
             }
             if (totalDeletedCount > 0) {
                 Spacer(Modifier.height(12.dp))
-                HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+                GrooveDivider()
                 Spacer(Modifier.height(12.dp))
                 Text(
                     "Total sejauh ini: ${formatBytes(totalFreedBytes)} dibebaskan · $totalDeletedCount item dibersihkan",
