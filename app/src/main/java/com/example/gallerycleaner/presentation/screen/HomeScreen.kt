@@ -1,5 +1,9 @@
 package com.example.gallerycleaner
 
+import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -98,6 +102,9 @@ fun HomeScreen(
     // below re-fires on fresh composition after restore (its key,
     // searchQuery, is now itself restored), so debouncedQuery self-heals
     // via that existing effect within 150ms — no independent save needed.
+    val nav: HomeNavViewModel = viewModel { HomeNavViewModel() }
+    val section = nav.section
+    val sectionListState = rememberLazyListState()
     var isSearchActive by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val searchFocusRequester = remember { FocusRequester() }
@@ -143,6 +150,8 @@ fun HomeScreen(
         isSearchActive = false
         searchQuery = ""
     }
+    BackHandler(enabled = section != null && !isSearchActive) { nav.section = null }
+
     Scaffold(
         // Transparent (Batch22, was solid colorScheme.background): the
         // Signature/Midnight-Blue theme paints its ambient gradient onto the
@@ -183,7 +192,7 @@ fun HomeScreen(
                                 )
                             )
                         } else {
-                            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleLarge)
+                            Text(stringResource(section?.titleRes ?: R.string.app_name), style = MaterialTheme.typography.titleLarge)
                         }
                     },
                     navigationIcon = {
@@ -192,6 +201,14 @@ fun HomeScreen(
                                 Icon(
                                     Icons.Filled.Close,
                                     contentDescription = stringResource(R.string.home_close_search_cd),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                        } else if (section != null) {
+                            IconButton(onClick = { nav.section = null }) {
+                                Icon(
+                                    Icons.AutoMirrored.Filled.ArrowBack,
+                                    contentDescription = stringResource(R.string.settings_back_cd),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
@@ -311,23 +328,20 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            else -> LazyColumn(
-                modifier = Modifier.padding(padding).fillMaxSize(),
-                contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+            section == null -> HomeHub(
+                modifier = Modifier.padding(padding),
+                albumCount = groups.size,
+                onSelect = { nav.section = it }
             ) {
                 if (expiredTrashCount > 0) {
-                    item {
-                        ExpiryBanner(
+                    ExpiryBanner(
                             count = expiredTrashCount,
                             expiryDays = expiryDays,
                             onClean = onCleanExpiredTrash
                         )
-                    }
                 }
 
-                item {
-                    StorageDashboard(
+                StorageDashboard(
                         totalLibraryBytes = totalLibraryBytes,
                         trashReclaimableBytes = trashReclaimableBytes,
                         totalFreedBytes = totalFreedBytes,
@@ -335,8 +349,14 @@ fun HomeScreen(
                         cleanupGoalBytes = cleanupGoalBytes,
                         onCleanupGoalChange = onCleanupGoalChange
                     )
-                }
-
+            }
+            else -> LazyColumn(
+                state = if (section == HomeSection.ALL_PHOTOS) nav.photosListState else sectionListState,
+                modifier = Modifier.padding(padding).fillMaxSize(),
+                contentPadding = PaddingValues(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                if (section == HomeSection.QUICK_CLEAN) {
                 if (largestItems.isNotEmpty()) {
                     item {
                         LargestFilesCard(
@@ -364,14 +384,14 @@ fun HomeScreen(
                     item {
                         SectionLabel(stringResource(R.string.home_section_quick_clean))
                     }
-                    items(smartGroups, key = { "smart-${it.key}" }) { group ->
+                    items(smartGroups, key = { "smart-${it.key}" }, contentType = { "smart" }) { group ->
                         SmartCategoryRow(group = group, onClick = { onGroupClick(group) })
                     }
                 }
+                }
 
+                if (section == HomeSection.SCANS) {
                 item {
-                    Spacer(Modifier.height(8.dp))
-                    SectionLabel(stringResource(R.string.home_section_smart_detection))
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         ScanTriggerRow(
                             title = stringResource(R.string.home_scan_blurry_title),
@@ -435,9 +455,10 @@ fun HomeScreen(
                         )
                     }
                 }
+                }
 
+                if (section == HomeSection.ALL_PHOTOS) {
                 item {
-                    SectionLabel(stringResource(R.string.home_section_all_photos))
                     FilterRow(
                         groupMode = groupMode,
                         sortOption = sortOption,
@@ -448,7 +469,7 @@ fun HomeScreen(
                     )
                 }
 
-                items(groups, key = { it.key }) { group ->
+                items(groups, key = { it.key }, contentType = { "album" }) { group ->
                     GroupRow(
                         group = group,
                         progressStore = progressStore,
@@ -456,6 +477,7 @@ fun HomeScreen(
                         onClick = { onGroupClick(group) },
                         onRename = { newLabel -> onRenameFolder(group.key, newLabel) }
                     )
+                }
                 }
             }
         }

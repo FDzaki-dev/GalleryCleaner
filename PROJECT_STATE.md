@@ -38,6 +38,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch171, tahap 3b-2 selesai: baca dan tulis Pengaturan lewat `SettingsViewModel`.
-- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; cek tiap sakelar, jumlah acak, masa simpan sampah, dan dua pengingat).
-- **BERIKUTNYA:** rencana awal refactor Pengaturan selesai. ViewModel untuk `MainActivity`/`SwipeScreen` hanya bila diminta (perubahan besar, rawan regresi).
+- **FITUR/BUG:** Batch172, Beranda ANTI_SCROLL_TILES (`HomeScreen.kt`, `HomeScreenHub.kt` baru).
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; cek tombol kembali, ketiga ubin, pindaian, dan posisi daftar setelah dari layar geser).
+- **BERIKUTNYA:** tunggu hasil gerbang dan tampilan di perangkat; kandidat: rapikan 5 aksi di bilah atas Beranda.

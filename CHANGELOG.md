@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch172 — 2026-12-23 · Beranda jadi ringkasan dan ubin</b></summary>
+
+- Beranda menampilkan ringkasan penyimpanan dan tiga ubin: Bersihkan cepat, Deteksi pintar, Semua foto.
+- Tiap ubin membuka layar sendiri; posisi terakhir diingat saat kembali dari layar geser.
+
+</details>
+
+<details>
 <summary><b>Batch171 — 2026-12-23 · Penyimpanan Pengaturan lewat ViewModel</b></summary>
 
 - Semua perubahan Pengaturan kini disimpan lewat `SettingsViewModel`.
