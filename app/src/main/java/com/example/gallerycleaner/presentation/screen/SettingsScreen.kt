@@ -817,6 +817,30 @@ fun SettingsScreen(
                             onCheckedChange = { viewModel.save { setAppLockEnabled(it) } }
                         )
                     }
+                    if (appLockEnabled) {
+                        Text(
+                            stringResource(R.string.settings_app_lock_delay_title),
+                            style = MaterialTheme.typography.bodyMedium
+                        )
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .horizontalScroll(rememberScrollState()),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        ) {
+                            SettingsStore.APP_LOCK_DELAY_OPTIONS.forEach { seconds ->
+                                ReliefChip(
+                                    selected = ui.appLockDelaySeconds == seconds,
+                                    onClick = { viewModel.save { setAppLockDelaySeconds(seconds) } },
+                                    label = when {
+                                        seconds == 0 -> stringResource(R.string.settings_app_lock_delay_now)
+                                        seconds < 60 -> stringResource(R.string.settings_app_lock_delay_seconds, seconds)
+                                        else -> stringResource(R.string.settings_app_lock_delay_minutes, seconds / 60)
+                                    }
+                                )
+                            }
+                        }
+                    }
                 }
                     }
                     SettingsSection.DIAGNOSTICS -> Unit // layar penuh tersendiri di atas

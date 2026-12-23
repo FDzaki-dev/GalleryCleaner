@@ -189,4 +189,8 @@
     <string name="settings_update_installed">Terpasang %1$s</string>
     <string name="settings_theme_burgundy_label">Old Money Burgundy</string>
     <string name="settings_theme_burgundy_desc">Burgundy tua, emas sampanye, dan bingkai ganda klasik.</string>
+    <string name="settings_app_lock_delay_title">Kunci setelah ditinggalkan</string>
+    <string name="settings_app_lock_delay_now">Langsung</string>
+    <string name="settings_app_lock_delay_seconds">%1$d detik</string>
+    <string name="settings_app_lock_delay_minutes">%1$d menit</string>
 </resources>

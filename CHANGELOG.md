@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch195 — 2026-12-23 · Jeda pengunci app</b></summary>
+
+- Pilihan jeda kunci: Langsung, 30 detik, 1 menit, atau 5 menit, dan tersimpan.
+- Bawaan tetap Langsung.
+
+</details>
+
+<details>
 <summary><b>Batch194 — 2026-12-23 · Relief dan ornamen kartu</b></summary>
 
 - Kartu tema Burgundy lebih timbul, bergradasi beludru, dengan bingkai emas ganda dan ornamen berlian.

@@ -26,6 +26,7 @@ enum class AppTheme { SIGNATURE, AMBER_RESERVE, INDIGO_NOIR, SAGE_WASH, BURGUNDY
 
 private val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
 private val APP_THEME_KEY = stringPreferencesKey("app_theme")
+private val APP_LOCK_DELAY_KEY = intPreferencesKey("app_lock_delay_seconds")
 private val TRASH_RETENTION_DAYS_KEY = intPreferencesKey("trash_retention_days")
 private val CLEANING_REMINDER_ENABLED_KEY = booleanPreferencesKey("cleaning_reminder_enabled")
 private val HAPTIC_FEEDBACK_ENABLED_KEY = booleanPreferencesKey("haptic_feedback_enabled")
@@ -76,6 +77,7 @@ class SettingsStore(private val context: Context) {
 
     companion object {
         const val DEFAULT_TRASH_RETENTION_DAYS = 30
+        val APP_LOCK_DELAY_OPTIONS = listOf(0, 30, 60, 300)
         val RETENTION_OPTIONS = listOf(7, 14, 30, 60, 90)
     }
 
@@ -151,6 +153,15 @@ class SettingsStore(private val context: Context) {
 
     suspend fun setAppLockEnabled(enabled: Boolean) {
         context.settingsDataStore.edit { prefs -> prefs[APP_LOCK_ENABLED_KEY] = enabled }
+    }
+
+    /** Jeda sebelum app terkunci lagi setelah ditinggalkan; 0 = langsung. */
+    val appLockDelaySecondsFlow: Flow<Int> = context.settingsDataStore.data.map { prefs ->
+        prefs[APP_LOCK_DELAY_KEY] ?: 0
+    }
+
+    suspend fun setAppLockDelaySeconds(seconds: Int) {
+        context.settingsDataStore.edit { prefs -> prefs[APP_LOCK_DELAY_KEY] = seconds }
     }
 
     /** Whether the first-launch onboarding/tutorial has already been shown.

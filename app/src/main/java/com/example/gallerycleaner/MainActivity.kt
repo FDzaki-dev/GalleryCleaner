@@ -15,6 +15,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
@@ -172,6 +173,12 @@ class MainActivity : FragmentActivity() {
                     // real process death — which is fine, a fresh process
                     // start is exactly when re-locking is wanted.
                     var isUnlocked by rememberSaveable { mutableStateOf(false) }
+                    val lockDelaySeconds by settingsStore.appLockDelaySecondsFlow
+                        .collectAsStateWithLifecycle(initialValue = null)
+                    // Waktu app ditinggalkan (0 = tidak sedang menunggu jeda).
+                    var leftAt by rememberSaveable { mutableStateOf(0L) }
+                    fun delayExpired(): Boolean = leftAt != 0L &&
+                        SystemClock.elapsedRealtime() - leftAt >= (lockDelaySeconds ?: 0) * 1000L
                     // Batch39 (Audit Gap P0 #4): androidx.biometric
                     // BiometricPrompt, not KeyguardManager's
                     // createConfirmDeviceCredentialIntent(). The old API is
@@ -240,10 +247,18 @@ class MainActivity : FragmentActivity() {
                     // identical "was this a real stop or just a rotation"
                     // distinction.
                     val lifecycleOwner = LocalLifecycleOwner.current
-                    DisposableEffect(lifecycleOwner, appLockEnabled) {
+                    DisposableEffect(lifecycleOwner, appLockEnabled, lockDelaySeconds) {
                         val observer = LifecycleEventObserver { _, event ->
-                            if (event == Lifecycle.Event.ON_STOP && appLockEnabled == true && !isChangingConfigurations) {
-                                isUnlocked = false
+                            if (appLockEnabled != true || lockDelaySeconds == null) return@LifecycleEventObserver
+                            if (event == Lifecycle.Event.ON_STOP && !isChangingConfigurations) {
+                                if (lockDelaySeconds == 0) {
+                                    isUnlocked = false
+                                } else if (isUnlocked && leftAt == 0L) {
+                                    leftAt = SystemClock.elapsedRealtime()
+                                }
+                            } else if (event == Lifecycle.Event.ON_START) {
+                                if (delayExpired()) isUnlocked = false
+                                leftAt = 0L
                             }
                         }
                         lifecycleOwner.lifecycle.addObserver(observer)
@@ -255,8 +270,8 @@ class MainActivity : FragmentActivity() {
                         // rather than guess. See the collectAsState comment
                         // above for why this matters for a security gate
                         // specifically (fails closed, not open).
-                        appLockEnabled == null -> Unit
-                        appLockEnabled == true && !isUnlocked -> {
+                        appLockEnabled == null || lockDelaySeconds == null -> Unit
+                        appLockEnabled == true && (!isUnlocked || delayExpired()) -> {
                             LaunchedEffect(Unit) {
                                 if (canUseBiometricUnlock()) {
                                     biometricPrompt.authenticate(promptInfo)

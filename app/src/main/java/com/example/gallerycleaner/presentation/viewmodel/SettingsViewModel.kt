@@ -31,6 +31,7 @@ data class SettingsUiState(
     val showMoveFolders: Boolean = true,
     val proceedButtonOnTop: Boolean = false,
     val appLockEnabled: Boolean = false,
+    val appLockDelaySeconds: Int = 0,
     val backupBeforeDeleteEnabled: Boolean = false,
 )
 
@@ -52,6 +53,7 @@ class SettingsViewModel(private val store: SettingsStore) : ViewModel() {
         .combine(store.showMoveFoldersFlow) { state, value -> state.copy(showMoveFolders = value) }
         .combine(store.proceedButtonOnTopFlow) { state, value -> state.copy(proceedButtonOnTop = value) }
         .combine(store.appLockEnabledFlow) { state, value -> state.copy(appLockEnabled = value) }
+        .combine(store.appLockDelaySecondsFlow) { state, value -> state.copy(appLockDelaySeconds = value) }
         .combine(store.backupBeforeDeleteEnabledFlow) { state, value -> state.copy(backupBeforeDeleteEnabled = value) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), SettingsUiState())
 
