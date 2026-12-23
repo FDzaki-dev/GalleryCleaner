@@ -26,8 +26,12 @@ data class LogIssue(
     val appFrame: String?,
     val hint: String?,
     val detail: String,
+    val noise: Boolean,
+    val stale: Boolean,
     val id: Int = 0
-)
+) {
+    val relevant: Boolean get() = !noise && !stale
+}
 
 @Immutable
 data class LogSnapshot(
@@ -56,6 +60,17 @@ object LogCollector {
     private val PRIVATE_PATH = Regex("""(/storage/|/sdcard/|content://)[^\s,)\]]+""")
     private val DIGITS = Regex("""\d+""")
 
+    // Kebisingan sistem/vendor yang tidak bisa diperbaiki dari kode aplikasi.
+    private val NOISE_TAGS = setOf(
+        "ashmem", "ColorUtils", "libc", "os.SingleLiceFactory", "CCodec", "GraphicsTracker",
+        "Codec2-GraphicBufferAllocator", "MediaCodec", "MediaCodec_loop", "QT", "Surface"
+    )
+    private val NOISE_TEXT = listOf(
+        "avc:  denied", "[perfctl]", "legacy_receive_flag", "AIBinder_linkToDeath",
+        "Could not open the profile file", "Failed to query component interface",
+        "pending vsync", "InterruptedIOException"
+    )
+
     private val HINTS = listOf(
         "OutOfMemoryError" to "Memori habis: periksa ukuran decode gambar dan daftar besar.",
         "ClassCastException" to "Tipe tidak cocok: periksa cast di titik kode dan aturan R8.",
@@ -79,13 +94,18 @@ object LogCollector {
         } finally {
             process.destroy()
         }
+        val installed = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US)
+            .format(Date(context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime))
         return LogSnapshot(
             collectedAt = stamp("yyyy-MM-dd HH:mm:ss"),
             lineCount = lines.size,
             device = "Batch ${context.getString(R.string.build_batch)} · Android ${Build.VERSION.RELEASE} · " +
                 "${Build.MANUFACTURER} ${Build.MODEL}",
-            issues = group(lines).toPersistentList(),
-            raw = lines.takeLast(RAW_TAIL).joinToString("\n")
+            issues = group(lines, installed).toPersistentList(),
+            // Baris info sistem membanjiri ekor log; simpan hanya masalah dan baris milik aplikasi.
+            raw = lines.filter { line -> parse(line)?.let { isProblem(it) || APP_PACKAGE in line } == true }
+                .takeLast(RAW_TAIL)
+                .joinToString("\n")
         )
     }
 
@@ -97,7 +117,7 @@ object LogCollector {
         line.level == 'W' || line.level == 'E' || line.level == 'F' || line.message.startsWith("Skipped ")
 
     /** Baris berurutan dari utas, tag, dan level yang sama dianggap satu kejadian (mis. stack trace). */
-    private fun group(lines: List<String>): List<LogIssue> {
+    private fun group(lines: List<String>, installed: String): List<LogIssue> {
         val events = mutableListOf<MutableList<LogLine>>()
         lines.mapNotNull(::parse).filter(::isProblem).forEach { line ->
             val last = events.lastOrNull()?.last()
@@ -107,18 +127,20 @@ object LogCollector {
         return events
             .groupBy { event -> "${event[0].tag}|${DIGITS.replace(event[0].message, "#")}" }
             .values
-            .map(::toIssue)
-            .sortedWith(compareBy<LogIssue> { it.severity }.thenBy { it.appFrame == null }.thenByDescending { it.count })
+            .map { toIssue(it, installed) }
+            .sortedWith(compareBy<LogIssue> { !it.relevant }.thenBy { it.severity }.thenBy { it.appFrame == null }.thenByDescending { it.count })
             .mapIndexed { index, issue -> issue.copy(id = index) }
     }
 
-    private fun toIssue(events: List<List<LogLine>>): LogIssue {
+    private fun toIssue(events: List<List<LogLine>>, installed: String): LogIssue {
         val latest = events.last()
         val head = latest.first()
         val text = latest.joinToString("\n") { it.message }
         val fatal = head.level == 'F' || text.contains("FATAL EXCEPTION")
         val cause = latest.lastOrNull { it.message.startsWith("Caused by:") }
             ?: latest.firstOrNull { it.message.contains("Exception") || it.message.contains("Error:") }
+        val frame = latest.firstOrNull { it.message.contains("at $APP_PACKAGE") }?.message?.trim()
+        val system = head.tag in NOISE_TAGS || NOISE_TEXT.any { it in text }
         return LogIssue(
             severity = when {
                 fatal -> LogSeverity.FATAL
@@ -129,14 +151,17 @@ object LogCollector {
             title = (cause ?: head).message.trim().take(TITLE_CHARS),
             count = events.size,
             lastTime = head.time,
-            appFrame = latest.firstOrNull { it.message.contains("at $APP_PACKAGE") }?.message?.trim(),
+            appFrame = frame,
             hint = HINTS.firstOrNull { text.contains(it.first) }?.second,
-            detail = latest.take(DETAIL_LINES).joinToString("\n") { it.message }
+            detail = latest.take(DETAIL_LINES).joinToString("\n") { it.message },
+            noise = !fatal && frame == null && system,
+            stale = head.time < installed
         )
     }
 
     fun describe(issue: LogIssue): String = buildString {
-        appendLine("[${issue.severity}] ${issue.tag} x${issue.count} (terakhir ${issue.lastTime})")
+        val age = if (issue.stale) " · sebelum versi terpasang" else ""
+        appendLine("[${issue.severity}] ${issue.tag} x${issue.count} (terakhir ${issue.lastTime})$age")
         appendLine(issue.title)
         issue.appFrame?.let { appendLine("Titik di kode: $it") }
         appendLine(issue.detail)
@@ -158,8 +183,11 @@ object LogCollector {
         stream.bufferedWriter(Charsets.UTF_8).use { out ->
             out.appendLine("=== SNAPLY LOG REPORT ===")
             out.appendLine("${snapshot.device}\nDiambil: ${snapshot.collectedAt} · ${snapshot.lineCount} baris")
-            out.appendLine("\n--- Masalah (${snapshot.issues.size}) ---")
-            snapshot.issues.forEach { out.appendLine(describe(it)) }
+            val (system, own) = snapshot.issues.partition { it.noise }
+            out.appendLine("\n--- Masalah (${own.size}) ---")
+            own.forEach { out.appendLine(describe(it)) }
+            out.appendLine("--- Sistem/vendor (${system.size}) ---")
+            system.forEach { out.appendLine("${it.tag} x${it.count}: ${it.title}") }
             out.appendLine("--- Log mentah ---")
             out.appendLine(snapshot.raw)
         }

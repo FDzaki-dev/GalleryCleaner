@@ -37,7 +37,8 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch181, Diagnostik & log (`LogCollector`, `DiagnosticsViewModel`, `DiagnosticsScreen`). Lima berkas: kontrak data baru. Potret sekali ambil, atas permintaan pengguna.
-- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; isi logcat di perangkat belum diperiksa).
-- **BERIKUTNYA:** cek CI dan layar Diagnostik di perangkat. Fase 4 dan 5 relief ditunda.
-- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`) di APK 1.0.291. Penyebab belum diketahui; layar Diagnostik bisa dipakai setelah crash terulang.
+- **FITUR/BUG:** Batch183, `enableOnBackInvokedCallback="true"` (izin pengguna 23-12, khusus perubahan ini). Tidak ada `onBackPressed`/`KEYCODE_BACK` di kode.
+- **STATUS:** `NOT_VERIFIED`.
+- **BERIKUTNYA:** uji gestur kembali di Beranda, Pengaturan, Sampah, layar geser, pencarian, dan saat mengunduh pembaruan.
+- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, kemungkinan dari APK sebelum Batch174. Belum terbukti hilang.
+- **KANDIDAT:** `MediaMetadataRetrieverJNI` 47 kali (bingkai video kosong). Fase 4 dan 5 relief ditunda.

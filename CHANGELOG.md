@@ -3,6 +3,21 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch183 — 2026-12-23 · Gestur kembali Android</b></summary>
+
+- `enableOnBackInvokedCallback` diaktifkan di manifest atas izin pengguna.
+
+</details>
+
+<details>
+<summary><b>Batch182 — 2026-12-23 · Diagnostik lebih tajam</b></summary>
+
+- Kebisingan sistem dipisah ke saringan Sistem; temuan sebelum pemasangan ditandai Versi lama.
+- Log mentah di laporan tidak lagi dipenuhi baris info tampilan.
+
+</details>
+
+<details>
 <summary><b>Batch181 — 2026-12-23 · Diagnostik dan log</b></summary>
 
 - Menu baru di Pengaturan: ambil potret logcat, masalah dikelompokkan dan diurutkan dengan petunjuk.

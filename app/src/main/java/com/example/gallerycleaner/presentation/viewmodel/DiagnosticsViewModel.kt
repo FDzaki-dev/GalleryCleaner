@@ -13,13 +13,15 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.IOException
 
-enum class LogFilter(val label: String) { ALL("Semua"), CRASH("Galat"), WARNING("Peringatan"), APP("Kode Snaply") }
+enum class LogFilter(val label: String) {
+    RELEVANT("Relevan"), CRASH("Galat"), WARNING("Peringatan"), OLD("Versi lama"), SYSTEM("Sistem")
+}
 
 @Immutable
 data class DiagnosticsUiState(
     val loading: Boolean = false,
     val snapshot: LogSnapshot? = null,
-    val filter: LogFilter = LogFilter.ALL,
+    val filter: LogFilter = LogFilter.RELEVANT,
     val error: String? = null,
     val shareUri: Uri? = null
 )

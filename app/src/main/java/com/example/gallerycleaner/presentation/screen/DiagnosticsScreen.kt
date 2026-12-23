@@ -40,10 +40,11 @@ internal fun DiagnosticsScreen(modifier: Modifier = Modifier) {
 
     val issues = ui.snapshot?.issues.orEmpty().filter { issue ->
         when (ui.filter) {
-            LogFilter.ALL -> true
-            LogFilter.CRASH -> issue.severity != LogSeverity.WARNING
-            LogFilter.WARNING -> issue.severity == LogSeverity.WARNING
-            LogFilter.APP -> issue.appFrame != null
+            LogFilter.RELEVANT -> issue.relevant
+            LogFilter.CRASH -> issue.relevant && issue.severity != LogSeverity.WARNING
+            LogFilter.WARNING -> issue.relevant && issue.severity == LogSeverity.WARNING
+            LogFilter.OLD -> issue.stale && !issue.noise
+            LogFilter.SYSTEM -> issue.noise
         }
     }
 
@@ -87,8 +88,9 @@ private fun SummaryCard(ui: DiagnosticsUiState) {
     GlassCard(modifier = Modifier.fillMaxWidth()) {
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             val snapshot = ui.snapshot
-            val errors = snapshot?.issues?.count { it.severity != LogSeverity.WARNING } ?: 0
-            val warnings = (snapshot?.issues?.size ?: 0) - errors
+            val relevant = snapshot?.issues.orEmpty().filter { it.relevant }
+            val errors = relevant.count { it.severity != LogSeverity.WARNING }
+            val warnings = relevant.size - errors
             val verdict = when {
                 snapshot == null -> if (ui.loading) "Mengumpulkan log…" else "Belum ada data"
                 errors > 0 -> "$errors jenis galat perlu dicek"
@@ -141,7 +143,8 @@ private fun IssueCard(issue: LogIssue) {
     }
     GlassCard(modifier = Modifier.fillMaxWidth(), onClick = { expanded = !expanded }) {
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text("$label · ${issue.count} kali · ${issue.tag}", color = color, style = MaterialTheme.typography.labelLarge)
+            val age = if (issue.stale) " · versi lama" else ""
+            Text("$label · ${issue.count} kali · ${issue.tag}$age", color = color, style = MaterialTheme.typography.labelLarge)
             Text(issue.title, style = MaterialTheme.typography.titleSmall)
             issue.hint?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
             issue.appFrame?.let { Text(it, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall) }
