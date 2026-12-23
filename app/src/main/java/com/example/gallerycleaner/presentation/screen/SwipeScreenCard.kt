@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -456,7 +457,7 @@ private fun VideoPlayerSurface(
     // so briefly) built the player MUTED even for users whose real,
     // saved preference is sound-on. See SettingsStore.kt's
     // videoSoundEnabledFlow doc for the full regression writeup.
-    val videoSoundEnabled by settingsStore.videoSoundEnabledFlow.collectAsState(initial = true)
+    val videoSoundEnabled by settingsStore.videoSoundEnabledFlow.collectAsStateWithLifecycle(initialValue = true)
     var playbackError by remember(uri) { mutableStateOf(false) }
     // errorDetail is independent of `uri` on purpose — it's UI-only text
     // derived from playbackError, no need to reset/rebuild it per item.

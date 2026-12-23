@@ -38,7 +38,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch167, tahap 2b: `collectAsStateWithLifecycle` di `MainActivity` dan `SwipeScreen`.
-- **FAKTA:** pemilik melaporkan Batch166 nol temuan di gerbang. Uji di perangkat belum dilaporkan.
-- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; cek kunci aplikasi setelah kembali dari latar belakang).
-- **BERIKUTNYA:** tahap 2c = `SwipeScreenCard`, `GlassButton`. Tahap 3 = audit `verticalScroll`, blur, target sentuh 48dp, state ke ViewModel.
+- **FITUR/BUG:** Batch168, tahap 2c selesai: semua `collectAsState` sudah `collectAsStateWithLifecycle`.
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; cek suara video di layar geser dan animasi tombol).
+- **BERIKUTNYA:** tahap 3 = audit `verticalScroll` (`SwipeScreenControls.kt`, `MainActivity.kt`), blur di `ui/`, target sentuh 48dp, state ke ViewModel.

@@ -1,5 +1,6 @@
 package com.example.gallerycleaner.ui.components
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -11,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
@@ -92,7 +92,7 @@ fun GlassButton(
     // 6 call sites need a new parameter threaded through.
     val context = LocalContext.current
     val settingsStore = remember { SettingsStore(context) }
-    val animateButtonsEnabled by settingsStore.animateButtonsEnabledFlow.collectAsState(initial = true)
+    val animateButtonsEnabled by settingsStore.animateButtonsEnabledFlow.collectAsStateWithLifecycle(initialValue = true)
     val pressScale by animateFloatAsState(
         targetValue = if (isPressed && animateButtonsEnabled) 0.96f else 1f,
         label = "glassButtonPressScale"
