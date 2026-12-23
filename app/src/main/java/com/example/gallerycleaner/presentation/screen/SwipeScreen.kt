@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefChip
 import com.example.gallerycleaner.ui.components.ReliefDialog
 import com.example.gallerycleaner.ui.components.ReliefTextButton
 import com.example.gallerycleaner.ui.components.ReliefIconButton
@@ -298,11 +299,10 @@ fun SwipeScreen(
                             modifier = Modifier.reliefRaised(rememberReliefTokens().card, rememberReliefTokens(), 0)
                         ) {
                             SortOption.values().forEach { option ->
-                                DropdownMenuItem(
-                                    text = { Text(option.label) },
-                                    leadingIcon = if (option == sortOption) {
-                                        { Icon(Icons.Filled.Check, contentDescription = null) }
-                                    } else null,
+                                ReliefChip(
+                                    selected = option == sortOption,
+                                    label = option.label,
+                                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
                                     onClick = {
                                         showSortMenu = false
                                         if (option != sortOption) onSortChange(option)
@@ -313,13 +313,12 @@ fun SwipeScreen(
                             // whichever order is natural for `sortOption`
                             // above (Newest->Oldest/Largest->Smallest/A-Z->Z-A)
                             // rather than a separate literal ascending
-                            // concept, reusing the same Icons.Filled.Check
-                            // already imported for the field rows above.
-                            DropdownMenuItem(
-                                text = { Text(if (sortAscending) "Urutan dibalikkan" else "Urutan bawaan") },
-                                leadingIcon = if (sortAscending) {
-                                    { Icon(Icons.Filled.Check, contentDescription = null) }
-                                } else null,
+                            // concept, memakai chip relief yang sama
+                            // dengan baris pilihan di atasnya.
+                            ReliefChip(
+                                selected = sortAscending,
+                                label = if (sortAscending) "Urutan dibalikkan" else "Urutan bawaan",
+                                modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
                                 onClick = {
                                     showSortMenu = false
                                     onSortDirectionChange(!sortAscending)

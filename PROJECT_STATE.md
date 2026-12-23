@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch189, sisa komponen bawaan dipindah ke relief (`ReliefControls.kt`, `ReliefInputs.kt`, 13 berkas pemanggil). Melewati batas berkas atas permintaan pengguna untuk sekaligus.
-- **STATUS:** `NOT_VERIFIED` (belum dikompilasi). Jika CI gagal, perbaiki dari laporan sebelum fitur lain.
-- **BERIKUTNYA:** uji perangkat semua layar, terutama kontrol video, bilah atas, pencarian, dialog. Item menu urutan, lencana Sampah di atas foto, dan kanvas utama tidak diubah.
+- **FITUR/BUG:** Batch190, baris menu urutan memakai `ReliefChip` (`SwipeScreen.kt`).
+- **STATUS:** `NOT_VERIFIED`. Batch189 lulus analisis CI 7/7 (run 36).
+- **BERIKUTNYA:** uji perangkat semua layar, terutama kontrol video, bilah atas, pencarian, dialog, menu urutan.
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.

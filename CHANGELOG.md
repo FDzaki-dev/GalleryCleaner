@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch190 — 2026-12-23 · Menu urutan relief</b></summary>
+
+- Baris pada menu urutan di layar geser memakai relief.
+
+</details>
+
+<details>
 <summary><b>Batch189 — 2026-12-23 · Relief di sisa komponen</b></summary>
 
 - Dialog, tombol, tombol ikon, kolom teks, slider, indikator, radio, pil urutan, dan spanduk memakai relief.
