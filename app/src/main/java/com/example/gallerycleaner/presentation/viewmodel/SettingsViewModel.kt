@@ -8,10 +8,11 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
 
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
-/** Keadaan baca layar Pengaturan; nilai awalnya sama dengan bawaan SettingsStore. */
+/** Keadaan layar Pengaturan; nilai awalnya sama dengan bawaan SettingsStore. */
 @Immutable
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.DARK,
@@ -33,7 +34,7 @@ data class SettingsUiState(
     val backupBeforeDeleteEnabled: Boolean = false,
 )
 
-class SettingsViewModel(store: SettingsStore) : ViewModel() {
+class SettingsViewModel(private val store: SettingsStore) : ViewModel() {
     val uiState: StateFlow<SettingsUiState> = flowOf(SettingsUiState())
         .combine(store.themeModeFlow) { state, value -> state.copy(themeMode = value) }
         .combine(store.appThemeFlow) { state, value -> state.copy(appTheme = value) }
@@ -53,4 +54,9 @@ class SettingsViewModel(store: SettingsStore) : ViewModel() {
         .combine(store.appLockEnabledFlow) { state, value -> state.copy(appLockEnabled = value) }
         .combine(store.backupBeforeDeleteEnabledFlow) { state, value -> state.copy(backupBeforeDeleteEnabled = value) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(STOP_TIMEOUT_MILLIS), SettingsUiState())
+
+    /** Penulisan hidup di viewModelScope, jadi tidak batal saat layar ditutup. */
+    fun save(write: suspend SettingsStore.() -> Unit) {
+        viewModelScope.launch { store.write() }
+    }
 }

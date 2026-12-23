@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch171 — 2026-12-23 · Penyimpanan Pengaturan lewat ViewModel</b></summary>
+
+- Semua perubahan Pengaturan kini disimpan lewat `SettingsViewModel`.
+
+</details>
+
+<details>
 <summary><b>Batch170 — 2026-12-23 · Pengaturan memakai ViewModel</b></summary>
 
 - Nilai Pengaturan kini dibaca lewat satu keadaan di `SettingsViewModel`; tampilan tidak berubah.

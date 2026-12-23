@@ -38,7 +38,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch170, tahap 3b-1: `SettingsUiState` + `SettingsViewModel` (sisi baca).
-- **ALASAN >2 berkas:** kontrak data berubah; perlu dependensi `lifecycle-viewmodel-compose` 2.8.2.
-- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; cek semua sakelar Pengaturan tersimpan dan tampil benar).
-- **BERIKUTNYA:** tahap 3b-2 = pindahkan penulisan (event) ke `SettingsViewModel`.
+- **FITUR/BUG:** Batch171, tahap 3b-2 selesai: baca dan tulis Pengaturan lewat `SettingsViewModel`.
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; cek tiap sakelar, jumlah acak, masa simpan sampah, dan dua pengingat).
+- **BERIKUTNYA:** rencana awal refactor Pengaturan selesai. ViewModel untuk `MainActivity`/`SwipeScreen` hanya bila diminta (perubahan besar, rawan regresi).

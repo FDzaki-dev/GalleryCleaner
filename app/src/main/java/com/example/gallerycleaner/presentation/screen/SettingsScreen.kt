@@ -78,8 +78,7 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     var section by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
 
-    val appContext = context.applicationContext
-    val viewModel: SettingsViewModel = viewModel { SettingsViewModel(SettingsStore(appContext)) }
+    val viewModel: SettingsViewModel = viewModel { SettingsViewModel(settingsStore) }
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     val themeMode = ui.themeMode
     val appTheme = ui.appTheme
@@ -113,9 +112,9 @@ fun SettingsScreen(
     fun applyReminderToggle(monthly: Boolean, enabled: Boolean) {
         val monthlyAfter = if (monthly) enabled else reminderEnabled
         val inProgressAfter = if (monthly) inProgressReminderEnabled else enabled
-        scope.launch {
-            if (monthly) settingsStore.setCleaningReminderEnabled(enabled)
-            else settingsStore.setInProgressReminderEnabled(enabled)
+        viewModel.save {
+            if (monthly) setCleaningReminderEnabled(enabled)
+            else setInProgressReminderEnabled(enabled)
         }
         if (monthlyAfter || inProgressAfter) {
             CleaningReminderWorker.schedule(context)
@@ -404,8 +403,8 @@ fun SettingsScreen(
                             Switch(
                                 checked = matchSystem,
                                 onCheckedChange = { on ->
-                                    scope.launch {
-                                        settingsStore.setThemeMode(
+                                    viewModel.save {
+                                        setThemeMode(
                                             if (on) ThemeMode.SYSTEM
                                             else if (systemDark) ThemeMode.DARK else ThemeMode.LIGHT
                                         )
@@ -433,8 +432,8 @@ fun SettingsScreen(
                                 checked = resolvedDark,
                                 enabled = !matchSystem,
                                 onCheckedChange = { on ->
-                                    scope.launch {
-                                        settingsStore.setThemeMode(if (on) ThemeMode.DARK else ThemeMode.LIGHT)
+                                    viewModel.save {
+                                        setThemeMode(if (on) ThemeMode.DARK else ThemeMode.LIGHT)
                                     }
                                 }
                             )
@@ -460,7 +459,7 @@ fun SettingsScreen(
                             ThemeStyleCard(
                                 style = style,
                                 selected = appTheme == style.appTheme,
-                                onClick = { scope.launch { settingsStore.setAppTheme(style.appTheme) } }
+                                onClick = { viewModel.save { setAppTheme(style.appTheme) } }
                             )
                         }
                     }
@@ -485,7 +484,7 @@ fun SettingsScreen(
                         SettingsStore.RETENTION_OPTIONS.forEach { days ->
                             FilterChip(
                                 selected = retentionDays == days,
-                                onClick = { scope.launch { settingsStore.setTrashRetentionDays(days) } },
+                                onClick = { viewModel.save { setTrashRetentionDays(days) } },
                                 label = { Text(stringResource(R.string.settings_trash_retention_days, days)) }
                             )
                         }
@@ -511,7 +510,7 @@ fun SettingsScreen(
                         }
                         Switch(
                             checked = backupBeforeDeleteEnabled,
-                            onCheckedChange = { scope.launch { settingsStore.setBackupBeforeDeleteEnabled(it) } }
+                            onCheckedChange = { viewModel.save { setBackupBeforeDeleteEnabled(it) } }
                         )
                     }
                 }
@@ -578,7 +577,7 @@ fun SettingsScreen(
                         }
                         Switch(
                             checked = randomModeEnabled,
-                            onCheckedChange = { scope.launch { settingsStore.setRandomModeEnabled(it) } }
+                            onCheckedChange = { viewModel.save { setRandomModeEnabled(it) } }
                         )
                     }
                 }
@@ -610,8 +609,8 @@ fun SettingsScreen(
                         }
                         IconButton(
                             onClick = {
-                                scope.launch {
-                                    settingsStore.setRandomCount(randomCount - RANDOM_COUNT_STEP)
+                                viewModel.save {
+                                    setRandomCount(randomCount - RANDOM_COUNT_STEP)
                                 }
                             },
                             enabled = randomModeEnabled && randomCount > MIN_RANDOM_COUNT
@@ -623,8 +622,8 @@ fun SettingsScreen(
                         )
                         IconButton(
                             onClick = {
-                                scope.launch {
-                                    settingsStore.setRandomCount(randomCount + RANDOM_COUNT_STEP)
+                                viewModel.save {
+                                    setRandomCount(randomCount + RANDOM_COUNT_STEP)
                                 }
                             },
                             enabled = randomModeEnabled && randomCount < MAX_RANDOM_COUNT
@@ -651,7 +650,7 @@ fun SettingsScreen(
                         }
                         Switch(
                             checked = videoSoundEnabled,
-                            onCheckedChange = { scope.launch { settingsStore.setVideoSoundEnabled(it) } }
+                            onCheckedChange = { viewModel.save { setVideoSoundEnabled(it) } }
                         )
                     }
                 }
@@ -673,7 +672,7 @@ fun SettingsScreen(
                         }
                         Switch(
                             checked = shareTextEnabled,
-                            onCheckedChange = { scope.launch { settingsStore.setShareTextEnabled(it) } }
+                            onCheckedChange = { viewModel.save { setShareTextEnabled(it) } }
                         )
                     }
                 }
@@ -699,7 +698,7 @@ fun SettingsScreen(
                         }
                         Switch(
                             checked = animateButtonsEnabled,
-                            onCheckedChange = { scope.launch { settingsStore.setAnimateButtonsEnabled(it) } }
+                            onCheckedChange = { viewModel.save { setAnimateButtonsEnabled(it) } }
                         )
                     }
                 }
@@ -714,7 +713,7 @@ fun SettingsScreen(
                         title = stringResource(R.string.settings_top_strip_title),
                         subtitle = stringResource(R.string.settings_top_strip_subtitle),
                         checked = showTopMediaStrip,
-                        onCheckedChange = { scope.launch { settingsStore.setShowTopMediaStrip(it) } }
+                        onCheckedChange = { viewModel.save { setShowTopMediaStrip(it) } }
                     )
                 }
                 item {
@@ -722,7 +721,7 @@ fun SettingsScreen(
                         title = stringResource(R.string.settings_file_details_title),
                         subtitle = stringResource(R.string.settings_file_details_subtitle),
                         checked = showFileDetails,
-                        onCheckedChange = { scope.launch { settingsStore.setShowFileDetails(it) } }
+                        onCheckedChange = { viewModel.save { setShowFileDetails(it) } }
                     )
                 }
                 item {
@@ -730,7 +729,7 @@ fun SettingsScreen(
                         title = stringResource(R.string.settings_move_folders_title),
                         subtitle = stringResource(R.string.settings_move_folders_subtitle),
                         checked = showMoveFolders,
-                        onCheckedChange = { scope.launch { settingsStore.setShowMoveFolders(it) } }
+                        onCheckedChange = { viewModel.save { setShowMoveFolders(it) } }
                     )
                 }
                 item {
@@ -738,7 +737,7 @@ fun SettingsScreen(
                         title = stringResource(R.string.settings_proceed_top_title),
                         subtitle = stringResource(R.string.settings_proceed_top_subtitle),
                         checked = proceedButtonOnTop,
-                        onCheckedChange = { scope.launch { settingsStore.setProceedButtonOnTop(it) } }
+                        onCheckedChange = { viewModel.save { setProceedButtonOnTop(it) } }
                     )
                 }
                     }
@@ -761,7 +760,7 @@ fun SettingsScreen(
                         }
                         Switch(
                             checked = hapticsEnabled,
-                            onCheckedChange = { scope.launch { settingsStore.setHapticFeedbackEnabled(it) } }
+                            onCheckedChange = { viewModel.save { setHapticFeedbackEnabled(it) } }
                         )
                     }
                 }
@@ -790,7 +789,7 @@ fun SettingsScreen(
                         Switch(
                             checked = appLockEnabled,
                             enabled = isDeviceSecure,
-                            onCheckedChange = { scope.launch { settingsStore.setAppLockEnabled(it) } }
+                            onCheckedChange = { viewModel.save { setAppLockEnabled(it) } }
                         )
                     }
                 }
