@@ -19,6 +19,7 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.provider.MediaStore
 import android.provider.Settings
+import android.view.MotionEvent
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -66,6 +67,8 @@ import java.io.StringWriter
 // Matches the <intent android:action="..."> values declared in
 // res/xml/shortcuts.xml — these are what tell MainActivity which screen a
 // long-press launcher shortcut was meant to open.
+// Lama refresh tinggi dipertahankan setelah jari diangkat, untuk guliran lanjutan.
+private const val HIGH_REFRESH_HOLD_MS = 3_000L
 private const val ACTION_VIEW_TRASH = "com.example.gallerycleaner.ACTION_VIEW_TRASH"
 private const val ACTION_OPEN_SETTINGS = "com.example.gallerycleaner.ACTION_OPEN_SETTINGS"
 
@@ -93,6 +96,39 @@ class MainActivity : FragmentActivity() {
     // is enough to trigger recomposition and navigate, no separate event bus
     // needed.
     private var pendingShortcutAction by mutableStateOf<String?>(null)
+
+    private val releaseHighRefresh = Runnable { preferDisplayMode(0) }
+
+    /** Refresh tertinggi hanya selama layar disentuh dan sesaat sesudahnya; setelah itu diatur sistem. */
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean {
+        when (event.actionMasked) {
+            MotionEvent.ACTION_DOWN -> {
+                window.decorView.removeCallbacks(releaseHighRefresh)
+                preferDisplayMode(fastestDisplayModeId())
+            }
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                window.decorView.removeCallbacks(releaseHighRefresh)
+                window.decorView.postDelayed(releaseHighRefresh, HIGH_REFRESH_HOLD_MS)
+            }
+        }
+        return super.dispatchTouchEvent(event)
+    }
+
+    /** Mode tercepat pada resolusi yang sedang dipakai; 0 berarti tanpa permintaan. */
+    private fun fastestDisplayModeId(): Int {
+        val screen = window.decorView.display ?: return 0
+        val current = screen.mode
+        return screen.supportedModes
+            .filter { it.physicalWidth == current.physicalWidth && it.physicalHeight == current.physicalHeight }
+            .maxByOrNull { it.refreshRate }?.modeId ?: 0
+    }
+
+    private fun preferDisplayMode(modeId: Int) {
+        val attributes = window.attributes
+        if (attributes.preferredDisplayModeId == modeId) return
+        attributes.preferredDisplayModeId = modeId
+        window.attributes = attributes
+    }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)

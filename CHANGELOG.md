@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch214 — 2026-12-24 · Layar mulus saat disentuh</b></summary>
+
+- Refresh tertinggi diminta saat layar disentuh, lalu dilepas 3 detik setelah jari diangkat.
+
+</details>
+
+<details>
 <summary><b>Batch213 — 2026-12-23 · Waktu tampil terbaca</b></summary>
 
 - Waktu tampil app kini muncul di laporan log dan tab Mesin.
