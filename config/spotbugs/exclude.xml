@@ -21,4 +21,9 @@
         <Class name="~com\.example\.gallerycleaner\.MainActivity(Kt)?(\$.*)?"/>
         <Bug pattern="NP_NONNULL_PARAM_VIOLATION,NP_NULL_ON_SOME_PATH,NP_NULL_PARAM_DEREF"/>
     </Match>
+    <!-- Positif palsu: mesin status coroutine memanggil ulang fungsi suspend dengan argumen null. -->
+    <Match>
+        <Class name="~com\.example\.gallerycleaner\.(LogCollector|ShizukuShell)(Kt)?(\$.*)?"/>
+        <Bug pattern="NP_NONNULL_PARAM_VIOLATION"/>
+    </Match>
 </FindBugsFilter>

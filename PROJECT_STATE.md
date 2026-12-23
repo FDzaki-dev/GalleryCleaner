@@ -37,8 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch204, penyaringan temuan (`LogCollector.kt`) dan waktu prompt kunci (`MainActivity.kt`).
-- **STATUS:** `NOT_VERIFIED`. Belum ada laporan CI untuk 201 sampai 204.
-- **TERBUKTI DARI LOG PERANGKAT (Batch203, 23-12 19:18):** izin dan layanan Shizuku jalan; log sistem penuh terbaca; kompilasi `speed` berstatus `PERFORMED`. Percepatan waktu muat belum terukur.
-- **BERIKUTNYA:** baca laporan CI; uji kunci app (keluar lalu kembali, prompt muncul sendiri); bandingkan waktu muat dingin sebelum dan sesudah kompilasi.
-- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari versi lama. Tidak muncul lagi pada log Batch203.
+- **FITUR/BUG:** Batch205, tata letak Diagnostik (`HealthPanel.kt`, `DiagnosticsScreen.kt`) dan filter SpotBugs.
+- **STATUS:** `NOT_VERIFIED`. Run 49 (Batch204): 6/7, tiga temuan SpotBugs `NP_NONNULL_PARAM_VIOLATION` (coroutine).
+- **BERIKUTNYA:** baca laporan CI; cek tampilan empat tab di perangkat. Rekaman baru hanya mencakup Diagnostik; layar lain belum diaudit.
+- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`) dari versi lama, tidak muncul lagi sejak log Batch203.

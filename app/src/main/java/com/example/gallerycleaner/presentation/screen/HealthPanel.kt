@@ -9,21 +9,32 @@ import android.net.Uri
 import android.os.Build
 import android.provider.Settings
 import androidx.biometric.BiometricManager
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
+import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay10
+import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
@@ -37,9 +48,13 @@ import androidx.work.WorkerParameters
 import coil.imageLoader
 import com.example.gallerycleaner.ui.components.GlassButton
 import com.example.gallerycleaner.ui.components.GlassCard
-import com.example.gallerycleaner.ui.components.ReliefChip
+import com.example.gallerycleaner.ui.components.ReliefTextButton
+import com.example.gallerycleaner.ui.components.reliefRaised
+import com.example.gallerycleaner.ui.components.reliefRecessed
+import com.example.gallerycleaner.ui.components.rememberReliefTokens
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
+import kotlinx.collections.immutable.toImmutableList
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -49,15 +64,18 @@ import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
 import java.io.IOException
 
-private enum class DiagTab(val label: String) { LOG("Log"), PERMISSION("Izin"), SELF_TEST("Uji mandiri"), ENGINE("Mesin") }
+private enum class DiagTab(val label: String) { LOG("Log"), PERMISSION("Izin"), SELF_TEST("Uji"), ENGINE("Mesin") }
 
 private const val SHIZUKU_ACTION = "shizuku"
 private const val SHIZUKU_REQUEST = 1
 private const val KB_PER_MB = 1024
+private const val LOAD_ROWS = 3
+private const val MUTED_ALPHA = 0.7f
+private const val DIVIDER_ALPHA = 0.14f
+private const val SHIZUKU_TITLE = "Shizuku (opsional)"
 
 private data class HealthRow(val title: String, val ok: Boolean, val detail: String, val action: String? = null)
 
-@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun DiagnosticsScreen(modifier: Modifier = Modifier) {
     var tab by remember {
@@ -65,20 +83,80 @@ internal fun DiagnosticsScreen(modifier: Modifier = Modifier) {
     }
     SaveNav("diag_tab", tab.name)
     Column(modifier.fillMaxSize()) {
-        FlowRow(
-            modifier = Modifier.padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
-            DiagTab.values().forEach {
-                ReliefChip(selected = it == tab, onClick = { tab = it }, label = it.label)
-            }
-        }
+        DiagTabs(tab) { tab = it }
         when (tab) {
             DiagTab.LOG -> LogPanel(Modifier.weight(1f))
             DiagTab.PERMISSION -> PermissionPanel(Modifier.weight(1f))
             DiagTab.SELF_TEST -> SelfTestPanel(Modifier.weight(1f))
             DiagTab.ENGINE -> EnginePanel(Modifier.weight(1f))
         }
+    }
+}
+
+/** Satu bilah bersegmen: empat tab sama lebar, yang aktif timbul dan bercentang. */
+@Composable
+private fun DiagTabs(selected: DiagTab, onSelect: (DiagTab) -> Unit) {
+    val tokens = rememberReliefTokens()
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(start = 20.dp, end = 20.dp, top = 16.dp)
+            .reliefRecessed(tokens.chip, tokens, inset = 2)
+            .padding(4.dp)
+            .selectableGroup(),
+        horizontalArrangement = Arrangement.spacedBy(4.dp)
+    ) {
+        DiagTab.values().forEach { tab ->
+            val active = tab == selected
+            val color = if (active) MaterialTheme.colorScheme.onPrimary else mutedColor()
+            val surface = if (active) {
+                Modifier.reliefRaised(tokens.chip, tokens, depth = 2, accent = true)
+            } else {
+                Modifier
+            }
+            Row(
+                modifier = Modifier
+                    .weight(1f)
+                    .heightIn(min = 48.dp)
+                    .then(surface)
+                    .selectable(
+                        selected = active,
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        role = Role.Tab,
+                        onClick = { onSelect(tab) }
+                    ),
+                horizontalArrangement = Arrangement.Center,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (active) {
+                    Icon(Icons.Filled.Done, null, Modifier.padding(end = 4.dp).size(16.dp), color)
+                }
+                Text(tab.label, color = color, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+    }
+}
+
+@Composable
+private fun mutedColor() = MaterialTheme.colorScheme.onSurface.copy(alpha = MUTED_ALPHA)
+
+/** Susunan bersama semua tab: satu daftar gulir dengan tepi dan jarak yang sama. */
+@Composable
+internal fun PageList(modifier: Modifier, content: LazyListScope.() -> Unit) {
+    LazyColumn(
+        modifier = modifier.fillMaxWidth(),
+        contentPadding = PaddingValues(horizontal = 20.dp, vertical = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+        content = content
+    )
+}
+
+@Composable
+internal fun PageHeader(title: String, caption: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = MaterialTheme.typography.titleLarge)
+        Text(caption, style = MaterialTheme.typography.bodySmall, color = mutedColor())
     }
 }
 
@@ -99,11 +177,24 @@ private fun PermissionPanel(modifier: Modifier) {
             stopWatching()
         }
     }
-    HealthList(modifier, rows) { row ->
-        when (val action = row.action) {
-            null -> Unit
-            SHIZUKU_ACTION -> if (Shizuku.pingBinder()) Shizuku.requestPermission(SHIZUKU_REQUEST)
-            else -> openSystemSettings(context, action)
+    val missing = rows.count { !it.ok && it.title != SHIZUKU_TITLE }
+    PageList(modifier) {
+        item {
+            PageHeader(
+                if (missing == 0) "Semua siap" else "$missing hal perlu diatur",
+                "Ketuk baris untuk membuka pengaturannya."
+            )
+        }
+        item {
+            RowGroup(rows) { item ->
+                StatusRow(item) {
+                    when (val action = item.action) {
+                        null -> Unit
+                        SHIZUKU_ACTION -> if (Shizuku.pingBinder()) Shizuku.requestPermission(SHIZUKU_REQUEST)
+                        else -> openSystemSettings(context, action)
+                    }
+                }
+            }
         }
     }
 }
@@ -135,7 +226,7 @@ private fun watchShizuku(onChange: () -> Unit): () -> Unit {
 
 private fun shizukuRow(): HealthRow {
     fun row(detail: String, ok: Boolean = false, action: String? = null) =
-        HealthRow("Shizuku (opsional)", ok, detail, action)
+        HealthRow(SHIZUKU_TITLE, ok, detail, action)
     return when {
         !Shizuku.pingBinder() -> row("Belum berjalan. Jalankan lewat aplikasi Shizuku bila ingin dipakai")
         Shizuku.isPreV11() -> row("Versi Shizuku terlalu lama")
@@ -145,7 +236,7 @@ private fun shizukuRow(): HealthRow {
     }
 }
 
-private fun permissionRows(context: Context): List<HealthRow> {
+private fun permissionRows(context: Context): ImmutableList<HealthRow> {
     fun granted(name: String) =
         ContextCompat.checkSelfPermission(context, name) == PackageManager.PERMISSION_GRANTED
     fun row(title: String, ok: Boolean, action: String = Settings.ACTION_APPLICATION_DETAILS_SETTINGS) =
@@ -161,7 +252,7 @@ private fun permissionRows(context: Context): List<HealthRow> {
     val lockReady = BiometricManager.from(context).canAuthenticate(
         BiometricManager.Authenticators.BIOMETRIC_STRONG or BiometricManager.Authenticators.DEVICE_CREDENTIAL
     ) == BiometricManager.BIOMETRIC_SUCCESS
-    return media + listOf(
+    return (media + listOf(
         row(
             "Notifikasi",
             NotificationManagerCompat.from(context).areNotificationsEnabled(),
@@ -174,35 +265,36 @@ private fun permissionRows(context: Context): List<HealthRow> {
         ),
         HealthRow("Kunci layar ponsel", lockReady, if (lockReady) "Tersedia" else "Belum dipasang"),
         shizukuRow()
-    )
+    )).toImmutableList()
 }
 
 @Composable
 private fun SelfTestPanel(modifier: Modifier) {
     val context = LocalContext.current.applicationContext
     var run by remember { mutableIntStateOf(0) }
-    var rows by remember { mutableStateOf(emptyList<HealthRow>()) }
+    var rows by remember { mutableStateOf<ImmutableList<HealthRow>>(persistentListOf()) }
     LaunchedEffect(run) {
-        rows = emptyList()
-        rows = withContext(Dispatchers.Default) { selfTest(context) }
+        rows = persistentListOf()
+        rows = withContext(Dispatchers.Default) { selfTest(context).toImmutableList() }
     }
-    Column(modifier) {
-        val failed = rows.count { !it.ok }
-        Text(
-            when {
-                rows.isEmpty() -> "Menguji…"
-                failed == 0 -> "Semua ${rows.size} uji lulus"
-                else -> "$failed dari ${rows.size} uji gagal"
-            },
-            style = MaterialTheme.typography.titleLarge,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-        )
-        GlassButton(
-            text = "Uji ulang",
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            onClick = { run++ }
-        )
-        HealthList(Modifier.weight(1f), rows)
+    val failed = rows.count { !it.ok }
+    PageList(modifier) {
+        item {
+            PageHeader(
+                when {
+                    rows.isEmpty() -> "Menguji…"
+                    failed == 0 -> "Semua ${rows.size} uji lulus"
+                    else -> "$failed dari ${rows.size} uji gagal"
+                },
+                "Memeriksa bagian APK yang rawan hilang saat dipadatkan."
+            )
+        }
+        item {
+            ReliefTextButton(onClick = { run++ }, modifier = Modifier.fillMaxWidth()) { Text("Uji ulang") }
+        }
+        if (rows.isNotEmpty()) {
+            item { RowGroup(rows) { StatusRow(it) } }
+        }
     }
 }
 
@@ -246,7 +338,7 @@ private suspend fun engineRows(context: Context): ImmutableList<HealthRow> {
     suspend fun output(task: ShellTask) = ShizukuShell.run(context, task)
     fun field(text: String, name: String) = text.lineSequence().map { it.trim() }
         .firstOrNull { it.startsWith("$name:") }?.substringAfter(':')?.trim()
-    fun row(title: String, value: String?) = HealthRow(title, value != null, value ?: "Tidak terbaca")
+    fun row(title: String, value: String?) = HealthRow(title, value != null, value ?: "Belum ada di log")
     val compiled = Regex("""status=([^]]+)]""").find(output(ShellTask.DEXOPT))?.groupValues?.get(1)
     val launch = output(ShellTask.STARTUP).lineSequence()
         .lastOrNull { "Displayed ${context.packageName}/" in it }?.substringAfterLast(": ")
@@ -255,11 +347,11 @@ private suspend fun engineRows(context: Context): ImmutableList<HealthRow> {
     return persistentListOf(
         row("Mode kompilasi", compiled),
         row("Waktu tampil terakhir", launch),
+        row("Memori (PSS)", memory?.let { "${it / KB_PER_MB} MB" }),
         row("Frame digambar", field(frames, "Total frames rendered")),
         row("Frame tersendat", field(frames, "Janky frames")),
         row("Persentil 90", field(frames, "90th percentile")),
-        row("Persentil 99", field(frames, "99th percentile")),
-        row("Memori (PSS)", memory?.let { "${it / KB_PER_MB} MB" })
+        row("Persentil 99", field(frames, "99th percentile"))
     )
 }
 
@@ -268,17 +360,31 @@ private fun EnginePanel(modifier: Modifier) {
     val context = LocalContext.current.applicationContext
     val viewModel: EngineViewModel = viewModel { EngineViewModel() }
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
-    val buttonModifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
     LaunchedEffect(Unit) { viewModel.measure(context) }
-    Column(modifier) {
-        Text(
-            ui.status,
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
-        )
-        GlassButton(text = "Percepat muat app", modifier = buttonModifier) { viewModel.compile(context) }
-        GlassButton(text = "Ukur ulang", modifier = buttonModifier) { viewModel.measure(context) }
-        HealthList(Modifier.weight(1f), ui.rows)
+    PageList(modifier) {
+        item { PageHeader(ui.status, "Percepat muat perlu diulang setelah tiap pembaruan.") }
+        item {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                GlassButton(text = "Percepat muat app", modifier = Modifier.fillMaxWidth()) {
+                    viewModel.compile(context)
+                }
+                ReliefTextButton(onClick = { viewModel.measure(context) }, modifier = Modifier.fillMaxWidth()) {
+                    Text("Ukur ulang")
+                }
+            }
+        }
+        if (ui.rows.isNotEmpty()) {
+            item { MetricSection("Pemuatan", ui.rows.take(LOAD_ROWS).toImmutableList()) }
+            item { MetricSection("Kelancaran layar", ui.rows.drop(LOAD_ROWS).toImmutableList()) }
+        }
+    }
+}
+
+@Composable
+private fun MetricSection(title: String, rows: ImmutableList<HealthRow>) {
+    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text(title, style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.primary)
+        RowGroup(rows) { MetricRow(it) }
     }
 }
 
@@ -326,27 +432,60 @@ private fun selfTest(context: Context): List<HealthRow> {
     )
 }
 
+/** Satu kartu berbingkai per kelompok; baris dipisah garis tipis. */
 @Composable
-private fun HealthList(modifier: Modifier, rows: List<HealthRow>, onClick: ((HealthRow) -> Unit)? = null) {
-    LazyColumn(
-        modifier = modifier.fillMaxWidth(),
-        contentPadding = PaddingValues(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
-    ) {
-        items(rows, key = { it.title }, contentType = { "health" }) { row ->
-            GlassCard(
-                modifier = Modifier.fillMaxWidth(),
-                onClick = if (onClick != null && row.action != null) ({ onClick(row) }) else null
-            ) {
-                Column {
-                    Text(row.title, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        row.detail,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (row.ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
-                    )
+private fun RowGroup(rows: ImmutableList<HealthRow>, row: @Composable (HealthRow) -> Unit) {
+    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 20.dp) {
+        Column {
+            rows.forEachIndexed { index, item ->
+                if (index > 0) {
+                    HorizontalDivider(color = MaterialTheme.colorScheme.onSurface.copy(alpha = DIVIDER_ALPHA))
                 }
+                row(item)
             }
         }
+    }
+}
+
+@Composable
+private fun StatusRow(row: HealthRow, onClick: (() -> Unit)? = null) {
+    val source = remember { MutableInteractionSource() }
+    val action = onClick?.takeIf { row.action != null }
+    val click = if (action != null) {
+        Modifier.clickable(source, indication = null, role = Role.Button, onClick = action)
+    } else {
+        Modifier
+    }
+    val tint = if (row.ok) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+    Row(
+        modifier = Modifier.fillMaxWidth().then(click).heightIn(min = 56.dp).padding(vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Icon(if (row.ok) Icons.Filled.Done else Icons.Filled.Close, row.detail, Modifier.size(20.dp), tint)
+        Column(Modifier.weight(1f)) {
+            Text(row.title, style = MaterialTheme.typography.bodyLarge)
+            if (!row.ok) Text(row.detail, style = MaterialTheme.typography.bodySmall, color = tint)
+        }
+        if (action != null) {
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, null, Modifier.size(20.dp), mutedColor())
+        }
+    }
+}
+
+@Composable
+private fun MetricRow(row: HealthRow) {
+    Row(
+        modifier = Modifier.fillMaxWidth().heightIn(min = 52.dp).padding(vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(16.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(row.title, Modifier.weight(1f), mutedColor(), style = MaterialTheme.typography.bodyMedium)
+        Text(
+            row.detail,
+            color = if (row.ok) MaterialTheme.colorScheme.onSurface else mutedColor(),
+            style = MaterialTheme.typography.titleMedium,
+            textAlign = TextAlign.End
+        )
     }
 }
