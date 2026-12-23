@@ -1,0 +1,170 @@
+package com.example.gallerycleaner
+
+import android.content.ContentValues
+import android.content.Context
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.provider.MediaStore
+import androidx.compose.runtime.Immutable
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.toPersistentList
+import java.io.IOException
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+enum class LogSeverity { FATAL, ERROR, WARNING }
+
+@Immutable
+data class LogIssue(
+    val severity: LogSeverity,
+    val tag: String,
+    val title: String,
+    val count: Int,
+    val lastTime: String,
+    val appFrame: String?,
+    val hint: String?,
+    val detail: String,
+    val id: Int = 0
+)
+
+@Immutable
+data class LogSnapshot(
+    val collectedAt: String,
+    val lineCount: Int,
+    val device: String,
+    val issues: ImmutableList<LogIssue>,
+    val raw: String
+)
+
+private class LogLine(val time: String, val thread: String, val level: Char, val tag: String, val message: String)
+
+/**
+ * Potret logcat sekali ambil (`-d`), bukan aliran. Tanpa izin khusus, Android hanya
+ * memberikan baris milik UID aplikasi ini, termasuk dari proses sebelum crash.
+ */
+object LogCollector {
+
+    private const val MAX_LINES = "4000"
+    private const val RAW_TAIL = 1500
+    private const val DETAIL_LINES = 40
+    private const val TITLE_CHARS = 180
+    private const val APP_PACKAGE = "com.example.gallerycleaner"
+
+    private val LINE = Regex("""^(\d\d-\d\d \d\d:\d\d:\d\d\.\d{3})\s+(\d+)\s+(\d+)\s+([VDIWEF])\s+(.*?)\s*: (.*)$""")
+    private val PRIVATE_PATH = Regex("""(/storage/|/sdcard/|content://)[^\s,)\]]+""")
+    private val DIGITS = Regex("""\d+""")
+
+    private val HINTS = listOf(
+        "OutOfMemoryError" to "Memori habis: periksa ukuran decode gambar dan daftar besar.",
+        "ClassCastException" to "Tipe tidak cocok: periksa cast di titik kode dan aturan R8.",
+        "NullPointerException" to "Nilai kosong dipakai: periksa data dari sistem sebelum titik ini.",
+        "SecurityException" to "Izin ditolak: periksa izin media atau kepemilikan berkas.",
+        "FileNotFoundException" to "Berkas hilang: mungkin sudah dihapus atau dipindah aplikasi lain.",
+        "IOException" to "Baca/tulis gagal: periksa ruang penyimpanan dan akses berkas.",
+        "Skipped " to "Frame terlewat: ada pekerjaan berat di utas utama."
+    )
+
+    /** Panggil dari Dispatchers.IO. */
+    @Throws(IOException::class)
+    fun collect(context: Context): LogSnapshot {
+        val process = ProcessBuilder(
+            "logcat", "-d", "-v", "threadtime", "-b", "main,system,crash", "-t", MAX_LINES
+        ).redirectErrorStream(true).start()
+        val lines = try {
+            process.inputStream.bufferedReader(Charsets.UTF_8).useLines { seq ->
+                seq.map { PRIVATE_PATH.replace(it, "<berkas>") }.toList()
+            }
+        } finally {
+            process.destroy()
+        }
+        return LogSnapshot(
+            collectedAt = stamp("yyyy-MM-dd HH:mm:ss"),
+            lineCount = lines.size,
+            device = "Batch ${context.getString(R.string.build_batch)} · Android ${Build.VERSION.RELEASE} · " +
+                "${Build.MANUFACTURER} ${Build.MODEL}",
+            issues = group(lines).toPersistentList(),
+            raw = lines.takeLast(RAW_TAIL).joinToString("\n")
+        )
+    }
+
+    private fun parse(line: String): LogLine? = LINE.find(line)?.destructured?.let { (time, pid, tid, level, tag, message) ->
+        LogLine(time, "$pid:$tid", level.first(), tag, message)
+    }
+
+    private fun isProblem(line: LogLine): Boolean =
+        line.level == 'W' || line.level == 'E' || line.level == 'F' || line.message.startsWith("Skipped ")
+
+    /** Baris berurutan dari utas, tag, dan level yang sama dianggap satu kejadian (mis. stack trace). */
+    private fun group(lines: List<String>): List<LogIssue> {
+        val events = mutableListOf<MutableList<LogLine>>()
+        lines.mapNotNull(::parse).filter(::isProblem).forEach { line ->
+            val last = events.lastOrNull()?.last()
+            val same = last != null && last.thread == line.thread && last.tag == line.tag && last.level == line.level
+            if (same) events.last().add(line) else events.add(mutableListOf(line))
+        }
+        return events
+            .groupBy { event -> "${event[0].tag}|${DIGITS.replace(event[0].message, "#")}" }
+            .values
+            .map(::toIssue)
+            .sortedWith(compareBy<LogIssue> { it.severity }.thenBy { it.appFrame == null }.thenByDescending { it.count })
+            .mapIndexed { index, issue -> issue.copy(id = index) }
+    }
+
+    private fun toIssue(events: List<List<LogLine>>): LogIssue {
+        val latest = events.last()
+        val head = latest.first()
+        val text = latest.joinToString("\n") { it.message }
+        val fatal = head.level == 'F' || text.contains("FATAL EXCEPTION")
+        val cause = latest.lastOrNull { it.message.startsWith("Caused by:") }
+            ?: latest.firstOrNull { it.message.contains("Exception") || it.message.contains("Error:") }
+        return LogIssue(
+            severity = when {
+                fatal -> LogSeverity.FATAL
+                head.level == 'E' -> LogSeverity.ERROR
+                else -> LogSeverity.WARNING
+            },
+            tag = head.tag,
+            title = (cause ?: head).message.trim().take(TITLE_CHARS),
+            count = events.size,
+            lastTime = head.time,
+            appFrame = latest.firstOrNull { it.message.contains("at $APP_PACKAGE") }?.message?.trim(),
+            hint = HINTS.firstOrNull { text.contains(it.first) }?.second,
+            detail = latest.take(DETAIL_LINES).joinToString("\n") { it.message }
+        )
+    }
+
+    fun describe(issue: LogIssue): String = buildString {
+        appendLine("[${issue.severity}] ${issue.tag} x${issue.count} (terakhir ${issue.lastTime})")
+        appendLine(issue.title)
+        issue.appFrame?.let { appendLine("Titik di kode: $it") }
+        appendLine(issue.detail)
+    }
+
+    /** Simpan ke Documents/GalleryCleaner/logs. Panggil dari Dispatchers.IO. */
+    @Throws(IOException::class)
+    fun save(context: Context, snapshot: LogSnapshot): Uri {
+        val name = "SNP_log_Batch${context.getString(R.string.build_batch)}_${stamp("yyyyMMdd_HHmmss")}.txt"
+        val values = ContentValues().apply {
+            put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+            put(MediaStore.MediaColumns.MIME_TYPE, "text/plain")
+            put(MediaStore.MediaColumns.RELATIVE_PATH, "${Environment.DIRECTORY_DOCUMENTS}/GalleryCleaner/logs")
+        }
+        val resolver = context.contentResolver
+        val uri = resolver.insert(MediaStore.Files.getContentUri("external"), values)
+            ?: throw IOException("MediaStore menolak berkas log")
+        val stream = resolver.openOutputStream(uri) ?: throw IOException("Berkas log tidak bisa dibuka")
+        stream.bufferedWriter(Charsets.UTF_8).use { out ->
+            out.appendLine("=== SNAPLY LOG REPORT ===")
+            out.appendLine("${snapshot.device}\nDiambil: ${snapshot.collectedAt} · ${snapshot.lineCount} baris")
+            out.appendLine("\n--- Masalah (${snapshot.issues.size}) ---")
+            snapshot.issues.forEach { out.appendLine(describe(it)) }
+            out.appendLine("--- Log mentah ---")
+            out.appendLine(snapshot.raw)
+        }
+        return uri
+    }
+
+    private fun stamp(pattern: String): String = SimpleDateFormat(pattern, Locale.US).format(Date())
+}

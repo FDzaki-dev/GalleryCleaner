@@ -99,6 +99,7 @@
     <string name="settings_app_lock_subtitle_secure">Wajib menggunakan kunci layar Anda (PIN, pola, atau biometrik) untuk membuka aplikasi.</string>
     <string name="settings_app_lock_subtitle_insecure">Pasang kunci layar terlebih dahulu pada ponsel ini (Pengaturan &gt; Keamanan).</string>
 
+    <string name="settings_section_diagnostics">Diagnostik &amp; log</string>
     <string name="settings_section_about">Tentang</string>
     <string name="settings_check_update_title">Periksa pembaruan</string>
     <string name="settings_update_idle">Cek versi terbaru</string>

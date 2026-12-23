@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import androidx.compose.material.icons.filled.BugReport
 import com.example.gallerycleaner.ui.components.AdaptiveTopBar
 import com.example.gallerycleaner.ui.components.IosPage
 import com.example.gallerycleaner.ui.components.iosTransition
@@ -361,7 +362,9 @@ fun SettingsScreen(
                 iosTransition(forward = targetState != null, depth = depth)
             },
             label = "settings-section"
-        ) { openSection -> IosPage { if (openSection == null) {
+        ) { openSection -> IosPage { if (openSection == SettingsSection.DIAGNOSTICS) {
+            DiagnosticsScreen(Modifier.padding(padding))
+        } else if (openSection == null) {
             SettingsMenu(
                 onSelect = { section = it },
                 modifier = Modifier.padding(padding)
@@ -812,6 +815,7 @@ fun SettingsScreen(
                     }
                 }
                     }
+                    SettingsSection.DIAGNOSTICS -> Unit // layar penuh tersendiri di atas
                     SettingsSection.ABOUT -> {
                 item {
                     UpdateCard(
@@ -870,6 +874,7 @@ private enum class SettingsSection(@StringRes val titleRes: Int, val icon: Image
     CLEANING_SCREEN(R.string.settings_section_cleaning_screen, Icons.Filled.ViewAgenda),
     FEEDBACK(R.string.settings_section_feedback, Icons.Filled.Vibration),
     PRIVACY(R.string.settings_section_privacy, Icons.Filled.Lock),
+    DIAGNOSTICS(R.string.settings_section_diagnostics, Icons.Filled.BugReport),
     ABOUT(R.string.settings_section_about, Icons.Filled.Info),
 }
 

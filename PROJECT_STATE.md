@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch180, sisa fase 3 (`AdaptiveTopBar`, `GlassButton`, teks tema). Empat berkas: bilah atas jadi satu kontrak untuk semua layar.
-- **STATUS:** `NOT_VERIFIED` (belum dikompilasi). Pengguna melaporkan lag Batch179 "agak mendingan".
-- **BERIKUTNYA:** fase 4 (divider/progres beralur, cekungan aksen panel angka), lalu lag yang tersisa (ukur dulu) dan fase 5. Surface lama belum dihapus (perlu izin).
-- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`) di APK 1.0.291. Penyebab belum diketahui.
+- **FITUR/BUG:** Batch181, Diagnostik & log (`LogCollector`, `DiagnosticsViewModel`, `DiagnosticsScreen`). Lima berkas: kontrak data baru. Potret sekali ambil, atas permintaan pengguna.
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; isi logcat di perangkat belum diperiksa).
+- **BERIKUTNYA:** cek CI dan layar Diagnostik di perangkat. Fase 4 dan 5 relief ditunda.
+- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`) di APK 1.0.291. Penyebab belum diketahui; layar Diagnostik bisa dipakai setelah crash terulang.

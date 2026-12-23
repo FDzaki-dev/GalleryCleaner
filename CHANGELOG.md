@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch181 — 2026-12-23 · Diagnostik dan log</b></summary>
+
+- Menu baru di Pengaturan: ambil potret logcat, masalah dikelompokkan dan diurutkan dengan petunjuk.
+- Laporan bisa disimpan, dibagikan, atau disalin per temuan; jalur berkas disamarkan.
+
+</details>
+
+<details>
 <summary><b>Batch180 — 2026-12-23 · Bilah atas relief</b></summary>
 
 - Bilah atas semua layar sewarna kanvas tema, berjudul timbul dan bergaris alur.
