@@ -39,9 +39,7 @@ internal fun DiagnosticsScreen(modifier: Modifier = Modifier) {
         }
     }
 
-    RestoreNav("log_filter", ui.filter.name) { saved ->
-        LogFilter.values().firstOrNull { it.name == saved }?.let(viewModel::select)
-    }
+    SaveNav("log_filter", ui.filter.name)
 
     val issues = ui.snapshot?.issues.orEmpty().filter { issue ->
         when (ui.filter) {

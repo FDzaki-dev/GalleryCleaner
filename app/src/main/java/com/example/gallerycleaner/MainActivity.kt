@@ -516,16 +516,32 @@ fun AppRoot(
         showSettings -> "settings"
         else -> selectedGroupKey?.let { "group:$it" } ?: "home"
     }
-    RestoreNav("route", route) { saved ->
+    var navReady by remember { mutableStateOf(false) }
+    var awaitingGroup by remember { mutableStateOf(false) }
+    LaunchedEffect(Unit) {
+        NavCache.load(settingsStore)
         // Pintasan dan pemulihan rotasi didahulukan.
-        if (!showTrash && !showSettings && selectedGroupKey == null) {
+        if (pendingShortcutAction == null && !showTrash && !showSettings && selectedGroupKey == null) {
+            val saved = NavCache["route"]
             when {
                 saved == "trash" -> showTrash = true
                 saved == "settings" -> showSettings = true
-                saved.startsWith("group:") -> selectedGroupKey = saved.removePrefix("group:")
+                saved.startsWith("group:") -> {
+                    selectedGroupKey = saved.removePrefix("group:")
+                    awaitingGroup = true
+                }
             }
         }
+        navReady = true
     }
+    // Folder yang sudah tidak ada tidak boleh menahan layar selamanya.
+    LaunchedEffect(awaitingGroup) {
+        if (awaitingGroup) {
+            kotlinx.coroutines.delay(3_000)
+            awaitingGroup = false
+        }
+    }
+    if (navReady) SaveNav("route", route)
 
     // Handles both cold start (pendingShortcutAction set from the launch
     // Intent in onCreate) and the app already running (updated via
@@ -1116,6 +1132,9 @@ fun AppRoot(
     BackHandler(enabled = showSettings) { showSettings = false }
 
     val openGroup = selectedGroup
+    LaunchedEffect(openGroup != null) { if (openGroup != null) awaitingGroup = false }
+    // Jangan gambar Beranda sebelum tujuan terakhir siap.
+    val holding = !navReady || (awaitingGroup && openGroup == null)
     val currentScreen = when {
         !hasPermission -> Screen.Permission
         !hasSeenOnboarding -> Screen.Onboarding
@@ -1126,7 +1145,7 @@ fun AppRoot(
     }
 
     Box(modifier = Modifier.fillMaxSize()) {
-        androidx.compose.animation.AnimatedContent(
+        if (!holding) androidx.compose.animation.AnimatedContent(
             targetState = currentScreen,
             transitionSpec = {
                 val target = screenDepth(targetState)

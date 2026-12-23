@@ -27,7 +27,11 @@ data class DiagnosticsUiState(
 )
 
 class DiagnosticsViewModel : ViewModel() {
-    private val state = MutableStateFlow(DiagnosticsUiState())
+    private val state = MutableStateFlow(
+        DiagnosticsUiState(
+            filter = LogFilter.values().firstOrNull { it.name == NavCache["log_filter"] } ?: LogFilter.RELEVANT
+        )
+    )
     val uiState = state.asStateFlow()
 
     fun collect(context: Context) {

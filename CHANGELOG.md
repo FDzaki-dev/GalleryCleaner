@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch198 — 2026-12-23 · Tanpa kedip Beranda dan pasang otomatis</b></summary>
+
+- App langsung membuka layar terakhir tanpa menampilkan Beranda dulu.
+- Pembaruan Snaply dipasang tanpa dialog bila Android mengizinkan; bila tidak, pemasang biasa dipakai.
+
+</details>
+
+<details>
 <summary><b>Batch197 — 2026-12-23 · Pulihkan layar dan tab terakhir</b></summary>
 
 - Sampah, Setelan beserta bagiannya, folder, bagian Beranda, tampilan geser/kisi, dan saringan Diagnostik dipulihkan.

@@ -2,6 +2,7 @@
 
 package com.example.gallerycleaner
 
+import android.widget.Toast
 import com.example.gallerycleaner.ui.components.ReliefIconButton
 import com.example.gallerycleaner.ui.components.ReliefSwitch
 import com.example.gallerycleaner.ui.components.ReliefChip
@@ -92,10 +93,10 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
-    var section by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
-    RestoreNav("settings_section", section?.name.orEmpty()) { saved ->
-        if (section == null) section = SettingsSection.values().firstOrNull { it.name == saved }
+    var section by rememberSaveable {
+        mutableStateOf(SettingsSection.values().firstOrNull { it.name == NavCache["settings_section"] })
     }
+    SaveNav("settings_section", section?.name.orEmpty())
 
     val viewModel: SettingsViewModel = viewModel { SettingsViewModel(settingsStore) }
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
@@ -229,32 +230,15 @@ fun SettingsScreen(
     // the "granted install-source permission" resume path) so the delayed
     // cleanup isn't duplicated or, worse, forgotten on one of the two.
     fun launchInstall(file: File) {
-        installDownloadedApk(context, file)
-        // Delayed, not immediate: the system installer reads the file via
-        // the FileProvider content:// URI shortly after the intent is
-        // dispatched, not necessarily before this call returns — deleting
-        // right away risked a race (installer opening a file that's
-        // already gone). Once this fires, findDownloadedApk (on the next
-        // Settings open) no longer finds it, so a real successful install
-        // doesn't get re-prompted forever — the tradeoff is that if the
-        // person cancels the system's own install confirmation after this
-        // point, they'd need to tap "Check for update" again to re-fetch
-        // it, which is minor next to the alternative (permanent re-prompt).
-        //
-        // Batch60: deliberately NOT `scope` (this screen's
-        // rememberCoroutineScope) — tapping Install hands control to the
-        // system installer, and the person backing out of Settings (or
-        // the app going to background) in the next 5s is the normal case,
-        // not an edge case. `scope` gets cancelled the moment this
-        // Composable leaves composition, which was silently skipping this
-        // delete and leaving the file on disk — the file+tag combo then
-        // read as "still needs install" forever (see the resume-check
-        // LaunchedEffect above), even after a real successful install.
-        // A detached scope survives that navigation so the cleanup
-        // actually runs.
-        CoroutineScope(Dispatchers.IO).launch {
-            delay(5000)
-            if (!file.delete()) android.util.Log.w("SettingsScreen", "Gagal menghapus APK")
+        // Scope lepas: pemasangan tetap jalan walau layar Setelan ditinggalkan.
+        CoroutineScope(Dispatchers.Main).launch {
+            Toast.makeText(context, R.string.update_installing, Toast.LENGTH_LONG).show()
+            // Sesi berhasil: berkas dibersihkan saat Setelan dibuka setelah versi baru terpasang.
+            if (!SilentInstaller.install(context.applicationContext, file)) {
+                installDownloadedApk(context, file)
+                delay(5000)
+                if (!file.delete()) android.util.Log.w("SettingsScreen", "Gagal menghapus APK")
+            }
         }
     }
 

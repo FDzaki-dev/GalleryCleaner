@@ -31,7 +31,7 @@ internal enum class HomeSection(val titleRes: Int) {
 
 /** Bertahan saat Beranda ditinggal ke layar geser, jadi pengguna kembali ke tempat semula. */
 internal class HomeNavViewModel : ViewModel() {
-    var section by mutableStateOf<HomeSection?>(null)
+    var section by mutableStateOf(HomeSection.values().firstOrNull { it.name == NavCache["home_section"] })
     val photosListState = LazyListState()
 }
 

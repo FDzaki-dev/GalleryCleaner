@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
 private val Context.settingsDataStore by preferencesDataStore(name = "gallery_cleaner_settings")
@@ -244,10 +245,10 @@ class SettingsStore(private val context: Context) {
      *  preference on this screen. Defaults match the previous in-memory
      *  defaults exactly (MONTH/DATE) so existing behavior is unchanged
      *  until someone actually picks something else. */
-    /** Posisi terakhir sebuah layar atau tab; kosong = bawaan. */
-    fun navFlow(name: String): Flow<String> = context.settingsDataStore.data.map { prefs ->
-        prefs[stringPreferencesKey("nav_$name")].orEmpty()
-    }
+    /** Posisi terakhir semua layar dan tab. */
+    suspend fun navSnapshot(): Map<String, String> = context.settingsDataStore.data.first().asMap()
+        .filterKeys { it.name.startsWith("nav_") }
+        .entries.associate { it.key.name.removePrefix("nav_") to it.value.toString() }
 
     suspend fun setNav(name: String, value: String) {
         context.settingsDataStore.edit { prefs -> prefs[stringPreferencesKey("nav_$name")] = value }

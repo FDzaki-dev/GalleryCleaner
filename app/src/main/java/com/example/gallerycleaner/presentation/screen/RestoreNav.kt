@@ -5,25 +5,39 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.platform.LocalContext
-import kotlinx.coroutines.flow.first
 
 /**
- * Satu mekanisme untuk semua layar dan tab: pulihkan nilai terakhir saat masuk,
- * lalu simpan setiap perubahan. [restore] hanya menerapkan nilai yang masih dikenal.
+ * Posisi terakhir semua layar dan tab. Dimuat sekali sebelum layar pertama digambar,
+ * supaya tiap layar langsung mulai di posisi itu tanpa menampilkan bawaan dulu.
  */
+internal object NavCache {
+    private val values = mutableMapOf<String, String>()
+    private var loaded = false
+
+    operator fun get(name: String): String = values[name].orEmpty()
+
+    fun put(name: String, value: String) {
+        values[name] = value
+    }
+
+    suspend fun load(store: SettingsStore) {
+        if (loaded) return
+        values.putAll(store.navSnapshot())
+        loaded = true
+    }
+}
+
+/** Simpan setiap perubahan posisi. */
 @Composable
-internal fun RestoreNav(name: String, current: String, restore: (String) -> Unit) {
+internal fun SaveNav(name: String, current: String) {
     val context = LocalContext.current.applicationContext
     val latest by rememberUpdatedState(current)
-    val onRestore by rememberUpdatedState(restore)
     LaunchedEffect(name) {
         val store = SettingsStore(context)
-        val saved = store.navFlow(name).first()
-        if (saved.isNotEmpty()) onRestore(saved)
-        // Tunggu satu frame agar nilai hasil pemulihan tidak tertimpa nilai bawaan.
-        withFrameNanos {}
-        snapshotFlow { latest }.collect { store.setNav(name, it) }
+        snapshotFlow { latest }.collect {
+            NavCache.put(name, it)
+            store.setNav(name, it)
+        }
     }
 }

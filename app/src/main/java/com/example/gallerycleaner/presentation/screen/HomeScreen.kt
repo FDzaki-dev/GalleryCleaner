@@ -111,9 +111,7 @@ fun HomeScreen(
     // via that existing effect within 150ms — no independent save needed.
     val nav: HomeNavViewModel = viewModel { HomeNavViewModel() }
     val section = nav.section
-    RestoreNav("home_section", nav.section?.name.orEmpty()) { saved ->
-        if (nav.section == null) nav.section = HomeSection.values().firstOrNull { it.name == saved }
-    }
+    SaveNav("home_section", nav.section?.name.orEmpty())
     val sectionListState = rememberLazyListState()
     var isSearchActive by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
