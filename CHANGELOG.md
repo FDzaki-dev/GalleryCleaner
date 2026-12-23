@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch165 — 2026-12-23 · Ubin Pengaturan dirapikan</b></summary>
+
+- Kartu Neumorph kini mengisi penuh lebar dan tingginya, tidak lagi selebar teks.
+- Ubin Pengaturan seragam dan berikon; ubin ganjil terakhir selebar layar.
+
+</details>
+
+<details>
 <summary><b>Batch164 — 2026-12-23 · Pengaturan jadi menu ubin</b></summary>
 
 - Daftar panjang Pengaturan diganti 11 ubin; tiap bagian dibuka di layar sendiri.

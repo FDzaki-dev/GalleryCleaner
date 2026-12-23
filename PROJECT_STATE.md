@@ -38,6 +38,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch164, refactor UI ke standar pipeline, tahap 1 (ANTI_SCROLL_TILES di Pengaturan).
+- **FITUR/BUG:** Batch165, perbaikan ubin Pengaturan (`NeumorphSurface` memakai `propagateMinConstraints`; berdampak ke semua kartu Neumorph).
+- Berkas kode ke-3 `proguard-rules.pro`: ikon ubin baru wajib punya baris keep agar tidak kosong di APK rilis.
 - **STATUS:** `NOT_VERIFIED` (belum dikompilasi).
-- **BERIKUTNYA:** tahap 2 = `collectAsStateWithLifecycle` (perlu `lifecycle-runtime-compose` 2.8.2; `SettingsScreen`, `SwipeScreen`, `SwipeScreenCard`, `GlassButton`, `MainActivity`). Tahap 3 = audit `verticalScroll` di `SwipeScreenControls.kt`/`MainActivity.kt`, blur di `ui/`, target sentuh 48dp, dan state ke ViewModel.
+- **BERIKUTNYA:** cek visual semua kartu tema Amber Reserve, lalu tahap 2 = `collectAsStateWithLifecycle` (perlu `lifecycle-runtime-compose` 2.8.2). Tahap 3 = audit `verticalScroll`, blur, target sentuh 48dp, state ke ViewModel.

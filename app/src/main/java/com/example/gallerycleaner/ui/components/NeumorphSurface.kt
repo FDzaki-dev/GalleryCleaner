@@ -190,7 +190,10 @@ fun NeumorphSurface(
                     )
                     else -> it.clickable(enabled = enabled, onClick = onClick)
                 }
-            }
+            },
+        // Batch165: lapisan depan wajib mengikuti ukuran minimum kartu (weight/fillMaxWidth),
+        // kalau tidak ia hanya selebar teks dan tumpukan di belakangnya terlihat lepas.
+        propagateMinConstraints = true
     ) {
         // NOTE (fixed after CI run160 failure — see PROJECT_STATE.md
         // Batch37): `matchParentSize()` is declared INSIDE `interface

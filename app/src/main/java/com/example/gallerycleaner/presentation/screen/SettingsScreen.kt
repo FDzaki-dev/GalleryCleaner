@@ -25,6 +25,18 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
+import androidx.compose.material.icons.filled.Brightness6
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Backup
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Swipe
+import androidx.compose.material.icons.filled.CleaningServices
+import androidx.compose.material.icons.filled.ViewAgenda
+import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -967,18 +979,18 @@ private fun installDownloadedApk(context: Context, file: File) {
 }
 
 /** Satu ubin menu per bagian; tiap bagian dibuka di layar penuh sendiri. */
-private enum class SettingsSection(@StringRes val titleRes: Int) {
-    APPEARANCE(R.string.settings_section_appearance),
-    COLOR_STYLE(R.string.settings_section_color_style),
-    TRASH(R.string.settings_section_trash),
-    BACKUP(R.string.settings_section_backup),
-    NOTIFICATIONS(R.string.settings_section_notifications),
-    SWIPING(R.string.settings_section_swiping),
-    CLEANING_OPTIONS(R.string.settings_section_cleaning_options),
-    CLEANING_SCREEN(R.string.settings_section_cleaning_screen),
-    FEEDBACK(R.string.settings_section_feedback),
-    PRIVACY(R.string.settings_section_privacy),
-    ABOUT(R.string.settings_section_about),
+private enum class SettingsSection(@StringRes val titleRes: Int, val icon: ImageVector) {
+    APPEARANCE(R.string.settings_section_appearance, Icons.Filled.Brightness6),
+    COLOR_STYLE(R.string.settings_section_color_style, Icons.Filled.Palette),
+    TRASH(R.string.settings_section_trash, Icons.Filled.Delete),
+    BACKUP(R.string.settings_section_backup, Icons.Filled.Backup),
+    NOTIFICATIONS(R.string.settings_section_notifications, Icons.Filled.Notifications),
+    SWIPING(R.string.settings_section_swiping, Icons.Filled.Swipe),
+    CLEANING_OPTIONS(R.string.settings_section_cleaning_options, Icons.Filled.CleaningServices),
+    CLEANING_SCREEN(R.string.settings_section_cleaning_screen, Icons.Filled.ViewAgenda),
+    FEEDBACK(R.string.settings_section_feedback, Icons.Filled.Vibration),
+    PRIVACY(R.string.settings_section_privacy, Icons.Filled.Lock),
+    ABOUT(R.string.settings_section_about, Icons.Filled.Info),
 }
 
 @Composable
@@ -989,22 +1001,24 @@ private fun SettingsMenu(onSelect: (SettingsSection) -> Unit, modifier: Modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         SettingsSection.entries.chunked(2).forEach { pair ->
             Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
             ) {
                 pair.forEach { item ->
                     GlassCard(
-                        modifier = Modifier.weight(1f).heightIn(min = 72.dp),
+                        modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 112.dp),
                         onClick = { onSelect(item) }
                     ) {
-                        Text(stringResource(item.titleRes), style = MaterialTheme.typography.titleSmall)
+                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                            Icon(item.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                            Text(stringResource(item.titleRes), style = MaterialTheme.typography.titleSmall)
+                        }
                     }
                 }
-                if (pair.size == 1) Spacer(Modifier.weight(1f))
             }
         }
     }

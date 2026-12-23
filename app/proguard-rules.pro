@@ -97,6 +97,15 @@
 # Batch162: keep dipersempit ke ikon yang dipakai. Keep satu paket penuh memaksa R8
 # memproses ribuan ikon di tiap build. Ikon Filled baru: tambahkan barisnya di sini.
 -keep class androidx.compose.material.icons.filled.CheckKt { *; }
+-keep class androidx.compose.material.icons.filled.Brightness6Kt { *; }
+-keep class androidx.compose.material.icons.filled.PaletteKt { *; }
+-keep class androidx.compose.material.icons.filled.DeleteKt { *; }
+-keep class androidx.compose.material.icons.filled.BackupKt { *; }
+-keep class androidx.compose.material.icons.filled.NotificationsKt { *; }
+-keep class androidx.compose.material.icons.filled.SwipeKt { *; }
+-keep class androidx.compose.material.icons.filled.CleaningServicesKt { *; }
+-keep class androidx.compose.material.icons.filled.ViewAgendaKt { *; }
+-keep class androidx.compose.material.icons.filled.VibrationKt { *; }
 -keep class androidx.compose.material.icons.filled.CloseKt { *; }
 -keep class androidx.compose.material.icons.filled.EditKt { *; }
 -keep class androidx.compose.material.icons.filled.Forward10Kt { *; }
