@@ -1,5 +1,10 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefTextButton
+import com.example.gallerycleaner.ui.components.ReliefIconButton
+import com.example.gallerycleaner.ui.components.ReliefTextField
+import com.example.gallerycleaner.ui.components.ReliefLinearProgress
+import com.example.gallerycleaner.ui.components.ReliefSpinner
 import com.example.gallerycleaner.ui.components.IosPage
 import com.example.gallerycleaner.ui.components.iosTransition
 import androidx.compose.animation.AnimatedContent
@@ -181,20 +186,13 @@ fun HomeScreen(
                     allowTitleWrap = !isSearchActive,
                     title = {
                         if (isSearchActive) {
-                            TextField(
+                            ReliefTextField(
                                 value = searchQuery,
                                 onValueChange = { searchQuery = it },
                                 modifier = Modifier
                                     .fillMaxWidth()
                                     .focusRequester(searchFocusRequester),
-                                singleLine = true,
-                                placeholder = { Text(stringResource(R.string.home_search_placeholder)) },
-                                colors = TextFieldDefaults.colors(
-                                    focusedContainerColor = Color.Transparent,
-                                    unfocusedContainerColor = Color.Transparent,
-                                    focusedIndicatorColor = Color.Transparent,
-                                    unfocusedIndicatorColor = Color.Transparent
-                                )
+                                placeholder = { Text(stringResource(R.string.home_search_placeholder)) }
                             )
                         } else {
                             Text(stringResource(section?.titleRes ?: R.string.app_name), style = MaterialTheme.typography.titleLarge)
@@ -202,7 +200,7 @@ fun HomeScreen(
                     },
                     navigationIcon = {
                         if (isSearchActive) {
-                            IconButton(onClick = { closeSearch() }) {
+                            ReliefIconButton(onClick = { closeSearch() }) {
                                 Icon(
                                     Icons.Filled.Close,
                                     contentDescription = stringResource(R.string.home_close_search_cd),
@@ -210,7 +208,7 @@ fun HomeScreen(
                                 )
                             }
                         } else if (section != null) {
-                            IconButton(onClick = { nav.section = null }) {
+                            ReliefIconButton(onClick = { nav.section = null }) {
                                 Icon(
                                     Icons.AutoMirrored.Filled.ArrowBack,
                                     contentDescription = stringResource(R.string.settings_back_cd),
@@ -222,7 +220,7 @@ fun HomeScreen(
                     actions = {
                         if (isSearchActive) {
                             if (searchQuery.isNotEmpty()) {
-                                IconButton(onClick = { searchQuery = "" }) {
+                                ReliefIconButton(onClick = { searchQuery = "" }) {
                                     Icon(
                                         Icons.Filled.Close,
                                         contentDescription = stringResource(R.string.home_clear_search_cd),
@@ -231,14 +229,14 @@ fun HomeScreen(
                                 }
                             }
                         } else {
-                            IconButton(onClick = { isSearchActive = true }) {
+                            ReliefIconButton(onClick = { isSearchActive = true }) {
                                 Icon(
                                     Icons.Filled.Search,
                                     contentDescription = stringResource(R.string.home_search_cd),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            IconButton(onClick = onRefresh) {
+                            ReliefIconButton(onClick = onRefresh) {
                                 Icon(
                                     Icons.Filled.Refresh,
                                     contentDescription = stringResource(R.string.home_refresh_cd),
@@ -249,7 +247,7 @@ fun HomeScreen(
                             // Settings — same persisted toggle either way (see
                             // SettingsScreen's "Swiping" section), tinted primary
                             // when on so its state is visible at a glance.
-                            IconButton(onClick = { onRandomModeToggle(!randomModeEnabled) }) {
+                            ReliefIconButton(onClick = { onRandomModeToggle(!randomModeEnabled) }) {
                                 Icon(
                                     painterResource(id = R.drawable.ic_shuffle),
                                     contentDescription = if (randomModeEnabled) {
@@ -261,14 +259,14 @@ fun HomeScreen(
                                            else MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            IconButton(onClick = onSettingsClick) {
+                            ReliefIconButton(onClick = onSettingsClick) {
                                 Icon(
                                     Icons.Filled.Settings,
                                     contentDescription = stringResource(R.string.home_settings_cd),
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            TextButton(onClick = onTrashClick) {
+                            ReliefTextButton(onClick = onTrashClick) {
                                 Text(
                                     if (trashCount > 0) stringResource(R.string.home_trash_count, trashCount)
                                     else stringResource(R.string.home_trash_label),
@@ -291,10 +289,7 @@ fun HomeScreen(
                 // streaming in behind the scenes — the groups already on screen
                 // stay fully interactive while this shows.
                 if (isLoadingMore) {
-                    LinearProgressIndicator(
-                        modifier = Modifier.fillMaxWidth(),
-                        color = MaterialTheme.colorScheme.primary
-                    )
+                    ReliefLinearProgress(Modifier.fillMaxWidth())
                 }
             }
         }
@@ -329,7 +324,7 @@ fun HomeScreen(
                 Modifier.padding(padding).fillMaxSize(),
                 contentAlignment = Alignment.Center
             ) {
-                CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                ReliefSpinner()
             }
             groups.isEmpty() && smartGroups.isEmpty() && !isLoadingMore -> Box(
                 Modifier.padding(padding).fillMaxSize(),

@@ -1,5 +1,7 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefIconButton
+import com.example.gallerycleaner.ui.components.ReliefTextField
 import com.example.gallerycleaner.ui.components.ReliefDialog
 import com.example.gallerycleaner.ui.components.ReliefTextButton
 import androidx.compose.runtime.mutableIntStateOf
@@ -143,7 +145,7 @@ internal fun GroupRow(
             // from a filtered, possibly-partial view of a folder's contents
             // would be a confusing place to do it.
             if (onRename != null) {
-                IconButton(onClick = { showRenameDialog = true }) {
+                ReliefIconButton(onClick = { showRenameDialog = true }) {
                     Icon(
                         Icons.Filled.Edit,
                         contentDescription = "Ubah nama folder",
@@ -210,10 +212,9 @@ internal fun RenameFolderDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(12.dp))
-                OutlinedTextField(
+                ReliefTextField(
                     value = text,
                     onValueChange = { text = it },
-                    singleLine = true,
                     modifier = Modifier.fillMaxWidth()
                 )
             }

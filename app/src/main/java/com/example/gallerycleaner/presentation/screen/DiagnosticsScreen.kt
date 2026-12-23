@@ -1,12 +1,13 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefTextButton
+import com.example.gallerycleaner.ui.components.ReliefChip
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Done
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -112,15 +113,10 @@ private fun SummaryCard(ui: DiagnosticsUiState) {
 private fun FilterChips(selected: LogFilter, onSelect: (LogFilter) -> Unit) {
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         LogFilter.entries.forEach { filter ->
-            FilterChip(
+            ReliefChip(
                 selected = filter == selected,
                 onClick = { onSelect(filter) },
-                label = { Text(filter.label) },
-                leadingIcon = if (filter == selected) {
-                    { Icon(Icons.Filled.Done, contentDescription = "Terpilih") }
-                } else {
-                    null
-                }
+                label = filter.label
             )
         }
     }
@@ -152,7 +148,7 @@ private fun IssueCard(issue: LogIssue) {
                 Box(Modifier.fillMaxWidth().reliefRecessed(tokens.chip, tokens, inset = 3).padding(12.dp)) {
                     Text(issue.detail, fontFamily = FontFamily.Monospace, style = MaterialTheme.typography.bodySmall)
                 }
-                TextButton(onClick = { clipboard.setText(AnnotatedString(LogCollector.describe(issue))) }) {
+                ReliefTextButton(onClick = { clipboard.setText(AnnotatedString(LogCollector.describe(issue))) }) {
                     Text("Salin temuan ini")
                 }
             }

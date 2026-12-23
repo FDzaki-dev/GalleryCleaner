@@ -184,7 +184,7 @@ fun ReliefTextButton(
 fun ReliefDialog(
     onDismissRequest: () -> Unit,
     confirmButton: @Composable () -> Unit,
-    dismissButton: @Composable () -> Unit,
+    dismissButton: (@Composable () -> Unit)? = null,
     title: @Composable () -> Unit,
     text: @Composable () -> Unit
 ) {

@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefIconButton
 import com.example.gallerycleaner.ui.components.ReliefDialog
 import com.example.gallerycleaner.ui.components.ReliefTextButton
 import androidx.compose.foundation.background
@@ -95,7 +96,7 @@ fun TrashScreen(
                     )
                 },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    ReliefIconButton(onClick = onBack) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.trash_back_cd))
                     }
                 },

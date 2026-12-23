@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch189 — 2026-12-23 · Relief di sisa komponen</b></summary>
+
+- Dialog, tombol, tombol ikon, kolom teks, slider, indikator, radio, pil urutan, dan spanduk memakai relief.
+
+</details>
+
+<details>
 <summary><b>Batch188 — 2026-12-23 · Dialog relief</b></summary>
 
 - Dialog dan tombolnya di Sampah, ubah nama folder, dan target pembersihan memakai relief.

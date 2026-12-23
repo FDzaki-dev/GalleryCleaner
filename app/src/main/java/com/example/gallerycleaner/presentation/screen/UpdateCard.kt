@@ -1,5 +1,7 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefTextButton
+import com.example.gallerycleaner.ui.components.ReliefLinearProgress
 import com.example.gallerycleaner.ui.components.ReliefButton
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.*
@@ -69,7 +71,7 @@ internal fun UpdateCard(
                 }
             }
             if (detail != null) Text(detail, style = MaterialTheme.typography.bodyMedium)
-            if (state is UpdateUiState.Checking) LinearProgressIndicator(Modifier.fillMaxWidth())
+            if (state is UpdateUiState.Checking) ReliefLinearProgress(Modifier.fillMaxWidth())
             if (state is UpdateUiState.Downloading) {
                 GrooveProgress(progress = state.progress, color = MaterialTheme.colorScheme.primary)
                 Text(
@@ -98,7 +100,7 @@ internal fun UpdateCard(
                 UpdateUiState.Checking, is UpdateUiState.Downloading -> {}
             }
             if (state is UpdateUiState.Available || state is UpdateUiState.ReadyToInstall) {
-                TextButton(onClick = onDismiss, modifier = button) {
+                ReliefTextButton(onClick = onDismiss, modifier = button) {
                     Text(stringResource(R.string.settings_update_dialog_cancel_btn))
                 }
             }

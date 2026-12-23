@@ -1,5 +1,11 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefDialog
+import com.example.gallerycleaner.ui.components.ReliefTextButton
+import com.example.gallerycleaner.ui.components.ReliefIconButton
+import com.example.gallerycleaner.ui.components.ReliefSpinner
+import com.example.gallerycleaner.ui.components.reliefRaised
+import com.example.gallerycleaner.ui.components.rememberReliefTokens
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.Intent
 import androidx.activity.compose.BackHandler
@@ -235,14 +241,14 @@ fun SwipeScreen(
             AdaptiveTopBar(
                 title = { Text(displayName) },
                 navigationIcon = {
-                    IconButton(onClick = { finishAndExit() }) {
+                    ReliefIconButton(onClick = { finishAndExit() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
                     }
                 },
                 actions = {
                     if (viewMode == SwipeViewMode.Swipe) {
                         if (currentItem != null) {
-                            IconButton(onClick = {
+                            ReliefIconButton(onClick = {
                                 val sendIntent = Intent(Intent.ACTION_SEND).apply {
                                     type = context.contentResolver.getType(currentItem.uri) ?: "image/*"
                                     putExtra(Intent.EXTRA_STREAM, currentItem.uri)
@@ -257,15 +263,15 @@ fun SwipeScreen(
                             }
                         }
                         if (currentItem != null) {
-                            IconButton(onClick = { showInfo = true }) {
+                            ReliefIconButton(onClick = { showInfo = true }) {
                                 Text("ⓘ", style = MaterialTheme.typography.titleMedium)
                             }
                         }
                         if (lastDecision != null) {
-                            IconButton(
+                            ReliefIconButton(
                                 enabled = !isTransitioning,
                                 onClick = {
-                                    val (item, decision) = lastDecision ?: return@IconButton
+                                    val (item, decision) = lastDecision ?: return@ReliefIconButton
                                     if (decision is SwipeDecision.Delete) pendingDeletes.remove(item)
                                     index = (index - 1).coerceAtLeast(0)
                                     lastDecision = null
@@ -283,10 +289,14 @@ fun SwipeScreen(
                     // Batch99: rememberSaveable, same reasoning as Batch97/98 — rotation survival sweep
                     var showSortMenu by rememberSaveable { mutableStateOf(false) }
                     Box {
-                        IconButton(onClick = { showSortMenu = true }) {
+                        ReliefIconButton(onClick = { showSortMenu = true }) {
                             Icon(painterResource(id = R.drawable.ic_sort), contentDescription = "Urutan: ${sortOption.label}")
                         }
-                        DropdownMenu(expanded = showSortMenu, onDismissRequest = { showSortMenu = false }) {
+                        DropdownMenu(
+                            expanded = showSortMenu,
+                            onDismissRequest = { showSortMenu = false },
+                            modifier = Modifier.reliefRaised(rememberReliefTokens().card, rememberReliefTokens(), 0)
+                        ) {
                             SortOption.values().forEach { option ->
                                 DropdownMenuItem(
                                     text = { Text(option.label) },
@@ -323,7 +333,7 @@ fun SwipeScreen(
                     // actions are synchronous list mutations, not animated,
                     // so there's no analogous in-flight-animation race to
                     // guard against here.
-                    IconButton(onClick = {
+                    ReliefIconButton(onClick = {
                         viewMode = if (viewMode == SwipeViewMode.Swipe) SwipeViewMode.Grid else SwipeViewMode.Swipe
                         gridSelected.clear()
                     }) {
@@ -340,7 +350,7 @@ fun SwipeScreen(
                     // !isTransitioning kayak tombol Undo biar keputusan yang
                     // lagi animasi nggak ketinggalan.
                     if (proceedButtonOnTop) {
-                        IconButton(
+                        ReliefIconButton(
                             enabled = !isTransitioning,
                             onClick = { finishAndExit() }
                         ) {
@@ -362,7 +372,7 @@ fun SwipeScreen(
         ) {
             if (!restored) {
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                    CircularProgressIndicator(color = MaterialTheme.colorScheme.primary)
+                    ReliefSpinner()
                 }
                 return@Column
             }
@@ -551,12 +561,12 @@ fun SwipeScreen(
     // sengaja nggak disentuh (berbasis id, bukan posisi). "Nggak usah" cuma
     // nutup dialog; panel selesai di belakangnya tetap jadi tampilan awal.
     if (showReviewAgainPrompt) {
-        AlertDialog(
+        ReliefDialog(
             onDismissRequest = { showReviewAgainPrompt = false },
             title = { Text("Semua sudah selesai") },
             text = { Text("Semua item di \"$displayName\" sudah pernah Anda periksa. Ingin memeriksa ulang dari awal?") },
             confirmButton = {
-                TextButton(onClick = {
+                ReliefTextButton(onClick = {
                     showReviewAgainPrompt = false
                     index = 0
                     lastDecision = null
@@ -564,7 +574,7 @@ fun SwipeScreen(
                 }) { Text("Periksa ulang") }
             },
             dismissButton = {
-                TextButton(onClick = { showReviewAgainPrompt = false }) { Text("Tidak usah") }
+                ReliefTextButton(onClick = { showReviewAgainPrompt = false }) { Text("Tidak usah") }
             }
         )
     }

@@ -1,5 +1,7 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefDialog
+import com.example.gallerycleaner.ui.components.ReliefButton
 import com.example.gallerycleaner.ui.components.IosPage
 import com.example.gallerycleaner.ui.components.iosTransition
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -1266,7 +1268,7 @@ fun AppRoot(
 
         // [KOTAK HITAM] UI Dialog Pop-up pemicu informasi error koding
         if (activeCrashLog != null) {
-            AlertDialog(
+            ReliefDialog(
                 onDismissRequest = { activeCrashLog = null },
                 title = { Text("Laporan Aplikasi Berhenti 🛠️") },
                 text = {
@@ -1283,7 +1285,7 @@ fun AppRoot(
                     }
                 },
                 confirmButton = {
-                    Button(onClick = { activeCrashLog = null }) {
+                    ReliefButton(onClick = { activeCrashLog = null }) {
                         Text("Mengerti")
                     }
                 }

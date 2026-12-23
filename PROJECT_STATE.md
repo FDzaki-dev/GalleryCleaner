@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch188, `ReliefDialog` dan `ReliefTextButton` di `ReliefControls.kt`, dipakai di `TrashScreen.kt`, `HomeScreenFolderRow.kt`, `HomeScreenSections.kt`. Empat berkas kode karena kontrak komponen bersama bertambah.
-- **STATUS:** `NOT_VERIFIED`.
-- **BERIKUTNYA:** 4 dialog lain (`MainActivity.kt`, `SwipeScreen.kt`, `SwipeScreenCard.kt`, `SwipeScreenControls.kt`), sisa `TextButton`, `IconButton`, slider, indikator tak tentu, kolom teks. Uji perangkat Batch186–188, termasuk tepi dialog.
+- **FITUR/BUG:** Batch189, sisa komponen bawaan dipindah ke relief (`ReliefControls.kt`, `ReliefInputs.kt`, 13 berkas pemanggil). Melewati batas berkas atas permintaan pengguna untuk sekaligus.
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi). Jika CI gagal, perbaiki dari laporan sebelum fitur lain.
+- **BERIKUTNYA:** uji perangkat semua layar, terutama kontrol video, bilah atas, pencarian, dialog. Item menu urutan, lencana Sampah di atas foto, dan kanvas utama tidak diubah.
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.

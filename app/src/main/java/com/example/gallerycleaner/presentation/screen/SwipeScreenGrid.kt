@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefTextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -76,7 +77,7 @@ internal fun GridSelectContent(
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            TextButton(onClick = {
+            ReliefTextButton(onClick = {
                 if (allSelected) {
                     // `selected` is owned by the caller (SwipeScreen) as a
                     // SnapshotStateList; toggle each one off individually

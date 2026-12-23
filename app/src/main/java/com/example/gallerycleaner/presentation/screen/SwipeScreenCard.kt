@@ -1,5 +1,10 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefDialog
+import com.example.gallerycleaner.ui.components.ReliefTextButton
+import com.example.gallerycleaner.ui.components.ReliefIconButton
+import com.example.gallerycleaner.ui.components.ReliefSlider
+import com.example.gallerycleaner.ui.components.ReliefSpinner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.app.Activity
 import android.content.Context
@@ -727,9 +732,10 @@ private fun VideoPlayerSurface(
                 update = { view -> view.player = exoPlayer }
             )
             if (isBuffering) {
-                CircularProgressIndicator(
+                ReliefSpinner(
                     modifier = Modifier.align(Alignment.Center),
-                    color = Color.White
+                    color = Color.White,
+                    onMedia = true
                 )
             }
             // [Batch135 hotfix] `currentControlsVisible` — Batch134's gesture
@@ -1063,7 +1069,7 @@ private fun VideoControlBar(
                 style = MaterialTheme.typography.labelSmall,
                 modifier = Modifier.width(40.dp)
             )
-            Slider(
+            ReliefSlider(
                 value = positionMs.toFloat(),
                 // coerceAtLeast avoids a zero-width 0f..0f range (Slider
                 // requires start < end) during the brief window before
@@ -1077,7 +1083,8 @@ private fun VideoControlBar(
                     activeTrackColor = Color.White,
                     inactiveTrackColor = Color.White.copy(alpha = 0.35f)
                 ),
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
+                onMedia = true
             )
             Text(
                 formatPlaybackTime(durationMs),
@@ -1100,7 +1107,7 @@ private fun VideoControlBar(
             horizontalArrangement = Arrangement.SpaceBetween,
             verticalAlignment = Alignment.CenterVertically
         ) {
-            IconButton(onClick = onToggleMute) {
+            ReliefIconButton(onClick = onToggleMute, onMedia = true) {
                 Icon(
                     if (isMuted) Icons.AutoMirrored.Filled.VolumeOff else Icons.AutoMirrored.Filled.VolumeUp,
                     contentDescription = if (isMuted) "Nyalakan suara" else "Bisukan",
@@ -1108,10 +1115,10 @@ private fun VideoControlBar(
                 )
             }
             Row(verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = onRewind) {
+                ReliefIconButton(onClick = onRewind, onMedia = true) {
                     Icon(Icons.Filled.Replay10, contentDescription = "Mundur 10 detik", tint = Color.White)
                 }
-                IconButton(onClick = onPlayPause, modifier = Modifier.size(56.dp)) {
+                ReliefIconButton(onClick = onPlayPause, modifier = Modifier.size(56.dp), onMedia = true) {
                     Icon(
                         if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
                         contentDescription = if (isPlaying) "Jeda" else "Putar",
@@ -1119,11 +1126,11 @@ private fun VideoControlBar(
                         modifier = Modifier.size(36.dp)
                     )
                 }
-                IconButton(onClick = onForward) {
+                ReliefIconButton(onClick = onForward, onMedia = true) {
                     Icon(Icons.Filled.Forward10, contentDescription = "Maju 10 detik", tint = Color.White)
                 }
             }
-            IconButton(onClick = onToggleRotation) {
+            ReliefIconButton(onClick = onToggleRotation, onMedia = true) {
                 Icon(
                     if (isLandscapeMode) Icons.Filled.ScreenLockRotation else Icons.Filled.ScreenRotation,
                     contentDescription = if (isLandscapeMode) "Kembali ke rotasi otomatis" else "Putar ke lanskap",
@@ -1147,7 +1154,7 @@ private fun formatPlaybackTime(ms: Long): String {
 @Composable
 internal fun FileInfoDialog(item: MediaItem, onDismiss: () -> Unit) {
     val dateFormat = remember { SimpleDateFormat("d MMM yyyy, HH:mm", Locale.forLanguageTag("id-ID")) }
-    AlertDialog(
+    ReliefDialog(
         onDismissRequest = onDismiss,
         title = { Text("Info Berkas") },
         text = {
@@ -1163,7 +1170,7 @@ internal fun FileInfoDialog(item: MediaItem, onDismiss: () -> Unit) {
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text("Oke") }
+            ReliefTextButton(onClick = onDismiss) { Text("Oke") }
         }
     )
 }

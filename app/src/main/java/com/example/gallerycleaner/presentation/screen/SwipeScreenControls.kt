@@ -1,5 +1,9 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefDialog
+import com.example.gallerycleaner.ui.components.ReliefTextButton
+import com.example.gallerycleaner.ui.components.ReliefRadio
+import com.example.gallerycleaner.ui.components.ReliefTextField
 import com.example.gallerycleaner.ui.components.withAccent
 import com.example.gallerycleaner.ui.components.reliefRecessed
 import com.example.gallerycleaner.ui.components.rememberPressAction
@@ -224,7 +228,7 @@ internal fun OrganizeFolderDialog(
         else -> visibleFolders.take(6)
     }
 
-    AlertDialog(
+    ReliefDialog(
         onDismissRequest = onDismiss,
         title = { Text(if (itemCount == 1) "Pindahkan ke folder" else "Pindahkan $itemCount item ke folder") },
         text = {
@@ -264,7 +268,7 @@ internal fun OrganizeFolderDialog(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             modifier = Modifier.weight(1f).padding(end = 8.dp)
                         )
-                        TextButton(onClick = { manageMode = !manageMode }) {
+                        ReliefTextButton(onClick = { manageMode = !manageMode }) {
                             Text(if (manageMode) "Selesai" else "Kelola")
                         }
                     }
@@ -296,10 +300,10 @@ internal fun OrganizeFolderDialog(
                                         }
                                     )
                                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        TextButton(onClick = { onTogglePinned(folder) }) {
+                                        ReliefTextButton(onClick = { onTogglePinned(folder) }) {
                                             Text(if (isPinned) "Lepas sematan" else "Sematkan ke atas")
                                         }
-                                        TextButton(
+                                        ReliefTextButton(
                                             onClick = {
                                                 if (folder == selectedExisting) selectedExisting = null
                                                 onToggleHidden(folder)
@@ -320,7 +324,7 @@ internal fun OrganizeFolderDialog(
                                         .padding(vertical = 8.dp),
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
-                                    RadioButton(
+                                    ReliefRadio(
                                         selected = selectedExisting == folder,
                                         onClick = {
                                             selectedExisting = folder
@@ -344,7 +348,7 @@ internal fun OrganizeFolderDialog(
                         )
                     }
                     if (!manageMode && !showAll && visibleFolders.size > 6) {
-                        TextButton(onClick = { showAll = true }) {
+                        ReliefTextButton(onClick = { showAll = true }) {
                             Text("Tampilkan semua (${visibleFolders.size})")
                         }
                     }
@@ -356,13 +360,12 @@ internal fun OrganizeFolderDialog(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
                 Spacer(Modifier.height(6.dp))
-                TextField(
+                ReliefTextField(
                     value = customFolder,
                     onValueChange = {
                         customFolder = it
                         if (it.isNotBlank()) selectedExisting = null
                     },
-                    singleLine = true,
                     placeholder = { Text("Pictures/GalleryCleaner/Organized") },
                     modifier = Modifier.fillMaxWidth()
                 )
@@ -372,7 +375,7 @@ internal fun OrganizeFolderDialog(
             val target = selectedExisting ?: customFolder.trim().let { raw ->
                 if (raw.isEmpty()) null else if (raw.endsWith("/")) raw else "$raw/"
             }
-            TextButton(
+            ReliefTextButton(
                 enabled = target != null,
                 onClick = { target?.let(onConfirm) }
             ) {
@@ -380,7 +383,7 @@ internal fun OrganizeFolderDialog(
             }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
+            ReliefTextButton(onClick = onDismiss) { Text("Batal") }
         }
     )
 }

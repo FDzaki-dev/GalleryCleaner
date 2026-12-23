@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefTextButton
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
@@ -108,7 +109,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
                     horizontalArrangement = Arrangement.SpaceBetween,
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    TextButton(onClick = onDone) {
+                    ReliefTextButton(onClick = onDone) {
                         Text(
                             stringResource(R.string.onboarding_skip),
                             color = MaterialTheme.colorScheme.onSurfaceVariant

@@ -1,5 +1,7 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefSlider
+import com.example.gallerycleaner.ui.components.ReliefSpinner
 import com.example.gallerycleaner.ui.components.ReliefDialog
 import com.example.gallerycleaner.ui.components.ReliefTextButton
 import com.example.gallerycleaner.ui.components.ReliefChip
@@ -56,11 +58,7 @@ import java.util.Calendar
  *  by acting on, not a delete that happens without them noticing. */
 @Composable
 internal fun ExpiryBanner(count: Int, expiryDays: Int, onClean: () -> Unit) {
-    Surface(
-        color = MaterialTheme.colorScheme.secondary.copy(alpha = 0.15f),
-        shape = RoundedCornerShape(20.dp),
-        modifier = Modifier.fillMaxWidth()
-    ) {
+    GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 0.dp) {
         Row(
             modifier = Modifier.padding(16.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
@@ -337,7 +335,7 @@ private fun CleanupGoalDialog(
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.height(8.dp))
-                Slider(
+                ReliefSlider(
                     value = sliderBytes,
                     onValueChange = { sliderBytes = it },
                     valueRange = 100_000_000f..20_000_000_000f
@@ -444,7 +442,7 @@ internal fun ScanTriggerRow(title: String, subtitle: String, scanning: Boolean, 
             }
             Spacer(Modifier.width(12.dp))
             if (scanning) {
-                CircularProgressIndicator(modifier = Modifier.size(20.dp), strokeWidth = 2.dp)
+                ReliefSpinner(size = 24.dp)
             } else {
                 Text("Pindai", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
             }
@@ -600,19 +598,6 @@ internal fun FilterRow(
 
 @Composable
 internal fun PillChip(label: String, selected: Boolean, onClick: () -> Unit) {
-    val bg = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant
-    val fg = if (selected) Color(0xFF0F1113) else MaterialTheme.colorScheme.onSurfaceVariant
-    Surface(
-        color = bg,
-        shape = RoundedCornerShape(50),
-        modifier = Modifier.clickable(onClick = onClick)
-    ) {
-        Text(
-            label,
-            color = fg,
-            style = MaterialTheme.typography.labelLarge,
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 9.dp)
-        )
-    }
+    ReliefChip(selected = selected, onClick = onClick, label = label)
 }
 

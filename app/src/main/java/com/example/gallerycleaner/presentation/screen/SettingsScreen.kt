@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefIconButton
 import com.example.gallerycleaner.ui.components.ReliefSwitch
 import com.example.gallerycleaner.ui.components.ReliefChip
 import androidx.compose.material.icons.filled.BugReport
@@ -346,7 +347,7 @@ fun SettingsScreen(
             AdaptiveTopBar(
                 title = { Text(stringResource(section?.titleRes ?: R.string.settings_title)) },
                 navigationIcon = {
-                    IconButton(
+                    ReliefIconButton(
                         enabled = !isDownloading,
                         onClick = { if (section == null) onBack() else section = null }
                     ) {
@@ -630,7 +631,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        IconButton(
+                        ReliefIconButton(
                             onClick = {
                                 viewModel.save {
                                     setRandomCount(randomCount - RANDOM_COUNT_STEP)
@@ -643,7 +644,7 @@ fun SettingsScreen(
                             style = MaterialTheme.typography.bodyLarge,
                             modifier = Modifier.padding(horizontal = 8.dp)
                         )
-                        IconButton(
+                        ReliefIconButton(
                             onClick = {
                                 viewModel.save {
                                     setRandomCount(randomCount + RANDOM_COUNT_STEP)
