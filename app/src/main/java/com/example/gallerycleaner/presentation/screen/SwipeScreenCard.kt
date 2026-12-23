@@ -12,6 +12,8 @@ import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.net.Uri
+import android.provider.Settings
+import android.util.Log
 import android.view.WindowManager
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -63,6 +65,7 @@ import androidx.media3.common.MediaItem as Media3MediaItem
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.ui.PlayerView
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
@@ -73,6 +76,9 @@ import kotlin.math.roundToInt
 
 private const val SWIPE_THRESHOLD_PX = 380f
 private const val MAX_ROTATION_DEG = 12f
+private const val VIDEO_LOG_TAG = "VideoPlayer"
+private const val DROPPED_FRAMES_REPORT_MIN = 10
+private const val SYSTEM_BRIGHTNESS_MAX = 255f
 
 @Composable
 internal fun SwipeCard(
@@ -584,6 +590,7 @@ private fun VideoPlayerSurface(
                 // if this still fails after the Batch122 proguard-rules.pro
                 // mitigation.
                 errorDetail = "${error.errorCodeName}: ${error.message ?: "tidak ada detail lain"}"
+                Log.w(VIDEO_LOG_TAG, "Video gagal diputar: $errorDetail")
                 // Batch123: this specific errorCode+message pairing means a
                 // matching decoder exists but every one tried rejects this
                 // exact resolution/frame-rate as beyond what it can init —
@@ -601,8 +608,22 @@ private fun VideoPlayerSurface(
                 }
             }
         }
+        var decoderName = "?"
+        val analytics = object : AnalyticsListener {
+            override fun onVideoDecoderInitialized(
+                eventTime: AnalyticsListener.EventTime,
+                name: String,
+                initializedTimestampMs: Long,
+                initializationDurationMs: Long
+            ) {
+                decoderName = name
+            }
+        }
         exoPlayer.addListener(listener)
+        exoPlayer.addAnalyticsListener(analytics)
         onDispose {
+            logDroppedFrames(exoPlayer, decoderName)
+            exoPlayer.removeAnalyticsListener(analytics)
             exoPlayer.removeListener(listener)
             exoPlayer.release()
         }
@@ -656,13 +677,20 @@ private fun VideoPlayerSurface(
     // a different video within one fullscreen-viewer session, and only
     // resets (in the SAME onDispose below that already restores
     // orientation) when the viewer itself closes.
+    // Titik awal mengikuti kecerahan sistem; layar baru diubah setelah digeser.
     var brightnessLevel by remember {
         mutableFloatStateOf(
-            activity?.window?.attributes?.screenBrightness
-                ?.takeIf { it in 0f..1f } ?: 0.5f
+            activity?.window?.attributes?.screenBrightness?.takeIf { it in 0f..1f }
+                ?: (Settings.System.getInt(
+                    context.contentResolver,
+                    Settings.System.SCREEN_BRIGHTNESS,
+                    SYSTEM_BRIGHTNESS_MAX.toInt() / 2
+                ) / SYSTEM_BRIGHTNESS_MAX).coerceIn(0f, 1f)
         )
     }
-    LaunchedEffect(activity, brightnessLevel) {
+    var brightnessAdjusted by remember { mutableStateOf(false) }
+    LaunchedEffect(activity, brightnessLevel, brightnessAdjusted) {
+        if (!brightnessAdjusted) return@LaunchedEffect
         val window = activity?.window ?: return@LaunchedEffect
         val params = window.attributes
         params.screenBrightness = brightnessLevel
@@ -792,7 +820,10 @@ private fun VideoPlayerSurface(
                         }
                         .pointerInput(uri) {
                             detectVerticalDragGestures(
-                                onDragStart = { showBrightnessIndicator = true },
+                                onDragStart = {
+                                    brightnessAdjusted = true
+                                    showBrightnessIndicator = true
+                                },
                                 onDragEnd = { showBrightnessIndicator = false },
                                 onDragCancel = { showBrightnessIndicator = false },
                                 onVerticalDrag = { change, dragAmount ->
@@ -1024,6 +1055,22 @@ private fun GestureLevelIndicator(label: String, level: Float, modifier: Modifie
             style = MaterialTheme.typography.labelSmall
         )
     }
+}
+
+/** Ringkasan untuk laporan log; hanya ditulis bila bingkai jatuh cukup banyak. Tanpa nama berkas. */
+@androidx.annotation.OptIn(UnstableApi::class)
+private fun logDroppedFrames(player: ExoPlayer, decoderName: String) {
+    val counters = player.videoDecoderCounters ?: return
+    counters.ensureUpdated()
+    val dropped = counters.droppedBufferCount
+    if (dropped < DROPPED_FRAMES_REPORT_MIN) return
+    val format = player.videoFormat
+    Log.w(
+        VIDEO_LOG_TAG,
+        "Bingkai jatuh $dropped, tampil ${counters.renderedOutputBufferCount} · " +
+            "${format?.width}x${format?.height} @ ${format?.frameRate} fps · " +
+            "${format?.sampleMimeType} · $decoderName"
+    )
 }
 
 /**

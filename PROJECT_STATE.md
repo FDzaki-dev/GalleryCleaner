@@ -37,8 +37,8 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch206, saringan kebisingan dan bagian Versi lama di laporan (`LogCollector.kt`).
-- **STATUS:** `NOT_VERIFIED`. Belum ada laporan CI untuk 205 dan 206.
+- **FITUR/BUG:** Batch207, video (`SwipeScreenCard.kt`): kecerahan tidak lagi dipaksa 50% saat video dibuka (ditemukan dari kode); bingkai jatuh (>= 10) dan galat pemutar dicatat dengan tag `VideoPlayer`.
+- **STATUS:** `NOT_VERIFIED`. Tidak dikompilasi; belum ada laporan CI untuk 205, 206, dan 207.
 - **TERBUKTI DARI LOG PERANGKAT (Batch205, 23-12 19:38):** APK terpasang, tidak ada crash atau galat baru. Mode kompilasi `verify` setelah pembaruan.
-- **BERIKUTNYA:** baca laporan CI; konfirmasi tampilan Diagnostik; audit layar lain bila ada rekaman.
-- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`) dari versi lama, tidak muncul lagi sejak log Batch203.
+- **BERIKUTNYA:** baca laporan CI; di perangkat putar video yang tersendat, tutup, lalu simpan laporan log dan cari `VideoPlayer`.
+- **BUG TERBUKA:** video tersendat (penyebab belum diketahui). `ClassCastException` (`f2.N6` ke `f2.K6`) dari versi lama, tidak muncul lagi sejak log Batch203.

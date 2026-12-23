@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch207 — 2026-12-23 · Kecerahan video dan diagnosis tersendat</b></summary>
+
+- Membuka video tidak lagi mengubah kecerahan layar sampai digeser.
+- Video yang tersendat atau gagal kini tercatat di laporan log.
+
+</details>
+
+<details>
 <summary><b>Batch206 — 2026-12-23 · Laporan log lebih ringkas</b></summary>
 
 - Catatan bawaan Android (gestur kembali dan sejenisnya) pindah ke saringan Sistem.
