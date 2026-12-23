@@ -1,5 +1,7 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefDialog
+import com.example.gallerycleaner.ui.components.ReliefTextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -103,16 +105,14 @@ fun TrashScreen(
                             // One tap to clear everything at once — no need to
                             // Select all -> Delete permanently for the common
                             // "just empty the whole trash" case.
-                            TextButton(
+                            ReliefTextButton(
                                 onClick = { showEmptyTrashConfirm = true },
-                                colors = ButtonDefaults.textButtonColors(
-                                    contentColor = MaterialTheme.colorScheme.secondary
-                                )
+                                contentColor = MaterialTheme.colorScheme.secondary
                             ) {
                                 Text(stringResource(R.string.trash_empty_button))
                             }
                         } else {
-                            TextButton(onClick = {
+                            ReliefTextButton(onClick = {
                                 if (selected.size == items.size) selected.clear()
                                 else { selected.clear(); selected.addAll(items.map { it.id }) }
                             }) {
@@ -247,14 +247,14 @@ fun TrashScreen(
     }
 
     if (showEmptyTrashConfirm) {
-        AlertDialog(
+        ReliefDialog(
             onDismissRequest = { showEmptyTrashConfirm = false },
             title = { Text(stringResource(R.string.trash_empty_dialog_title)) },
             text = {
                 Text(stringResource(R.string.trash_empty_dialog_body, items.size))
             },
             confirmButton = {
-                TextButton(onClick = {
+                ReliefTextButton(onClick = {
                     showEmptyTrashConfirm = false
                     onDeletePermanently(items.map { it.id })
                 }) {
@@ -262,7 +262,7 @@ fun TrashScreen(
                 }
             },
             dismissButton = {
-                TextButton(onClick = { showEmptyTrashConfirm = false }) { Text(stringResource(R.string.trash_empty_dialog_cancel)) }
+                ReliefTextButton(onClick = { showEmptyTrashConfirm = false }) { Text(stringResource(R.string.trash_empty_dialog_cancel)) }
             }
         )
     }

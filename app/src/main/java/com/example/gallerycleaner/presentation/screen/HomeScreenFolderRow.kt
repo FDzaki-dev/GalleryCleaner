@@ -1,5 +1,7 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefDialog
+import com.example.gallerycleaner.ui.components.ReliefTextButton
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -196,7 +198,7 @@ internal fun RenameFolderDialog(
     // too, the dialog would survive rotation now but reopen with the
     // *original* name instead of whatever the person had already typed.
     var text by rememberSaveable { mutableStateOf(currentName) }
-    AlertDialog(
+    ReliefDialog(
         onDismissRequest = onDismiss,
         title = { Text("Ubah Nama Folder") },
         text = {
@@ -217,7 +219,7 @@ internal fun RenameFolderDialog(
             }
         },
         confirmButton = {
-            TextButton(
+            ReliefTextButton(
                 onClick = { onConfirm(text) },
                 enabled = text.isNotBlank()
             ) { Text("Simpan") }
@@ -225,9 +227,9 @@ internal fun RenameFolderDialog(
         dismissButton = {
             Row {
                 if (hasCustomLabel) {
-                    TextButton(onClick = onResetToOriginal) { Text("Setel ulang") }
+                    ReliefTextButton(onClick = onResetToOriginal) { Text("Setel ulang") }
                 }
-                TextButton(onClick = onDismiss) { Text("Batal") }
+                ReliefTextButton(onClick = onDismiss) { Text("Batal") }
             }
         }
     )

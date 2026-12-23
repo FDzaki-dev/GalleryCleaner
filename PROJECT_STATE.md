@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch187, `ReliefControls.kt` (sakelar, tombol, chip) dipakai di `SettingsScreen.kt` dan `UpdateCard.kt`. Tiga berkas kode karena ada kontrak komponen bersama baru.
+- **FITUR/BUG:** Batch188, `ReliefDialog` dan `ReliefTextButton` di `ReliefControls.kt`, dipakai di `TrashScreen.kt`, `HomeScreenFolderRow.kt`, `HomeScreenSections.kt`. Empat berkas kode karena kontrak komponen bersama bertambah.
 - **STATUS:** `NOT_VERIFIED`.
-- **BERIKUTNYA:** dialog (7), `TextButton` (24), `IconButton` (24), slider (2), indikator tak tentu, kolom teks (3), chip di Beranda/Diagnostik. Uji perangkat Batch186–187.
+- **BERIKUTNYA:** 4 dialog lain (`MainActivity.kt`, `SwipeScreen.kt`, `SwipeScreenCard.kt`, `SwipeScreenControls.kt`), sisa `TextButton`, `IconButton`, slider, indikator tak tentu, kolom teks. Uji perangkat Batch186–188, termasuk tepi dialog.
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.

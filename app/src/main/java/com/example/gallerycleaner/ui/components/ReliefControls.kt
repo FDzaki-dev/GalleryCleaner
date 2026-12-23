@@ -16,6 +16,7 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Done
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
@@ -28,6 +29,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
@@ -141,4 +143,60 @@ fun ReliefChip(
             fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
         )
     }
+}
+
+/** Tombol sekunder: timbul tipis, ditekan cekung. */
+@Composable
+fun ReliefTextButton(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    contentColor: Color = MaterialTheme.colorScheme.primary,
+    content: @Composable RowScope.() -> Unit
+) {
+    val tokens = rememberReliefTokens()
+    val source = remember { MutableInteractionSource() }
+    val press = rememberPressAction(source, onClick)
+    val relief = if (press.pressed) {
+        Modifier.reliefRecessed(tokens.chip, tokens, inset = 2)
+    } else {
+        Modifier.reliefRaised(tokens.chip, tokens, depth = 2)
+    }
+    Row(
+        modifier = modifier
+            .alpha(if (enabled) 1f else DISABLED_ALPHA)
+            .padding(4.dp)
+            .heightIn(min = 48.dp)
+            .then(relief)
+            .clickable(source, indication = null, enabled = enabled, role = Role.Button, onClick = press.onClick)
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        CompositionLocalProvider(LocalContentColor provides contentColor) {
+            ProvideTextStyle(MaterialTheme.typography.labelLarge) { content() }
+        }
+    }
+}
+
+/** Dialog dengan badan lempeng timbul mengikuti siluet tema. */
+@Composable
+fun ReliefDialog(
+    onDismissRequest: () -> Unit,
+    confirmButton: @Composable () -> Unit,
+    dismissButton: @Composable () -> Unit,
+    title: @Composable () -> Unit,
+    text: @Composable () -> Unit
+) {
+    val tokens = rememberReliefTokens()
+    AlertDialog(
+        onDismissRequest = onDismissRequest,
+        confirmButton = confirmButton,
+        dismissButton = dismissButton,
+        title = title,
+        text = text,
+        modifier = Modifier.padding(8.dp).reliefRaised(tokens.card, tokens, tokens.depth),
+        shape = tokens.card,
+        containerColor = Color.Transparent
+    )
 }

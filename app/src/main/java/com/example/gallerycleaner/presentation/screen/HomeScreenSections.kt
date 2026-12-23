@@ -1,5 +1,8 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefDialog
+import com.example.gallerycleaner.ui.components.ReliefTextButton
+import com.example.gallerycleaner.ui.components.ReliefChip
 import com.example.gallerycleaner.ui.components.extrudedShadow
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.foundation.background
@@ -323,7 +326,7 @@ private fun CleanupGoalDialog(
     // Batch103: rememberSaveable, same reasoning as Batch97/98/99 — rotation survival sweep
     var sliderBytes by rememberSaveable { mutableFloatStateOf(currentGoalBytes.toFloat()) }
 
-    AlertDialog(
+    ReliefDialog(
         onDismissRequest = onDismiss,
         title = { Text("Atur target pembersihan") },
         text = {
@@ -342,20 +345,20 @@ private fun CleanupGoalDialog(
                 Spacer(Modifier.height(12.dp))
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     presetsBytes.forEach { preset ->
-                        FilterChip(
+                        ReliefChip(
                             selected = sliderBytes.toLong() == preset,
                             onClick = { sliderBytes = preset.toFloat() },
-                            label = { Text(formatBytes(preset)) }
+                            label = formatBytes(preset)
                         )
                     }
                 }
             }
         },
         confirmButton = {
-            TextButton(onClick = { onConfirm(sliderBytes.toLong()) }) { Text("Atur target") }
+            ReliefTextButton(onClick = { onConfirm(sliderBytes.toLong()) }) { Text("Atur target") }
         },
         dismissButton = {
-            TextButton(onClick = onDismiss) { Text("Batal") }
+            ReliefTextButton(onClick = onDismiss) { Text("Batal") }
         }
     )
 }
@@ -487,7 +490,7 @@ internal fun CancellableScanTriggerRow(
             }
             Spacer(Modifier.width(12.dp))
             if (scanning) {
-                TextButton(onClick = onCancel) { Text("Batal") }
+                ReliefTextButton(onClick = onCancel) { Text("Batal") }
             } else {
                 Text("Pindai", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
             }
