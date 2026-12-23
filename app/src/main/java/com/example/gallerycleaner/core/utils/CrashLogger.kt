@@ -11,7 +11,7 @@ import java.util.UUID
 
 /**
  * Built-in crash logger. Writes each uncaught exception to
- * `Documents/GalleryCleaner/logs/crash_<yyyyMMdd_HHmmss>_<UUID>.txt` via
+ * `Documents/GalleryCleaner/logs/SNP_crash_Batch<B>_<Jenis>_<yyyyMMdd_HHmmss>_<id>.txt` via
  * MediaStore (API 29+) — no legacy WRITE_EXTERNAL_STORAGE permission
  * needed. Every write is wrapped so a failure here can never mask or
  * replace the real crash: the original default handler always still runs.
@@ -23,6 +23,8 @@ object CrashLogger {
     private const val APP_FOLDER = "GalleryCleaner"
     private const val LOG_SUBDIR = "logs"
     private const val MAX_LOGS = 50
+    private const val ID_LENGTH = 8
+    private const val MAX_CAUSE_DEPTH = 10
 
     fun install(context: Context) {
         val appContext = context.applicationContext
@@ -44,11 +46,17 @@ object CrashLogger {
         val now = Date()
         // SimpleDateFormat tidak aman lintas-thread; handler bisa jalan bersamaan, jadi buat per panggilan.
         val stempel = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(now)
-        val fileName = "crash_${stempel}_${UUID.randomUUID()}.txt"
+        val jenis = rootCause(throwable).javaClass.simpleName
+        val batch = context.getString(R.string.build_batch)
+        val acak = UUID.randomUUID().toString().take(ID_LENGTH)
+        val fileName = "SNP_crash_Batch${batch}_${jenis}_${stempel}_$acak.txt"
         val content = buildLogContent(context, thread, throwable, now)
 
         writeViaMediaStore(context, fileName, content)
     }
+
+    private fun rootCause(throwable: Throwable): Throwable =
+        generateSequence(throwable) { it.cause }.take(MAX_CAUSE_DEPTH).last()
 
     private fun writeViaMediaStore(context: Context, fileName: String, content: String) {
         val relativePath = "${android.os.Environment.DIRECTORY_DOCUMENTS}/$APP_FOLDER/$LOG_SUBDIR"
@@ -83,7 +91,13 @@ object CrashLogger {
         val timestamp = SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(now)
 
         return buildString {
-            appendLine("=== CRASH REPORT ===")
+            appendLine("=== SNAPLY CRASH REPORT ===")
+            val penyebab = rootCause(throwable)
+            appendLine("Batch: ${context.getString(R.string.build_batch)}")
+            appendLine("Jenis: ${penyebab.javaClass.name}")
+            appendLine("Pesan: ${penyebab.message ?: "-"}")
+            val titik = penyebab.stackTrace.firstOrNull { it.className.startsWith(context.packageName) }
+            appendLine("Titik di kode Snaply: ${titik ?: "tidak ada di jejak teratas"}")
             appendLine("Timestamp: $timestamp")
             appendLine("App Version: $versionName")
             appendLine("OS: Android ${Build.VERSION.RELEASE} (SDK ${Build.VERSION.SDK_INT})")
@@ -107,7 +121,7 @@ object CrashLogger {
         val projection = arrayOf(MediaStore.MediaColumns._ID, MediaStore.MediaColumns.DATE_ADDED)
         val selection = "${MediaStore.MediaColumns.RELATIVE_PATH} = ? AND " +
             "${MediaStore.MediaColumns.DISPLAY_NAME} LIKE ?"
-        val selectionArgs = arrayOf("$relativePath/", "crash_%.txt")
+        val selectionArgs = arrayOf("$relativePath/", "%crash_%.txt")
 
         resolver.query(
             collection,

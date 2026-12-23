@@ -38,6 +38,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch173, UI unduh pembaruan (`UpdateCard.kt` baru, `SettingsScreen.kt`, `strings.xml`).
-- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; alur cek, unduh, pasang perlu dicoba di perangkat saat ada rilis lebih baru).
-- **BERIKUTNYA:** tunggu hasil gerbang dan tampilan di perangkat.
+- **FITUR/BUG:** Batch174, label laporan crash (`CrashLogger.kt`, `app/build.gradle.kts`, `proguard-rules.pro`).
+- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`) di APK 1.0.291, thread utama. Penyebab BELUM diketahui: jejak teracak dan mapping tidak tersedia.
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi).
+- **BERIKUTNYA:** ulangi crash di APK Batch174, lalu analisis laporan `SNP_crash_...`.

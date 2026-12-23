@@ -20,6 +20,10 @@ fun ciVersionCode(): Int =
 
 val appVersionCode = ciVersionCode()
 
+// Label batch untuk laporan crash, dari entri teratas CHANGELOG.md.
+val appBatch: String = Regex("<b>Batch(\\d+)")
+    .find(rootProject.file("CHANGELOG.md").readText())?.groupValues?.get(1) ?: "0"
+
 android {
     namespace = "com.example.gallerycleaner"
     compileSdk = 35
@@ -40,6 +44,7 @@ android {
         targetSdk = 35
         versionCode = appVersionCode
         versionName = "1.0.$appVersionCode"
+        resValue("string", "build_batch", appBatch)
     }
 
     signingConfigs {

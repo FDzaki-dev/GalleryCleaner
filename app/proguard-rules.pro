@@ -157,3 +157,8 @@
 -keep public class androidx.compose.ui.platform.AndroidCompositionLocals_androidKt {
     public static *** getLocalLifecycleOwner();
 }
+
+# Batch174: laporan crash harus terbaca. Nama kelas/metode tidak diacak, nomor baris disimpan.
+# Penyusutan dan optimasi R8 tetap aktif.
+-dontobfuscate
+-keepattributes SourceFile,LineNumberTable

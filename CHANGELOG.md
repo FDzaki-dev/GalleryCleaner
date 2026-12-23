@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch174 — 2026-12-23 · Laporan crash berlabel</b></summary>
+
+- Nama berkas dan kepala laporan crash memuat Snaply, batch, jenis galat, dan titik kode.
+- Stack trace APK rilis kini memakai nama kelas asli.
+
+</details>
+
+<details>
 <summary><b>Batch173 — 2026-12-23 · Kartu pembaruan</b></summary>
 
 - Unduh pembaruan jadi satu kartu di Tentang: status, ringkasan, progres, dan satu tombol utama.
