@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch216 — 2026-12-24 · Thumbnail video tidak lagi hitam</b></summary>
+
+- Thumbnail video yang gagal atau gelap kini diambil dari bagian tengah video.
+
+</details>
+
+<details>
 <summary><b>Batch215 — 2026-12-24 · Refresh layar terukur benar</b></summary>
 
 - Laporan log membaca refresh layar setelah mode sentuh sempat aktif.

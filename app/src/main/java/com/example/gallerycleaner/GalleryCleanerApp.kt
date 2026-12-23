@@ -2,7 +2,10 @@ package com.example.gallerycleaner
 
 import android.app.Application
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Color
 import android.graphics.drawable.BitmapDrawable
+import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.MediaStore
 import android.util.Log
@@ -118,14 +121,21 @@ class GalleryCleanerApp : Application(), ImageLoaderFactory {
 }
 
 private const val VIDEO_THUMB_FALLBACK_PX = 1024
+
+// Titik ambil bingkai (bagian dari durasi) bila thumbnail sistem gagal atau gelap.
+private val VIDEO_THUMB_POSITIONS = floatArrayOf(0.1f, 0.35f, 0.6f)
+private const val DARK_LUMA_LIMIT = 16
+private const val LUMA_SAMPLES = 8
 private const val ENGINE_TAG = "AppEngine"
+private const val VIDEO_THUMB_TAG = "VideoThumbnail"
 private const val ENGINE_PREFS = "engine"
 private const val KEY_COMPILED_INSTALL = "compiled_install_time"
 private const val COMPILE_DELAY_MS = 5_000L
 
 /**
- * Thumbnail video dari cache sistem (MediaStore). Mengembalikan null bila bukan
- * video atau gagal, sehingga Coil lanjut ke VideoFrameDecoder.
+ * Thumbnail video dari cache sistem (MediaStore). Bila gagal atau nyaris hitam,
+ * bingkai dicari di beberapa titik video. Mengembalikan null bila bukan video
+ * atau semuanya gagal, sehingga Coil lanjut ke VideoFrameDecoder.
  */
 private class VideoThumbnailFetcher(
     private val context: Context,
@@ -134,17 +144,17 @@ private class VideoThumbnailFetcher(
 ) : Fetcher {
 
     override suspend fun fetch(): FetchResult? {
-        val bitmap = try {
-            if (context.contentResolver.getType(uri)?.startsWith("video/") != true) return null
-            val width = (options.size.width as? Dimension.Pixels)?.px ?: VIDEO_THUMB_FALLBACK_PX
-            val height = (options.size.height as? Dimension.Pixels)?.px ?: VIDEO_THUMB_FALLBACK_PX
-            context.contentResolver.loadThumbnail(uri, Size(width, height), null)
-        } catch (e: IOException) {
-            return fallback(e)
-        } catch (e: SecurityException) {
-            return fallback(e)
-        } catch (e: IllegalArgumentException) {
-            return fallback(e)
+        if (context.contentResolver.getType(uri)?.startsWith("video/") != true) return null
+        val width = (options.size.width as? Dimension.Pixels)?.px ?: VIDEO_THUMB_FALLBACK_PX
+        val height = (options.size.height as? Dimension.Pixels)?.px ?: VIDEO_THUMB_FALLBACK_PX
+        val system = systemThumbnail(width, height)
+        val bitmap = system?.takeUnless { it.isNearlyBlack() }
+            ?: frameFromVideo(width, height)
+            // Video yang memang gelap tetap memakai thumbnail sistemnya.
+            ?: system
+        if (bitmap == null) {
+            Log.w(VIDEO_THUMB_TAG, "Thumbnail video tidak bisa dibuat")
+            return null
         }
         return DrawableResult(
             drawable = BitmapDrawable(context.resources, bitmap),
@@ -153,9 +163,63 @@ private class VideoThumbnailFetcher(
         )
     }
 
-    /** Mencatat sebab gagal, lalu menyerahkan ke dekoder berikutnya. */
-    private fun fallback(cause: Exception): FetchResult? {
-        Log.d("VideoThumbnail", "Thumbnail sistem gagal", cause)
+    private fun systemThumbnail(width: Int, height: Int): Bitmap? = try {
+        context.contentResolver.loadThumbnail(uri, Size(width, height), null)
+    } catch (e: IOException) {
+        logFailure(e)
+    } catch (e: SecurityException) {
+        logFailure(e)
+    } catch (e: IllegalArgumentException) {
+        logFailure(e)
+    }
+
+    /** Bingkai pertama yang tidak gelap; bila semua gelap, bingkai pertama yang terbaca. */
+    private fun frameFromVideo(width: Int, height: Int): Bitmap? {
+        val retriever = MediaMetadataRetriever()
+        return try {
+            runCatching {
+                retriever.setDataSource(context, uri)
+                val durationUs = 1_000L *
+                    (retriever.extractMetadata(MediaMetadataRetriever.METADATA_KEY_DURATION)?.toLongOrNull() ?: 0L)
+                var firstReadable: Bitmap? = null
+                var bright: Bitmap? = null
+                for (position in VIDEO_THUMB_POSITIONS) {
+                    val frame = retriever.getScaledFrameAtTime(
+                        (durationUs * position).toLong(),
+                        MediaMetadataRetriever.OPTION_CLOSEST_SYNC,
+                        width,
+                        height
+                    ) ?: continue
+                    if (firstReadable == null) firstReadable = frame
+                    if (!frame.isNearlyBlack()) {
+                        bright = frame
+                        break
+                    }
+                }
+                bright ?: firstReadable
+            }.onFailure { Log.d(VIDEO_THUMB_TAG, "Bingkai video gagal dibaca", it) }.getOrNull()
+        } finally {
+            retriever.release()
+        }
+    }
+
+    private fun Bitmap.isNearlyBlack(): Boolean {
+        val readable = if (config == Bitmap.Config.HARDWARE) copy(Bitmap.Config.ARGB_8888, false) else this
+        var total = 0
+        for (x in 0 until LUMA_SAMPLES) {
+            for (y in 0 until LUMA_SAMPLES) {
+                val pixel = readable.getPixel(
+                    (2 * x + 1) * readable.width / (2 * LUMA_SAMPLES),
+                    (2 * y + 1) * readable.height / (2 * LUMA_SAMPLES)
+                )
+                total += maxOf(Color.red(pixel), Color.green(pixel), Color.blue(pixel))
+            }
+        }
+        return total / (LUMA_SAMPLES * LUMA_SAMPLES) < DARK_LUMA_LIMIT
+    }
+
+    private fun logFailure(cause: Exception): Bitmap? {
+        Log.d(VIDEO_THUMB_TAG, "Thumbnail sistem gagal", cause)
         return null
     }
 
