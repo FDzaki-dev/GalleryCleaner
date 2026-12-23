@@ -37,7 +37,8 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch175, 15 anotasi peringatan CI (Node 20 dan `setup-java@v4`) di run 22. Workflow diubah atas permintaan pengguna.
-- **STATUS:** `NOT_VERIFIED` (versi action belum dijalankan di CI).
-- **BERIKUTNYA:** cek anotasi run Build APK dan Gerbang Validasi setelah push.
-- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`) di APK 1.0.291, thread utama. Penyebab BELUM diketahui. Ulangi crash di APK Batch174 atau lebih baru, lalu analisis laporan `SNP_crash_...`.
+- **FITUR/BUG:** Batch176, mesin relief 3D (`ReliefEngine.kt`) sesuai `Modular_3D_Relief_Engine_Spec`. Lima berkas kode: kontrak permukaan bersama berubah untuk semua tema.
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi, belum dilihat di perangkat).
+- **BERIKUTNYA:** cek CI dan tampilan 4 tema (terang dan gelap). Sisa adopsi: `DangerButton`, bilah atas, tombol bulat geser, divider/progres (`reliefGroove`), teks timbul/pahat. Surface lama belum dihapus (perlu izin).
+- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`) di APK 1.0.291. Penyebab belum diketahui.
+- Warning CI Batch175 dinyatakan bersih oleh pengguna.

@@ -22,7 +22,6 @@ import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.background
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -143,22 +142,11 @@ class MainActivity : FragmentActivity() {
                 ThemeMode.SYSTEM -> isSystemInDarkTheme()
             }
             GalleryCleanerTheme(darkTheme = darkTheme, appTheme = appTheme) {
-                // Glassmorphism needs something with visible depth behind
-                // the frosted panels — a flat Surface color alone would
-                // make GlassCard's translucency invisible. Painted only
-                // for AppTheme.SIGNATURE (the Midnight Blue Glass theme);
-                // Amber Reserve / Indigo Noir keep their plain flat
-                // Surface exactly as before, unaffected by this rewrite.
-                val glassBackdrop = if (appTheme == AppTheme.SIGNATURE) {
-                    if (darkTheme) com.example.gallerycleaner.ui.theme.MidnightGlass.AmbientGradient
-                    else com.example.gallerycleaner.ui.theme.MidnightGlass.IceAmbientGradient
-                } else null
+                // Kanvas 0Z mesin relief: satu dasar untuk semua tema.
                 Surface(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .let { m -> if (glassBackdrop != null) m.background(glassBackdrop) else m },
-                    color = if (glassBackdrop != null) androidx.compose.ui.graphics.Color.Transparent
-                            else MaterialTheme.colorScheme.background
+                    modifier = Modifier.fillMaxSize(),
+                    color = com.example.gallerycleaner.ui.components.rememberReliefTokens().canvas,
+                    contentColor = MaterialTheme.colorScheme.onBackground
                 ) {
                     // initial = null, not false: collectAsState briefly
                     // returns the initial value before DataStore's first

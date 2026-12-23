@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch176 — 2026-12-23 · Mesin relief 3D</b></summary>
+
+- Semua tema memakai satu mesin relief: kartu, tombol, chip info, dan kanvas latar.
+- Kartu dan tombol yang ditekan berubah cekung; tepi tajam tanpa blur.
+
+</details>
+
+<details>
 <summary><b>Batch175 — 2026-12-23 · Peringatan CI dibersihkan</b></summary>
 
 - Semua GitHub Actions dinaikkan ke versi berbasis Node 24 di Build APK dan Gerbang Validasi.
