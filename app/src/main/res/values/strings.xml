@@ -43,13 +43,13 @@
     <string name="settings_section_color_style">Gaya warna</string>
     <string name="settings_color_style_hint">Berlaku untuk mode Terang dan Gelap di atas.</string>
     <string name="settings_theme_signature_label">Signature</string>
-    <string name="settings_theme_signature_desc">Glassmorphism biru tengah malam — panel kaca buram di atas cahaya navy pekat.</string>
+    <string name="settings_theme_signature_desc">Biru malam dengan sudut bulat besar dan bibir cahaya azure.</string>
     <string name="settings_theme_amber_reserve_label">Amber Reserve</string>
-    <string name="settings_theme_amber_reserve_desc">Neumorphism navy pekat — panel bayangan ganda yang lembut, tanpa garis tepi, tanpa kaca.</string>
+    <string name="settings_theme_amber_reserve_desc">Magenta pekat, sudut potong, bibir sian, dan aksen amber. Paling timbul.</string>
     <string name="settings_theme_indigo_noir_label">Indigo Noir</string>
-    <string name="settings_theme_indigo_noir_desc">Indigo pekat dengan aksen platinum dan merah muda kusam.</string>
+    <string name="settings_theme_indigo_noir_desc">Indigo tipis dan rapi dengan aksen platinum dan merah muda kusam.</string>
     <string name="settings_theme_sage_wash_label">Sage Wash</string>
-    <string name="settings_theme_sage_wash_desc">Basis Material 3 dengan sapuan cat air lukis tangan — aksen lumut dan terakota yang kalem.</string>
+    <string name="settings_theme_sage_wash_desc">Sudut organik berwarna lumut dengan dinding terakota.</string>
     <string name="settings_theme_selected_cd">Terpilih</string>
 
     <string name="settings_section_trash">Sampah</string>

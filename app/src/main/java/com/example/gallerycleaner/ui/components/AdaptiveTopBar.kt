@@ -1,5 +1,7 @@
 package com.example.gallerycleaner.ui.components
 
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
@@ -55,8 +57,12 @@ fun AdaptiveTopBar(
     actionColor: Color = MaterialTheme.colorScheme.onSurfaceVariant,
     windowInsets: WindowInsets = TopAppBarDefaults.windowInsets
 ) {
-    val titleStyle = MaterialTheme.typography.titleLarge
-    Surface(color = containerColor, modifier = modifier) {
+    val tokens = rememberReliefTokens()
+    val typography = MaterialTheme.typography
+    val titleStyle = typography.titleLarge.copy(shadow = tokens.extrudedShadow())
+    // Warna bilah mengikuti kanvas relief; hanya tingkat tembus dari pemanggil yang dipakai.
+    Column(modifier = modifier) {
+    Surface(color = tokens.canvas.copy(alpha = containerColor.alpha), contentColor = titleColor) {
         Layout(
             content = {
                 Box(Modifier.layoutId("nav").padding(start = 4.dp)) {
@@ -66,7 +72,9 @@ fun AdaptiveTopBar(
                 }
                 Box(Modifier.layoutId("title").padding(horizontal = 4.dp)) {
                     CompositionLocalProvider(LocalContentColor provides titleColor) {
-                        ProvideTextStyle(titleStyle) { title() }
+                        MaterialTheme(typography = typography.copy(titleLarge = titleStyle)) {
+                            ProvideTextStyle(titleStyle) { title() }
+                        }
                     }
                 }
                 Row(
@@ -128,5 +136,7 @@ fun AdaptiveTopBar(
                 }
             }
         }
+    }
+    Box(Modifier.fillMaxWidth().height(3.dp).reliefGroove(tokens))
     }
 }

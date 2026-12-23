@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.AdaptiveTopBar
 import com.example.gallerycleaner.ui.components.IosPage
 import com.example.gallerycleaner.ui.components.iosTransition
 import androidx.compose.animation.AnimatedContent
@@ -339,7 +340,7 @@ fun SettingsScreen(
         containerColor = Color.Transparent,
         contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
-            TopAppBar(
+            AdaptiveTopBar(
                 title = { Text(stringResource(section?.titleRes ?: R.string.settings_title)) },
                 navigationIcon = {
                     IconButton(
@@ -349,9 +350,7 @@ fun SettingsScreen(
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back_cd))
                     }
                 },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.72f)
-                )
+                containerColor = MaterialTheme.colorScheme.background.copy(alpha = 0.72f)
             )
         }
     ) { padding ->

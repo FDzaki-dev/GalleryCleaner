@@ -3,6 +3,15 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch180 — 2026-12-23 · Bilah atas relief</b></summary>
+
+- Bilah atas semua layar sewarna kanvas tema, berjudul timbul dan bergaris alur.
+- Tombol utama menampilkan efek tekan walau diketuk cepat.
+- Deskripsi empat tema disesuaikan dengan tampilannya.
+
+</details>
+
+<details>
 <summary><b>Batch179 — 2026-12-23 · Transisi ala iOS</b></summary>
 
 - Pindah layar, ubin Beranda, dan menu Pengaturan memakai geser dorong dan tarik.

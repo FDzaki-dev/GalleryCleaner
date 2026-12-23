@@ -37,8 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch179, lag navigasi dan transisi iOS (`IosTransition.kt`). Lima berkas kode: perilaku navigasi bersama.
-- **STATUS:** `NOT_VERIFIED`. Penyebab lag belum diukur; yang ditangani: jeda tekan 120 ms, halaman tanpa lapisan gambar, `flatMap` Beranda.
-- Batch178, Gerbang Validasi run 26: 7/7 lulus.
-- **BERIKUTNYA:** cek rasa transisi di perangkat (APK rilis). Sisa: `AdaptiveTopBar`, `GlassButton` pakai `rememberPressAction`, teks deskripsi tema usang, alur dan teks pahat. Surface lama belum dihapus (perlu izin).
+- **FITUR/BUG:** Batch180, sisa fase 3 (`AdaptiveTopBar`, `GlassButton`, teks tema). Empat berkas: bilah atas jadi satu kontrak untuk semua layar.
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi). Pengguna melaporkan lag Batch179 "agak mendingan".
+- **BERIKUTNYA:** fase 4 (divider/progres beralur, cekungan aksen panel angka), lalu lag yang tersisa (ukur dulu) dan fase 5. Surface lama belum dihapus (perlu izin).
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`) di APK 1.0.291. Penyebab belum diketahui.

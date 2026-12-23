@@ -4,7 +4,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -34,7 +33,8 @@ fun GlassButton(
     onClick: () -> Unit
 ) {
     val interactionSource = remember { MutableInteractionSource() }
-    val isPressed by interactionSource.collectIsPressedAsState()
+    val press = rememberPressAction(interactionSource, onClick)
+    val isPressed = press.pressed
 
     // [Batch138] See doc comment above. Local SettingsStore, same pattern
     // as VideoPlayerSurface (SwipeScreenCard.kt) — 0 of this composable's
@@ -60,7 +60,7 @@ fun GlassButton(
         modifier = modifier
             .height(52.dp)
             .then(relief)
-            .clickable(interactionSource = interactionSource, indication = null, onClick = onClick),
+            .clickable(interactionSource = interactionSource, indication = null, onClick = press.onClick),
         contentAlignment = Alignment.Center
     ) {
         Text(
