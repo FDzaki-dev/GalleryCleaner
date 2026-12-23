@@ -362,7 +362,7 @@ private fun EnginePanel(modifier: Modifier) {
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { viewModel.measure(context) }
     PageList(modifier) {
-        item { PageHeader(ui.status, "Percepat muat perlu diulang setelah tiap pembaruan.") }
+        item { PageHeader(ui.status, "Percepat muat berjalan otomatis setelah tiap pembaruan.") }
         item {
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 GlassButton(text = "Percepat muat app", modifier = Modifier.fillMaxWidth()) {

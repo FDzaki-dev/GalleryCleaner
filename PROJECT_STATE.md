@@ -37,8 +37,8 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch209, kontrol putar di tengah layar dan baris atas diberi jarak bilah status. Batch208, tombol rotasi video: otomatis, lanskap, potret. Batch207, video (`SwipeScreenCard.kt`): kecerahan tidak lagi dipaksa 50% saat video dibuka (ditemukan dari kode); bingkai jatuh (>= 10) dan galat pemutar dicatat dengan tag `VideoPlayer`.
-- **STATUS:** `NOT_VERIFIED`. Tidak dikompilasi; belum ada laporan CI untuk 205, 206 sampai 209. Tangkapan layar pengguna menunjukkan build 208 terpasang dan ikon kunci potret tampil.
+- **FITUR/BUG:** Batch211, kompilasi `speed` otomatis sekali per pemasangan lewat Shizuku (`GalleryCleanerApp.kt`, tag galat `AppEngine`); berlaku setelah app dibuka ulang. Batch210, menu digulir tersendat: `ReliefEngine.kt` tidak lagi memakai `clipPath` untuk bentuk bundar; belum diukur di perangkat. Sisa dugaan: ekstrusi berlapis (overdraw) dan belum ada Baseline Profile (butuh izin ubah Gradle). Batch209, kontrol putar di tengah layar dan baris atas diberi jarak bilah status. Batch208, tombol rotasi video: otomatis, lanskap, potret. Batch207, video (`SwipeScreenCard.kt`): kecerahan tidak lagi dipaksa 50% saat video dibuka (ditemukan dari kode); bingkai jatuh (>= 10) dan galat pemutar dicatat dengan tag `VideoPlayer`.
+- **STATUS:** `NOT_VERIFIED`. Tidak dikompilasi; belum ada laporan CI untuk 205, 206 sampai 211. Tangkapan layar pengguna menunjukkan build 208 terpasang dan ikon kunci potret tampil.
 - **TERBUKTI DARI LOG PERANGKAT (Batch205, 23-12 19:38):** APK terpasang, tidak ada crash atau galat baru. Mode kompilasi `verify` setelah pembaruan.
 - **BERIKUTNYA:** baca laporan CI; di perangkat putar video yang tersendat, tutup, lalu simpan laporan log dan cari `VideoPlayer`.
 - **BUG TERBUKA:** video tersendat (penyebab belum diketahui). `ClassCastException` (`f2.N6` ke `f2.K6`) dari versi lama, tidak muncul lagi sejak log Batch203.

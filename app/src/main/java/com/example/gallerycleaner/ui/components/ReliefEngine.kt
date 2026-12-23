@@ -22,15 +22,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.RoundRect
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathOperation
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.drawOutline
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.translate
@@ -211,6 +214,34 @@ private fun splitLight(topLeft: Color, bottomRight: Color, size: Size): Brush {
     )
 }
 
+private fun CornerRadius.shrunk(by: Float) =
+    CornerRadius((x - by).coerceAtLeast(0f), (y - by).coerceAtLeast(0f))
+
+private fun RoundRect.shrunk(by: Float) = RoundRect(
+    left + by, top + by, right - by, bottom - by,
+    topLeftCornerRadius.shrunk(by), topRightCornerRadius.shrunk(by),
+    bottomRightCornerRadius.shrunk(by), bottomLeftCornerRadius.shrunk(by)
+)
+
+/**
+ * Separuh dalam garis setebal [width] di tepi bentuk. Persegi dan persegi bundar
+ * digambar langsung pada garis yang digeser ke dalam, tanpa clipPath yang mahal
+ * saat digulir. Bentuk bebas tetap dipotong dengan clipPath.
+ */
+private fun edgePainter(outline: Outline, edge: Brush, width: Float): DrawScope.() -> Unit {
+    if (outline is Outline.Generic) {
+        val full = Stroke(width)
+        return { clipPath(outline.path) { drawOutline(outline, edge, style = full) } }
+    }
+    val inner = if (outline is Outline.Rounded) {
+        Outline.Rounded(outline.roundRect.shrunk(width / 4f))
+    } else {
+        Outline.Rectangle(outline.bounds.deflate(width / 4f))
+    }
+    val half = Stroke(width / 2f)
+    return { drawOutline(inner, edge, style = half) }
+}
+
 /** +Z: ekstrusi padat, bevel atas-kiri, tanpa blur. */
 fun Modifier.reliefRaised(
     shape: Shape,
@@ -219,13 +250,11 @@ fun Modifier.reliefRaised(
     accent: Boolean = false
 ): Modifier = drawWithCache {
     val outline = shape.createOutline(size, layoutDirection, this)
-    val clip = Path().apply { addOutline(outline) }
     val fill = if (accent) tokens.accent else tokens.raised
     val wall = if (accent) tokens.accentWall else tokens.wall
     val light = if (accent) tokens.accentRim else tokens.bevel
     val dark = if (accent) tokens.accentWall else tokens.cavity
-    val edge = splitLight(light, dark, size)
-    val stroke = Stroke((tokens.bevelWidth * 2).dp.toPx())
+    val paintEdge = edgePainter(outline, splitLight(light, dark, size), (tokens.bevelWidth * 2).dp.toPx())
     val step = 1.dp.toPx()
     // Ornamen hanya untuk permukaan seukuran kartu; tombol dan chip tetap polos.
     val framed = !accent && tokens.frame != Color.Unspecified &&
@@ -259,7 +288,7 @@ fun Modifier.reliefRaised(
             translate(i * step, i * step) { drawOutline(outline, if (i == depth) tokens.rim else wall) }
         }
         if (framed) drawOutline(outline, velvet) else drawOutline(outline, fill)
-        clipPath(clip) { drawOutline(outline, edge, style = stroke) }
+        paintEdge()
         if (framed) {
             drawOutline(outline, tokens.frame, style = frameStroke)
             drawPath(diamonds, tokens.frame)
@@ -282,12 +311,11 @@ fun Modifier.reliefRecessed(
     val fill = if (accent) tokens.accent else tokens.recessed
     val dark = if (accent) tokens.accentWall else tokens.cavity
     val light = if (accent) tokens.accentRim else tokens.rim
-    val edge = splitLight(dark, light, size)
-    val stroke = Stroke((tokens.bevelWidth * 2 + 0.5f).dp.toPx())
+    val paintEdge = edgePainter(outline, splitLight(dark, light, size), (tokens.bevelWidth * 2 + 0.5f).dp.toPx())
     onDrawBehind {
         drawOutline(outline, fill)
         drawPath(shadow, dark)
-        clipPath(clip) { drawOutline(outline, edge, style = stroke) }
+        paintEdge()
     }
 }
 

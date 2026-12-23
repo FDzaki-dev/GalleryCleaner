@@ -19,7 +19,14 @@ import coil.fetch.Fetcher
 import coil.memory.MemoryCache
 import coil.request.Options
 import coil.size.Dimension
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import rikka.shizuku.Shizuku
 import java.io.IOException
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Without this, Coil only knows how to decode still images — pointing it at
@@ -52,11 +59,41 @@ import java.io.IOException
  */
 class GalleryCleanerApp : Application(), ImageLoaderFactory {
 
+    private val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private val compileStarted = AtomicBoolean(false)
+
     override fun onCreate() {
         super.onCreate()
         // Built-in crash logger — installed first so it captures crashes
         // from anything that initializes after this point too.
         CrashLogger.install(this)
+        // Binder Shizuku datang belakangan; pendengar "sticky" juga menangkap yang sudah ada.
+        Shizuku.addBinderReceivedListenerSticky { compileAfterUpdate() }
+    }
+
+    /**
+     * Mengompilasi app sekali setelah tiap pemasangan bila Shizuku sudah diizinkan.
+     * Tidak pernah meminta izin sendiri. Bila gagal atau terputus, diulang pada pembukaan berikutnya.
+     */
+    private fun compileAfterUpdate() {
+        if (!ShizukuShell.ready() || !compileStarted.compareAndSet(false, true)) return
+        appScope.launch {
+            val prefs = getSharedPreferences(ENGINE_PREFS, Context.MODE_PRIVATE)
+            val installed = packageManager.getPackageInfo(packageName, 0).lastUpdateTime
+            if (prefs.getLong(KEY_COMPILED_INSTALL, 0L) == installed) return@launch
+            // Beri jalan bagi layar pertama sebelum pekerjaan berat dimulai.
+            delay(COMPILE_DELAY_MS)
+            try {
+                val result = ShizukuShell.run(this@GalleryCleanerApp, ShellTask.COMPILE).trim()
+                if (result.startsWith("Success")) {
+                    prefs.edit().putLong(KEY_COMPILED_INSTALL, installed).apply()
+                } else {
+                    Log.w(ENGINE_TAG, "Kompilasi otomatis gagal: $result")
+                }
+            } catch (e: IOException) {
+                Log.w(ENGINE_TAG, "Kompilasi otomatis gagal", e)
+            }
+        }
     }
 
     override fun newImageLoader(): ImageLoader =
@@ -81,6 +118,10 @@ class GalleryCleanerApp : Application(), ImageLoaderFactory {
 }
 
 private const val VIDEO_THUMB_FALLBACK_PX = 1024
+private const val ENGINE_TAG = "AppEngine"
+private const val ENGINE_PREFS = "engine"
+private const val KEY_COMPILED_INSTALL = "compiled_install_time"
+private const val COMPILE_DELAY_MS = 5_000L
 
 /**
  * Thumbnail video dari cache sistem (MediaStore). Mengembalikan null bila bukan

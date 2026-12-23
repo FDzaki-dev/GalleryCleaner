@@ -3,6 +3,20 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch211 — 2026-12-23 · Percepat muat otomatis</b></summary>
+
+- Setelah pembaruan, app dipercepat sendiri saat dibuka bila Shizuku diizinkan.
+
+</details>
+
+<details>
+<summary><b>Batch210 — 2026-12-23 · Menu lebih ringan saat digulir</b></summary>
+
+- Bevel kartu dan tombol berbentuk bundar digambar tanpa pemotongan jalur yang mahal.
+
+</details>
+
+<details>
 <summary><b>Batch209 — 2026-12-23 · Tombol putar di tengah layar</b></summary>
 
 - Putar, mundur, dan maju video pindah ke tengah layar dengan latar tembus pandang.
