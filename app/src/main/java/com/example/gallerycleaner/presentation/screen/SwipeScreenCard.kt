@@ -36,7 +36,8 @@ import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay10
-import androidx.compose.material.icons.filled.ScreenLockRotation
+import androidx.compose.material.icons.filled.ScreenLockLandscape
+import androidx.compose.material.icons.filled.ScreenLockPortrait
 import androidx.compose.material.icons.filled.ScreenRotation
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -79,6 +80,15 @@ private const val MAX_ROTATION_DEG = 12f
 private const val VIDEO_LOG_TAG = "VideoPlayer"
 private const val DROPPED_FRAMES_REPORT_MIN = 10
 private const val SYSTEM_BRIGHTNESS_MAX = 255f
+
+/** Urutan tombol rotasi pemutar video: otomatis, kunci lanskap, kunci potret. */
+private enum class VideoRotation(val orientation: Int, val nextAction: String) {
+    AUTO(ActivityInfo.SCREEN_ORIENTATION_SENSOR, "Kunci lanskap"),
+    LANDSCAPE(ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE, "Kunci potret"),
+    PORTRAIT(ActivityInfo.SCREEN_ORIENTATION_SENSOR_PORTRAIT, "Kembali ke rotasi otomatis");
+
+    fun next(): VideoRotation = entries[(ordinal + 1) % entries.size]
+}
 
 @Composable
 internal fun SwipeCard(
@@ -726,13 +736,9 @@ private fun VideoPlayerSurface(
     // composable, resets this back to auto/SENSOR whenever a different
     // video opens rather than carrying a manual landscape lock over
     // between videos.
-    var manualLandscape by remember(uri) { mutableStateOf(false) }
-    LaunchedEffect(manualLandscape) {
-        activity?.requestedOrientation = if (manualLandscape) {
-            ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
-        } else {
-            ActivityInfo.SCREEN_ORIENTATION_SENSOR
-        }
+    var rotation by remember(uri) { mutableStateOf(VideoRotation.AUTO) }
+    LaunchedEffect(rotation) {
+        activity?.requestedOrientation = rotation.orientation
     }
     Box(modifier = modifier) {
         if (!playbackError) {
@@ -917,8 +923,8 @@ private fun VideoPlayerSurface(
                     durationMs = durationMs,
                     isMuted = isMuted,
                     onToggleMute = { manualMuteOverride = !isMuted },
-                    isLandscapeMode = manualLandscape,
-                    onToggleRotation = { manualLandscape = !manualLandscape },
+                    rotation = rotation,
+                    onToggleRotation = { rotation = rotation.next() },
                     onPlayPause = {
                         if (exoPlayer.isPlaying) {
                             exoPlayer.pause()
@@ -1089,11 +1095,11 @@ private fun VideoControlBar(
     positionMs: Long,
     durationMs: Long,
     // [Batch133] Mute + rotation-mode buttons — see VideoPlayerSurface's
-    // Batch133 comments for how isMuted/isLandscapeMode are derived and
+    // Batch133 comments for how isMuted/rotation are derived and
     // what onToggleMute/onToggleRotation do to that state.
     isMuted: Boolean,
     onToggleMute: () -> Unit,
-    isLandscapeMode: Boolean,
+    rotation: VideoRotation,
     onToggleRotation: () -> Unit,
     onPlayPause: () -> Unit,
     onRewind: () -> Unit,
@@ -1179,8 +1185,12 @@ private fun VideoControlBar(
             }
             ReliefIconButton(onClick = onToggleRotation, onMedia = true) {
                 Icon(
-                    if (isLandscapeMode) Icons.Filled.ScreenLockRotation else Icons.Filled.ScreenRotation,
-                    contentDescription = if (isLandscapeMode) "Kembali ke rotasi otomatis" else "Putar ke lanskap",
+                    when (rotation) {
+                        VideoRotation.AUTO -> Icons.Filled.ScreenRotation
+                        VideoRotation.LANDSCAPE -> Icons.Filled.ScreenLockLandscape
+                        VideoRotation.PORTRAIT -> Icons.Filled.ScreenLockPortrait
+                    },
+                    contentDescription = rotation.nextAction,
                     tint = Color.White
                 )
             }
