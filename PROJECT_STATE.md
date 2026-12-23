@@ -12,7 +12,7 @@
 - Tiap sesi tampilkan batch terbaru beserta 1–2 baris pembaruan.
 - Validasi hanya dari gerbang CI; jangan mengklaim sudah diuji di perangkat.
 - Dokumentasi aktif ditulis dalam bahasa Indonesia.
-- Artifact CI berlabel `SNP_<jenis>_run_<N>_batch_<B>` (`lf-part-*` memakai awalan `lf-part-`). Batch dibaca dari entri `<b>Batch<B>` teratas di `CHANGELOG.md`, jadi entri baru wajib ditaruh paling atas.
+- Artifact laporan Gerbang Validasi bernama `SNP_run<N>_Batch<B>`; artifact lain tetap `SNP_<jenis>_run_<N>_batch_<B>` (`lf-part-*` memakai awalan `lf-part-`). Batch dibaca dari entri `<b>Batch<B>` teratas di `CHANGELOG.md`, jadi entri baru wajib ditaruh paling atas.
 - Aset terlindungi: berkas Gradle, `AndroidManifest.xml`, `.github/workflows/build.yml`, `.github/workflows/android-artifact.yml`, `.gitignore`, keystore (lewat secrets).
 - `UpdateChecker.kt` membaca isi catatan rilis: baris berawalan `#` dan `**Full Changelog` diabaikan, lima baris pertama ditampilkan. Blok `<details>` hanya boleh muncul setelah lima butir.
 
@@ -38,6 +38,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch158, temuan validasi bertahap (run 6 Batch157: SpotBugs 794, detekt 2, detektDebug 2; ArchUnit, lintDebug, tes unit, peringatan Kotlin LULUS).
-- **STATUS:** tahap 2 selesai di kode, `NOT_VERIFIED`: dua `catch` di `HashCacheStore.kt` dan `UpdateChecker.kt`.
-- **BERIKUTNYA:** tahap 3 = `NP_NONNULL_PARAM_VIOLATION` di `MediaScanner.kt` (7). Empat `NP_*` error di `MainActivity.kt` (baris 137, 138, 172, 294) masih muncul di run 6; periksa apakah positif palsu (`lateinit`/`collectAsState`).
+- **FITUR/BUG:** Batch160, ringkasan run GitHub Actions hanya memuat hasil utama (tautan APK, hasil analisis, pesan gagal).
+- **STATUS:** `NOT_VERIFIED`, termasuk perubahan Batch159.
+- **BERIKUTNYA:** periksa tampilan run, SpotBugs (sekitar 17 temuan), dan durasi build; lalu `NP_*` di `MediaScanner.kt` serta `MainActivity.kt`, dan `RV_*`.

@@ -67,7 +67,7 @@ tasks.register<JavaExec>("spotbugs") {
     doFirst { laporan.parentFile.mkdirs() }
     argumentProviders.add(CommandLineArgumentProvider {
         listOf(
-            "-effort:max", "-sarif", "-output", laporan.absolutePath,
+            "-effort:max", "-exclude", repoRoot.resolve("config/spotbugs/exclude.xml").absolutePath, "-sarif", "-output", laporan.absolutePath,
             "-auxclasspathFromFile", requireNotNull(daftarClasspath),
             requireNotNull(dirKelas),
         )

@@ -3,6 +3,22 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch160 — 2026-12-23 · Tampilan run GitHub Actions diringkas</b></summary>
+
+- Ringkasan Gradle di Build APK, tabel lini masa, dan anotasi ringkasan validasi dihapus.
+
+</details>
+
+<details>
+<summary><b>Batch159 — 2026-12-23 · Noise SpotBugs, durasi build, label laporan</b></summary>
+
+- SpotBugs menyaring pola bytecode Kotlin/Compose lewat `config/spotbugs/exclude.xml`.
+- Build APK melewati lintVital dan boleh memakai cache build.
+- Artifact laporan Gerbang Validasi bernama `SNP_run<N>_Batch<B>`.
+
+</details>
+
+<details>
 <summary><b>Batch158 — 2026-12-23 · Temuan validasi tahap 2</b></summary>
 
 - detekt `InstanceOfCheckForException`: `catch` di `HashCacheStore.kt` dan `UpdateChecker.kt` dipecah, `CancellationException` tetap diteruskan.

@@ -44,6 +44,7 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "9.8.0"
+          add-job-summary: never
           cache-read-only: ${{ github.event_name != 'workflow_dispatch' }}
 
       - name: Siapkan Android SDK
@@ -104,7 +105,7 @@ jobs:
           }
 
           set +e
-          gradle --no-daemon --no-build-cache --stacktrace assembleRelease 2>&1 | tee "$LOG_FILE"
+          gradle --no-daemon --stacktrace assembleRelease 2>&1 | tee "$LOG_FILE"
           BUILD_STATUS=${PIPESTATUS[0]}
           set -e
           exit "$BUILD_STATUS"
@@ -316,7 +317,7 @@ jobs:
           if-no-files-found: error
           overwrite: true
 
-      - name: Lini masa dan bersih-bersih
+      - name: Bersih-bersih
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

@@ -81,17 +81,17 @@ jobs:
           merge-multiple: true
           path: hasil
       - name: Susun laporan untuk Claude
-        run: bash .github/scripts/laporan-untuk-claude.sh hasil "SNP_laporan-untuk-claude_${LABEL}.txt"
+        run: bash .github/scripts/laporan-untuk-claude.sh hasil "SNP_run${GITHUB_RUN_NUMBER}_Batch${BATCH}.txt"
       - name: Unggah laporan
         id: unggah
         uses: actions/upload-artifact@v4
         with:
-          name: SNP_laporan-untuk-claude_${{ env.LABEL }}
-          path: SNP_laporan-untuk-claude_${{ env.LABEL }}.txt
+          name: SNP_run${{ github.run_number }}_Batch${{ env.BATCH }}
+          path: SNP_run${{ github.run_number }}_Batch${{ env.BATCH }}.txt
           retention-days: 7
           if-no-files-found: error
           overwrite: true
-      - name: Lini masa dan bersih-bersih
+      - name: Bersih-bersih
         if: always()
         env:
           GH_TOKEN: ${{ github.token }}

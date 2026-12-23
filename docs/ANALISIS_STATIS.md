@@ -4,7 +4,7 @@
 
 Acuan utama validasi proyek. Sifatnya **tidak memblokir**: temuan hanya dilaporkan dan tidak menggagalkan build atau rilis.
 
-Alurnya: tujuh bagian berjalan paralel (fan-out), lalu digabung menjadi satu berkas `SNP_laporan-untuk-claude_run_<N>_batch_<B>.txt` (fan-in). Unduh artifact bernama sama (disimpan 7 hari) dan lampirkan ke Claude.
+Alurnya: tujuh bagian berjalan paralel (fan-out), lalu digabung menjadi satu berkas `SNP_run<N>_Batch<B>.txt` (fan-in). Unduh artifact bernama sama (disimpan 7 hari) dan lampirkan ke Claude.
 
 | Bagian | Isi |
 |---|---|

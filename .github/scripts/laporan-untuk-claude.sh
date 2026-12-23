@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fan-in: menulis ringkasan job, anotasi, dan berkas laporan. Temuan hanya disertakan bila ada yang tidak lulus.
+# Fan-in: menulis ringkasan job dan berkas laporan. Temuan hanya disertakan bila ada yang tidak lulus.
 # Pakai: laporan-untuk-claude.sh <folder-hasil> <berkas-keluaran>
 set +e
 
@@ -58,6 +58,4 @@ ARTIFACT="$(basename "$KELUARAN" .txt)"
   echo ""
 } >> "${GITHUB_STEP_SUMMARY:-/dev/null}"
 
-RINGKAS="$(printf '%s · ' "${BARIS[@]}")"
-echo "::notice::${RINGKAS% · }"
 exit 0

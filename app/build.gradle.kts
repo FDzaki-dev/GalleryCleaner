@@ -129,6 +129,8 @@ android {
     // build rilis, sekarang hanya dilaporkan. Panduan: docs/ANALISIS_STATIS.md.
     lint {
         abortOnError = false
+        // Lint sudah dijalankan Gerbang Validasi (lintDebug); lintVital hanya memperlama build rilis.
+        checkReleaseBuilds = false
         warningsAsErrors = false
         checkDependencies = false
         lintConfig = file("lint.xml")
