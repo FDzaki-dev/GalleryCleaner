@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch209 — 2026-12-23 · Tombol putar di tengah layar</b></summary>
+
+- Putar, mundur, dan maju video pindah ke tengah layar dengan latar tembus pandang.
+- Tombol tutup dan nama video tidak lagi menimpa bilah status.
+
+</details>
+
+<details>
 <summary><b>Batch208 — 2026-12-23 · Kunci potret di pemutar video</b></summary>
 
 - Tombol rotasi video kini berganti: otomatis, kunci lanskap, kunci potret.

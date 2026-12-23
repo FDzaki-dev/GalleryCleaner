@@ -317,7 +317,7 @@ internal fun FullscreenViewer(item: MediaItem, onDismiss: () -> Unit) {
                 modifier = Modifier.align(Alignment.TopStart)
             ) {
                 Row(
-                    modifier = Modifier.padding(8.dp),
+                    modifier = Modifier.statusBarsPadding().padding(8.dp),
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     Box(
@@ -765,13 +765,6 @@ private fun VideoPlayerSurface(
                 // would otherwise keep pointing at a released player.
                 update = { view -> view.player = exoPlayer }
             )
-            if (isBuffering) {
-                ReliefSpinner(
-                    modifier = Modifier.align(Alignment.Center),
-                    color = Color.White,
-                    onMedia = true
-                )
-            }
             // [Batch135 hotfix] `currentControlsVisible` — Batch134's gesture
             // zones below read `controlsVisible` inside detectTapGestures'
             // onTap, but that pointerInput coroutine is keyed on `uri`, not
@@ -908,23 +901,15 @@ private fun VideoPlayerSurface(
                         .padding(end = 24.dp)
                 )
             }
-            // [Batch134] AnimatedVisibility instead of a plain `if` — user
-            // request: nav must FADE out on idle, not just disappear/appear
-            // abruptly the way it did before this batch.
             AnimatedVisibility(
                 visible = controlsVisible,
                 enter = fadeIn(animationSpec = tween(200)),
                 exit = fadeOut(animationSpec = tween(300)),
-                modifier = Modifier.align(Alignment.BottomCenter)
+                modifier = Modifier.align(Alignment.Center)
             ) {
-                VideoControlBar(
+                VideoCenterControls(
                     isPlaying = isPlaying,
-                    positionMs = positionMs,
-                    durationMs = durationMs,
-                    isMuted = isMuted,
-                    onToggleMute = { manualMuteOverride = !isMuted },
-                    rotation = rotation,
-                    onToggleRotation = { rotation = rotation.next() },
+                    isBuffering = isBuffering,
                     onPlayPause = {
                         if (exoPlayer.isPlaying) {
                             exoPlayer.pause()
@@ -946,7 +931,32 @@ private fun VideoPlayerSurface(
                         exoPlayer.seekTo(
                             (exoPlayer.currentPosition + 10_000).coerceAtMost(exoPlayer.duration.coerceAtLeast(0))
                         )
-                    },
+                    }
+                )
+            }
+            if (isBuffering) {
+                ReliefSpinner(
+                    modifier = Modifier.align(Alignment.Center),
+                    color = Color.White,
+                    onMedia = true
+                )
+            }
+            // [Batch134] AnimatedVisibility instead of a plain `if` — user
+            // request: nav must FADE out on idle, not just disappear/appear
+            // abruptly the way it did before this batch.
+            AnimatedVisibility(
+                visible = controlsVisible,
+                enter = fadeIn(animationSpec = tween(200)),
+                exit = fadeOut(animationSpec = tween(300)),
+                modifier = Modifier.align(Alignment.BottomCenter)
+            ) {
+                VideoControlBar(
+                    positionMs = positionMs,
+                    durationMs = durationMs,
+                    isMuted = isMuted,
+                    onToggleMute = { manualMuteOverride = !isMuted },
+                    rotation = rotation,
+                    onToggleRotation = { rotation = rotation.next() },
                     onSeekChange = { isSeeking = true; positionMs = it },
                     onSeekFinished = { exoPlayer.seekTo(positionMs); isSeeking = false }
                 )
@@ -1091,7 +1101,6 @@ private fun logDroppedFrames(player: ExoPlayer, decoderName: String) {
  */
 @Composable
 private fun VideoControlBar(
-    isPlaying: Boolean,
     positionMs: Long,
     durationMs: Long,
     // [Batch133] Mute + rotation-mode buttons — see VideoPlayerSurface's
@@ -1101,9 +1110,6 @@ private fun VideoControlBar(
     onToggleMute: () -> Unit,
     rotation: VideoRotation,
     onToggleRotation: () -> Unit,
-    onPlayPause: () -> Unit,
-    onRewind: () -> Unit,
-    onForward: () -> Unit,
     onSeekChange: (Long) -> Unit,
     onSeekFinished: () -> Unit,
     modifier: Modifier = Modifier
@@ -1146,15 +1152,7 @@ private fun VideoControlBar(
                 modifier = Modifier.width(40.dp)
             )
         }
-        // [Batch133] SpaceBetween instead of the old Center — mute (start)
-        // and rotation-mode (end) are new, transport controls stay in a
-        // nested Row so they keep grouping/centering as a unit between the
-        // two. Three-zone layout (mute — transport — rotate) requested by
-        // user as "like basic apps" — NOT cross-checked against Sponge's
-        // own video player specifically (ROADMAP.md's Sponge notes cover
-        // Settings/Cleaning-Options/Home-dashboard gaps, not its video
-        // player's control-bar layout), so this is a generic basic-video-
-        // player convention, not a Sponge-matching claim.
+        // Bisu di kiri, rotasi di kanan; putar dan lompat ada di tengah layar.
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -1166,22 +1164,6 @@ private fun VideoControlBar(
                     contentDescription = if (isMuted) "Nyalakan suara" else "Bisukan",
                     tint = Color.White
                 )
-            }
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ReliefIconButton(onClick = onRewind, onMedia = true) {
-                    Icon(Icons.Filled.Replay10, contentDescription = "Mundur 10 detik", tint = Color.White)
-                }
-                ReliefIconButton(onClick = onPlayPause, modifier = Modifier.size(56.dp), onMedia = true) {
-                    Icon(
-                        if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
-                        contentDescription = if (isPlaying) "Jeda" else "Putar",
-                        tint = Color.White,
-                        modifier = Modifier.size(36.dp)
-                    )
-                }
-                ReliefIconButton(onClick = onForward, onMedia = true) {
-                    Icon(Icons.Filled.Forward10, contentDescription = "Maju 10 detik", tint = Color.White)
-                }
             }
             ReliefIconButton(onClick = onToggleRotation, onMedia = true) {
                 Icon(
@@ -1195,6 +1177,68 @@ private fun VideoControlBar(
                 )
             }
         }
+    }
+}
+
+/** Mundur, putar/jeda, dan maju di tengah layar. Ikon putar disembunyikan saat memuat. */
+@Composable
+private fun VideoCenterControls(
+    isPlaying: Boolean,
+    isBuffering: Boolean,
+    onPlayPause: () -> Unit,
+    onRewind: () -> Unit,
+    onForward: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier,
+        horizontalArrangement = Arrangement.spacedBy(32.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        VideoScrimButton(onClick = onRewind, modifier = Modifier.size(56.dp)) {
+            Icon(
+                Icons.Filled.Replay10,
+                contentDescription = "Mundur 10 detik",
+                tint = Color.White,
+                modifier = Modifier.size(32.dp)
+            )
+        }
+        VideoScrimButton(onClick = onPlayPause, modifier = Modifier.size(72.dp)) {
+            if (!isBuffering) {
+                Icon(
+                    if (isPlaying) Icons.Filled.Pause else Icons.Filled.PlayArrow,
+                    contentDescription = if (isPlaying) "Jeda" else "Putar",
+                    tint = Color.White,
+                    modifier = Modifier.size(44.dp)
+                )
+            }
+        }
+        VideoScrimButton(onClick = onForward, modifier = Modifier.size(56.dp)) {
+            Icon(
+                Icons.Filled.Forward10,
+                contentDescription = "Maju 10 detik",
+                tint = Color.White,
+                modifier = Modifier.size(32.dp)
+            )
+        }
+    }
+}
+
+/** Tombol bundar hitam tembus pandang agar video tetap terlihat di baliknya. */
+@Composable
+private fun VideoScrimButton(onClick: () -> Unit, modifier: Modifier, content: @Composable () -> Unit) {
+    Box(
+        modifier = modifier
+            .clip(CircleShape)
+            .background(Color.Black.copy(alpha = 0.45f))
+            .clickable(
+                interactionSource = remember { MutableInteractionSource() },
+                indication = null,
+                onClick = onClick
+            ),
+        contentAlignment = Alignment.Center
+    ) {
+        content()
     }
 }
 
