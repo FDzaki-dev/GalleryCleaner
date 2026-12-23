@@ -1,0 +1,160 @@
+package com.example.gallerycleaner
+
+import android.content.Context
+import android.media.MediaMetadataRetriever
+import android.net.Uri
+import android.util.Log
+import androidx.media3.common.MediaItem as Media3MediaItem
+import androidx.media3.common.MimeTypes
+import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.util.UnstableApi
+import androidx.media3.effect.Presentation
+import androidx.media3.transformer.Composition
+import androidx.media3.transformer.DefaultEncoderFactory
+import androidx.media3.transformer.EditedMediaItem
+import androidx.media3.transformer.Effects
+import androidx.media3.transformer.ExportException
+import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.ProgressHolder
+import androidx.media3.transformer.Transformer
+import androidx.media3.transformer.VideoEncoderSettings
+import java.io.File
+
+private const val TAG = "VideoProxy"
+private const val DIR = "video_proxy"
+private const val MB = 1024L * 1024L
+private const val CACHE_LIMIT_BYTES = 500 * MB
+private const val SPARE_BYTES = 500 * MB
+private const val VIDEO_BITRATE = 8_000_000
+private const val AUDIO_BYTES_PER_SECOND = 32_000L
+private const val SHORT_SIDE = 1080
+
+/**
+ * Salinan putar 1080p untuk video di atas kemampuan chip. Hanya disimpan di cache
+ * app (tidak masuk galeri), dibatasi [CACHE_LIMIT_BYTES], dan yang paling lama
+ * tidak dipakai dihapus lebih dulu.
+ */
+@androidx.annotation.OptIn(UnstableApi::class)
+object VideoProxy {
+
+    data class Source(
+        val width: Int,
+        val height: Int,
+        val durationMs: Long,
+        val target: File,
+        val ready: Boolean
+    ) {
+        val needsCopy: Boolean get() = minOf(width, height) > SHORT_SIDE
+        val estimatedBytes: Long get() = durationMs * (VIDEO_BITRATE / 8 + AUDIO_BYTES_PER_SECOND) / 1_000
+    }
+
+    /** Pegangan ekspor yang berjalan. Dipakai hanya dari utas utama. */
+    class Export internal constructor(private val transformer: Transformer, private val part: File) {
+        internal var finished = false
+
+        fun percent(): Int? {
+            val holder = ProgressHolder()
+            val available = transformer.getProgress(holder) == Transformer.PROGRESS_STATE_AVAILABLE
+            return if (available) holder.progress else null
+        }
+
+        fun cancel() {
+            if (finished) return
+            finished = true
+            transformer.cancel()
+            part.delete()
+        }
+    }
+
+    /** Panggil dari Dispatchers.IO. Null bila berkas tidak terbaca. */
+    fun inspect(context: Context, uri: Uri): Source? = runCatching {
+        val size = context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: 0L
+        val target = File(File(context.cacheDir, DIR), "${uri.lastPathSegment}_$size.mp4")
+        val retriever = MediaMetadataRetriever()
+        try {
+            retriever.setDataSource(context, uri)
+            fun number(key: Int) = retriever.extractMetadata(key)?.toLongOrNull() ?: 0L
+            val rotated = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION) % 180L != 0L
+            val w = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH).toInt()
+            val h = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT).toInt()
+            val ready = target.isFile
+            if (ready) target.setLastModified(System.currentTimeMillis())
+            Source(
+                width = if (rotated) h else w,
+                height = if (rotated) w else h,
+                durationMs = number(MediaMetadataRetriever.METADATA_KEY_DURATION),
+                target = target,
+                ready = ready
+            )
+        } finally {
+            retriever.release()
+        }
+    }.onFailure { Log.w(TAG, "Video tidak bisa diperiksa", it) }.getOrNull()
+
+    /** Membersihkan cache agar salinan baru muat. Mengembalikan alasan bila tidak bisa. */
+    fun prepare(source: Source): String? {
+        val dir = source.target.parentFile ?: return "Cache tidak tersedia"
+        dir.mkdirs()
+        val needed = source.estimatedBytes
+        if (needed > CACHE_LIMIT_BYTES) return "Video terlalu panjang untuk disalin (batas sekitar 8 menit)"
+        val files = dir.listFiles().orEmpty().sortedBy { it.lastModified() }
+        var total = files.sumOf { it.length() }
+        for (file in files) {
+            val stale = file.name.endsWith(".part")
+            if (!stale && total + needed <= CACHE_LIMIT_BYTES) continue
+            val length = file.length()
+            if (file.delete()) total -= length
+        }
+        return if (dir.usableSpace < needed + SPARE_BYTES) "Ruang simpan tidak cukup" else null
+    }
+
+    /** Harus dipanggil dari utas utama. */
+    fun export(
+        context: Context,
+        uri: Uri,
+        source: Source,
+        onDone: (Uri) -> Unit,
+        onFailed: (String) -> Unit
+    ): Export {
+        val part = File(source.target.path + ".part")
+        val targetHeight = if (source.height > source.width) {
+            SHORT_SIDE * source.height / source.width / 2 * 2
+        } else {
+            SHORT_SIDE
+        }
+        var handle: Export? = null
+        val listener = object : Transformer.Listener {
+            override fun onCompleted(composition: Composition, exportResult: ExportResult) {
+                handle?.finished = true
+                if (part.renameTo(source.target)) {
+                    onDone(Uri.fromFile(source.target))
+                } else {
+                    part.delete()
+                    onFailed("Salinan tidak bisa disimpan")
+                }
+            }
+
+            override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
+                handle?.finished = true
+                part.delete()
+                Log.w(TAG, "Salinan 1080p gagal: ${exportException.errorCodeName}", exportException)
+                onFailed("Gagal membuat salinan: ${exportException.errorCodeName}")
+            }
+        }
+        val encoder = DefaultEncoderFactory.Builder(context)
+            .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(VIDEO_BITRATE).build())
+            .build()
+        val transformer = Transformer.Builder(context)
+            .setVideoMimeType(MimeTypes.VIDEO_H264)
+            .setEncoderFactory(encoder)
+            .addListener(listener)
+            .build()
+        val item = EditedMediaItem.Builder(Media3MediaItem.fromUri(uri))
+            .setEffects(Effects(emptyList<AudioProcessor>(), listOf(Presentation.createForHeight(targetHeight))))
+            .build()
+        val export = Export(transformer, part)
+        handle = export
+        transformer.start(item, part.path)
+        return export
+    }
+}

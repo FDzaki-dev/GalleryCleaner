@@ -240,6 +240,9 @@ dependencies {
     // other dependency change in this project).
     implementation("androidx.media3:media3-exoplayer:1.4.1")
     implementation("androidx.media3:media3-ui:1.4.1")
+    // Salinan putar 1080p (data/media/VideoProxy.kt); versi wajib sama dengan media3 di atas.
+    implementation("androidx.media3:media3-transformer:1.4.1")
+    implementation("androidx.media3:media3-effect:1.4.1")
     // Batch201: koneksi dan izin Shizuku (opsional di perangkat).
     implementation("dev.rikka.shizuku:api:13.1.5")
     implementation("dev.rikka.shizuku:provider:13.1.5")

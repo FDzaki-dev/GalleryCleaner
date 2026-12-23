@@ -3,6 +3,20 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch218 — 2026-12-24 · Salinan 1080p untuk video UHD</b></summary>
+
+- Video di atas 1080p dapat dibuatkan salinan putar; tidak masuk galeri dan dibatasi 500 MB.
+
+</details>
+
+<details>
+<summary><b>Batch217 — 2026-12-24 · Kecepatan pemutar</b></summary>
+
+- Pemutar video punya pilihan kecepatan 0,25× sampai 2×.
+
+</details>
+
+<details>
 <summary><b>Batch216 — 2026-12-24 · Thumbnail video tidak lagi hitam</b></summary>
 
 - Thumbnail video yang gagal atau gelap kini diambil dari bagian tengah video.

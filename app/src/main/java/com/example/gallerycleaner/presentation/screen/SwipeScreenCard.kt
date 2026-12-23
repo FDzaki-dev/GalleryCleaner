@@ -12,6 +12,8 @@ import android.content.ContextWrapper
 import android.content.pm.ActivityInfo
 import android.media.AudioManager
 import android.net.Uri
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.material.icons.filled.Done
 import android.provider.Settings
 import android.util.Log
 import android.view.WindowManager
@@ -80,6 +82,7 @@ private const val MAX_ROTATION_DEG = 12f
 private const val VIDEO_LOG_TAG = "VideoPlayer"
 private const val DROPPED_FRAMES_REPORT_MIN = 10
 private const val SYSTEM_BRIGHTNESS_MAX = 255f
+private val PLAYBACK_SPEEDS = floatArrayOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
 
 /** Urutan tombol rotasi pemutar video: otomatis, kunci lanskap, kunci potret. */
 private enum class VideoRotation(val orientation: Int, val nextAction: String) {
@@ -282,11 +285,26 @@ internal fun FullscreenViewer(item: MediaItem, onDismiss: () -> Unit) {
             // read as "can't play/inspect it at all". VideoPlayerSurface
             // replaces this path for video items only — the AsyncImage
             // branch for photos/GIFs below is untouched.
-            VideoPlayerSurface(
-                uri = item.uri,
-                controlsVisible = controlsVisible,
-                onControlsVisibleChange = { controlsVisible = it },
-                modifier = Modifier.fillMaxSize()
+            // Sumber putar berganti ke salinan 1080p bila ada; pemutar dilepas selama ekspor.
+            var playUri by remember(item.uri) { mutableStateOf(item.uri) }
+            var converting by remember(item.uri) { mutableStateOf(false) }
+            if (!converting) {
+                VideoPlayerSurface(
+                    uri = playUri,
+                    controlsVisible = controlsVisible,
+                    onControlsVisibleChange = { controlsVisible = it },
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+            VideoProxyPanel(
+                sourceUri = item.uri,
+                offerVisible = controlsVisible,
+                onConverting = {
+                    converting = it
+                    if (it) controlsVisible = true
+                },
+                onReady = { playUri = it },
+                modifier = Modifier.align(Alignment.TopCenter).statusBarsPadding().padding(top = 112.dp)
             )
             // No whole-screen clickable-to-dismiss here, unlike the photo
             // branch below — VideoPlayerSurface's own AndroidView already
@@ -538,6 +556,10 @@ private fun VideoPlayerSurface(
     // separate layer that only ever reacts to the resolved value, never
     // re-reads DataStore itself.
     var manualMuteOverride by remember(uri) { mutableStateOf<Boolean?>(null) }
+    var playbackSpeed by remember(uri) { mutableStateOf(1f) }
+    var speedMenuOpen by remember(uri) { mutableStateOf(false) }
+    LaunchedEffect(exoPlayer, playbackSpeed) { exoPlayer.setPlaybackSpeed(playbackSpeed) }
+    LaunchedEffect(controlsVisible) { if (!controlsVisible) speedMenuOpen = false }
     val isMuted = manualMuteOverride ?: !videoSoundEnabled
     // [Batch136] user report: the right-half drag gesture (Batch134) was
     // "cosmetic" — it only fed exoPlayer.volume, an in-app gain on this
@@ -652,8 +674,8 @@ private fun VideoPlayerSurface(
     // Batch127: auto-hide, same convention as every mainstream video player
     // — but never while paused/buffering/erroring, where the controls are
     // the only way to resume/seek/close at all.
-    LaunchedEffect(controlsVisible, isPlaying, isBuffering, playbackError) {
-        if (controlsVisible && isPlaying && !isBuffering && !playbackError) {
+    LaunchedEffect(controlsVisible, isPlaying, isBuffering, playbackError, speedMenuOpen) {
+        if (controlsVisible && !speedMenuOpen && isPlaying && !isBuffering && !playbackError) {
             delay(3000)
             onControlsVisibleChange(false)
         }
@@ -902,7 +924,7 @@ private fun VideoPlayerSurface(
                 )
             }
             AnimatedVisibility(
-                visible = controlsVisible,
+                visible = controlsVisible && !speedMenuOpen,
                 enter = fadeIn(animationSpec = tween(200)),
                 exit = fadeOut(animationSpec = tween(300)),
                 modifier = Modifier.align(Alignment.Center)
@@ -957,6 +979,10 @@ private fun VideoPlayerSurface(
                     onToggleMute = { manualMuteOverride = !isMuted },
                     rotation = rotation,
                     onToggleRotation = { rotation = rotation.next() },
+                    speed = playbackSpeed,
+                    speedMenuOpen = speedMenuOpen,
+                    onToggleSpeedMenu = { speedMenuOpen = !speedMenuOpen },
+                    onSpeedSelected = { playbackSpeed = it; speedMenuOpen = false },
                     onSeekChange = { isSeeking = true; positionMs = it },
                     onSeekFinished = { exoPlayer.seekTo(positionMs); isSeeking = false }
                 )
@@ -1110,6 +1136,10 @@ private fun VideoControlBar(
     onToggleMute: () -> Unit,
     rotation: VideoRotation,
     onToggleRotation: () -> Unit,
+    speed: Float,
+    speedMenuOpen: Boolean,
+    onToggleSpeedMenu: () -> Unit,
+    onSpeedSelected: (Float) -> Unit,
     onSeekChange: (Long) -> Unit,
     onSeekFinished: () -> Unit,
     modifier: Modifier = Modifier
@@ -1121,6 +1151,9 @@ private fun VideoControlBar(
             .padding(horizontal = 12.dp)
             .padding(bottom = 8.dp, top = 24.dp)
     ) {
+        if (speedMenuOpen) {
+            SpeedMenu(selected = speed, onSelected = onSpeedSelected)
+        }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
                 formatPlaybackTime(positionMs),
@@ -1152,7 +1185,7 @@ private fun VideoControlBar(
                 modifier = Modifier.width(40.dp)
             )
         }
-        // Bisu di kiri, rotasi di kanan; putar dan lompat ada di tengah layar.
+        // Bisu di kiri, kecepatan di tengah, rotasi di kanan.
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -1165,6 +1198,9 @@ private fun VideoControlBar(
                     tint = Color.White
                 )
             }
+            ReliefIconButton(onClick = onToggleSpeedMenu, onMedia = true) {
+                Text(speedLabel(speed), color = Color.White, style = MaterialTheme.typography.labelSmall)
+            }
             ReliefIconButton(onClick = onToggleRotation, onMedia = true) {
                 Icon(
                     when (rotation) {
@@ -1174,6 +1210,52 @@ private fun VideoControlBar(
                     },
                     contentDescription = rotation.nextAction,
                     tint = Color.White
+                )
+            }
+        }
+    }
+}
+
+private fun speedLabel(speed: Float): String =
+    if (speed % 1f == 0f) "${speed.toInt()}×" else "$speed×"
+
+/** Pilihan kecepatan putar; yang aktif ditandai warna, tebal, dan centang. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun SpeedMenu(selected: Float, onSelected: (Float) -> Unit) {
+    FlowRow(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        PLAYBACK_SPEEDS.forEach { option ->
+            val active = option == selected
+            val content = if (active) Color.Black else Color.White
+            Row(
+                modifier = Modifier
+                    .heightIn(min = 48.dp)
+                    .clip(RoundedCornerShape(24.dp))
+                    .background(if (active) Color.White else Color.Black.copy(alpha = 0.6f))
+                    .clickable(
+                        interactionSource = remember { MutableInteractionSource() },
+                        indication = null,
+                        onClick = { onSelected(option) }
+                    )
+                    .padding(horizontal = 16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                if (active) {
+                    Icon(
+                        Icons.Filled.Done,
+                        contentDescription = "Terpilih",
+                        tint = content,
+                        modifier = Modifier.padding(end = 4.dp).size(16.dp)
+                    )
+                }
+                Text(
+                    speedLabel(option),
+                    color = content,
+                    fontWeight = if (active) FontWeight.Bold else FontWeight.Normal
                 )
             }
         }
