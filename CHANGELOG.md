@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch219 — 2026-12-24 · Pesan galat pembaruan lebih jelas</b></summary>
+
+- Saat batas cek GitHub tercapai, app menyebut jam untuk mencoba lagi.
+
+</details>
+
+<details>
 <summary><b>Batch218 — 2026-12-24 · Salinan 1080p untuk video UHD</b></summary>
 
 - Video di atas 1080p dapat dibuatkan salinan putar; tidak masuk galeri dan dibatasi 500 MB.

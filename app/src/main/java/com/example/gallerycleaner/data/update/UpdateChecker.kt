@@ -6,6 +6,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.Response
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
@@ -125,6 +126,16 @@ object UpdateChecker {
         data class Error(val message: String) : CheckResult()
     }
 
+    /** GitHub membatasi permintaan tanpa login per alamat IP; batas itu dijawab 403 atau 429. */
+    private fun httpErrorMessage(response: Response): String {
+        val resetSeconds = response.header("x-ratelimit-reset")?.toLongOrNull()
+        val limited = response.header("x-ratelimit-remaining") == "0"
+        if (!limited || resetSeconds == null) return "Kesalahan API GitHub: HTTP ${response.code}"
+        val time = java.text.SimpleDateFormat("HH:mm", java.util.Locale.getDefault())
+            .format(java.util.Date(resetSeconds * 1_000))
+        return "Batas cek GitHub untuk jaringan ini tercapai. Coba lagi pukul $time atau ganti jaringan."
+    }
+
     suspend fun checkForUpdate(context: Context): CheckResult = withContext(Dispatchers.IO) {
         try {
             val request = Request.Builder()
@@ -136,7 +147,7 @@ object UpdateChecker {
 
             client.newCall(request).execute().use { response ->
                 if (!response.isSuccessful) {
-                    return@withContext CheckResult.Error("Kesalahan API GitHub: HTTP ${response.code}")
+                    return@withContext CheckResult.Error(httpErrorMessage(response))
                 }
 
                 val bodyString = response.body?.string()
