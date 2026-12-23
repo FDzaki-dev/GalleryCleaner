@@ -81,7 +81,9 @@ object LogCollector {
     private val NOISE_TEXT = listOf(
         "avc:  denied", "[perfctl]", "legacy_receive_flag", "AIBinder_linkToDeath",
         "Could not open the profile file", "Failed to query component interface",
-        "pending vsync", "InterruptedIOException"
+        "pending vsync", "InterruptedIOException",
+        // Catatan bawaan Android, muncul pada pemakaian normal.
+        "sendCancelIfRunning", "Monitor::Inflate", "performResumeActivity r ="
     )
 
     // Pesan sistem tentang aplikasi ini yang tetap dianggap masalah.
@@ -242,8 +244,11 @@ object LogCollector {
             out.appendLine("=== SNAPLY LOG REPORT ===")
             out.appendLine("${snapshot.device}\nDiambil: ${snapshot.collectedAt} · ${snapshot.lineCount} baris")
             val (system, own) = snapshot.issues.filterNot { it.foreign }.partition { it.noise }
-            out.appendLine("\n--- Masalah (${own.size}) ---")
-            own.forEach { out.appendLine(describe(it)) }
+            val (old, current) = own.partition { it.stale }
+            out.appendLine("\n--- Masalah (${current.size}) ---")
+            current.forEach { out.appendLine(describe(it)) }
+            out.appendLine("--- Versi lama (${old.size}) ---")
+            old.forEach { out.appendLine(describe(it)) }
             out.appendLine("--- Sistem/vendor (${system.size}) ---")
             system.forEach { out.appendLine("${it.tag} x${it.count}: ${it.title}") }
             out.appendLine("--- Log mentah ---")

@@ -37,7 +37,8 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch205, tata letak Diagnostik (`HealthPanel.kt`, `DiagnosticsScreen.kt`) dan filter SpotBugs.
-- **STATUS:** `NOT_VERIFIED`. Run 49 (Batch204): 6/7, tiga temuan SpotBugs `NP_NONNULL_PARAM_VIOLATION` (coroutine).
-- **BERIKUTNYA:** baca laporan CI; cek tampilan empat tab di perangkat. Rekaman baru hanya mencakup Diagnostik; layar lain belum diaudit.
+- **FITUR/BUG:** Batch206, saringan kebisingan dan bagian Versi lama di laporan (`LogCollector.kt`).
+- **STATUS:** `NOT_VERIFIED`. Belum ada laporan CI untuk 205 dan 206.
+- **TERBUKTI DARI LOG PERANGKAT (Batch205, 23-12 19:38):** APK terpasang, tidak ada crash atau galat baru. Mode kompilasi `verify` setelah pembaruan.
+- **BERIKUTNYA:** baca laporan CI; konfirmasi tampilan Diagnostik; audit layar lain bila ada rekaman.
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`) dari versi lama, tidak muncul lagi sejak log Batch203.

@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch206 — 2026-12-23 · Laporan log lebih ringkas</b></summary>
+
+- Catatan bawaan Android (gestur kembali dan sejenisnya) pindah ke saringan Sistem.
+- Temuan dari versi lama dipisah dari masalah sekarang di laporan.
+
+</details>
+
+<details>
 <summary><b>Batch205 — 2026-12-23 · Tata letak Diagnostik</b></summary>
 
 - Diagnostik disusun ulang: tab bersegmen, satu kartu per kelompok, dan jarak yang lega.
