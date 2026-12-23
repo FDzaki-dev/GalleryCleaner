@@ -1,5 +1,10 @@
 package com.example.gallerycleaner
 
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.filled.Check
+import com.example.gallerycleaner.ui.components.reliefRaised
+import com.example.gallerycleaner.ui.components.reliefRecessed
+import com.example.gallerycleaner.ui.components.rememberReliefTokens
 import com.example.gallerycleaner.ui.components.ReliefIconButton
 import com.example.gallerycleaner.ui.components.ReliefTextField
 import com.example.gallerycleaner.ui.components.ReliefDialog
@@ -98,7 +103,7 @@ internal fun GroupRow(
         onClick = onClick
     ) {
         Row(
-            modifier = Modifier.padding(14.dp).fillMaxWidth(),
+            modifier = Modifier.padding(16.dp).fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             CoverThumbnail(items = group.items)
@@ -156,6 +161,7 @@ internal fun GroupRow(
             }
 
             if (progressStore != null) {
+                Spacer(Modifier.width(8.dp))
                 ProgressRing(fraction = fraction, done = done)
             }
         }
@@ -263,29 +269,30 @@ internal fun CoverThumbnail(items: List<MediaItem>) {
 /** Small circular progress indicator drawn by hand for a tighter, calmer look than the default. */
 @Composable
 internal fun ProgressRing(fraction: Float, done: Boolean) {
-    val ringColor = if (done) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-    val trackColor = MaterialTheme.colorScheme.surfaceVariant
+    val tokens = rememberReliefTokens()
+    val arcColor = MaterialTheme.colorScheme.primary
+    val trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
 
-    Box(modifier = Modifier.size(40.dp), contentAlignment = Alignment.Center) {
-        androidx.compose.foundation.Canvas(modifier = Modifier.size(40.dp)) {
-            val stroke = Stroke(width = 4.dp.toPx(), cap = StrokeCap.Round)
-            drawArc(
-                color = trackColor,
-                startAngle = -90f,
-                sweepAngle = 360f,
-                useCenter = false,
-                style = stroke
-            )
-            drawArc(
-                color = ringColor,
-                startAngle = -90f,
-                sweepAngle = 360f * fraction,
-                useCenter = false,
-                style = stroke
-            )
-        }
+    // Selesai: lempeng beraksen bercentang. Belum: cekungan dengan rel yang tetap terlihat.
+    val relief = if (done) {
+        Modifier.reliefRaised(CircleShape, tokens, depth = 2, accent = true)
+    } else {
+        Modifier.reliefRecessed(CircleShape, tokens, inset = 2)
+    }
+    Box(modifier = Modifier.size(40.dp).then(relief), contentAlignment = Alignment.Center) {
         if (done) {
-            Text("✓", color = ringColor, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+            Icon(
+                Icons.Filled.Check,
+                contentDescription = "Selesai diperiksa",
+                tint = MaterialTheme.colorScheme.onPrimary,
+                modifier = Modifier.size(22.dp)
+            )
+        } else {
+            androidx.compose.foundation.Canvas(modifier = Modifier.size(24.dp)) {
+                val stroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
+                drawArc(trackColor, startAngle = -90f, sweepAngle = 360f, useCenter = false, style = stroke)
+                drawArc(arcColor, startAngle = -90f, sweepAngle = 360f * fraction, useCenter = false, style = stroke)
+            }
         }
     }
 }

@@ -21,6 +21,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
@@ -181,6 +182,19 @@ fun rememberPressAction(source: InteractionSource, onClick: () -> Unit): PressAc
     return PressAction(touching || held, click)
 }
 
+/**
+ * Batas terang/gelap tepat di diagonal kiri-bawah ke kanan-atas, sehingga sisi
+ * atas dan kiri utuh satu warna pada bentuk selebar apa pun.
+ */
+private fun splitLight(topLeft: Color, bottomRight: Color, size: Size): Brush {
+    val center = Offset(size.width / 2f, size.height / 2f)
+    val normal = Offset(size.height / 2f, size.width / 2f)
+    return Brush.linearGradient(
+        0.5f to topLeft, 0.5f to bottomRight,
+        start = center - normal, end = center + normal
+    )
+}
+
 /** +Z: ekstrusi padat, bevel atas-kiri, tanpa blur. */
 fun Modifier.reliefRaised(
     shape: Shape,
@@ -194,10 +208,7 @@ fun Modifier.reliefRaised(
     val wall = if (accent) tokens.accentWall else tokens.wall
     val light = if (accent) tokens.accentRim else tokens.bevel
     val dark = if (accent) tokens.accentWall else tokens.cavity
-    val edge = Brush.linearGradient(
-        0.5f to light, 0.5f to dark,
-        start = Offset.Zero, end = Offset(size.width, size.height)
-    )
+    val edge = splitLight(light, dark, size)
     val stroke = Stroke((tokens.bevelWidth * 2).dp.toPx())
     val step = 1.dp.toPx()
     onDrawBehind {
@@ -223,10 +234,7 @@ fun Modifier.reliefRecessed(
     val fill = if (accent) tokens.accent else tokens.recessed
     val dark = if (accent) tokens.accentWall else tokens.cavity
     val light = if (accent) tokens.accentRim else tokens.rim
-    val edge = Brush.linearGradient(
-        0.5f to dark, 0.5f to light,
-        start = Offset.Zero, end = Offset(size.width, size.height)
-    )
+    val edge = splitLight(dark, light, size)
     val stroke = Stroke((tokens.bevelWidth * 2 + 0.5f).dp.toPx())
     onDrawBehind {
         drawOutline(outline, fill)

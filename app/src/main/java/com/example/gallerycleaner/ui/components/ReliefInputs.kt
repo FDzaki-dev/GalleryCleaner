@@ -1,5 +1,6 @@
 package com.example.gallerycleaner.ui.components
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
@@ -8,7 +9,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Slider
@@ -21,6 +21,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
@@ -54,13 +55,18 @@ fun ReliefIconButton(
     } else {
         Modifier.reliefRaised(CircleShape, tokens, depth = 2)
     }
-    IconButton(
-        onClick = onClick,
-        modifier = modifier.padding(2.dp).then(relief),
-        enabled = enabled,
-        interactionSource = source,
-        content = content
-    )
+    // Area sentuh 48dp, lempeng terlihat 40dp: jarak antar tombol bersebelahan 8dp.
+    Box(
+        modifier = modifier
+            .size(48.dp)
+            .alpha(if (enabled) 1f else 0.4f)
+            .clickable(source, indication = null, enabled = enabled, role = Role.Button, onClick = onClick)
+            .padding(4.dp)
+            .then(relief),
+        contentAlignment = Alignment.Center
+    ) {
+        content()
+    }
 }
 
 /** Slider dengan jalur cekung di belakang rel bawaan. */

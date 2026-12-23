@@ -361,7 +361,7 @@ fun HomeScreen(
                 state = if (current == HomeSection.ALL_PHOTOS) nav.photosListState else sectionListState,
                 modifier = Modifier.padding(padding).fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp)
+                verticalArrangement = Arrangement.spacedBy(16.dp)
             ) {
                 if (current == HomeSection.QUICK_CLEAN) {
                 if (largestItems.isNotEmpty()) {

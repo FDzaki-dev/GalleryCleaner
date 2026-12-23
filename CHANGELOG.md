@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch191 — 2026-12-23 · Ubin utuh dan lebih lega</b></summary>
+
+- Garis tepi ubin yang tampak putus setengah diperbaiki di semua permukaan relief.
+- Tombol ikon berjarak, baris album lebih longgar, dan status selesai lebih jelas.
+
+</details>
+
+<details>
 <summary><b>Batch190 — 2026-12-23 · Menu urutan relief</b></summary>
 
 - Baris pada menu urutan di layar geser memakai relief.

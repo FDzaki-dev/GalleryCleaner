@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch190, baris menu urutan memakai `ReliefChip` (`SwipeScreen.kt`).
-- **STATUS:** `NOT_VERIFIED`. Batch189 lulus analisis CI 7/7 (run 36).
-- **BERIKUTNYA:** uji perangkat semua layar, terutama kontrol video, bilah atas, pencarian, dialog, menu urutan.
+- **FITUR/BUG:** Batch191, dari rekaman Semua Foto: tepi relief putus (`ReliefEngine.kt`), ikon berdempetan (`ReliefInputs.kt`), cincin status samar (`HomeScreenFolderRow.kt`), jarak daftar (`HomeScreen.kt`). Empat berkas karena satu keluhan visual lintas komponen.
+- **STATUS:** `NOT_VERIFIED` (belum dibangun maupun dilihat di perangkat).
+- **BERIKUTNYA:** minta tangkapan layar Semua Foto. Bila masih sesak: kurangi tombol bilah atas dan haluskan chip/judul.
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.
