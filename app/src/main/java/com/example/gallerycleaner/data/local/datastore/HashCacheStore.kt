@@ -55,8 +55,9 @@ class HashCacheStore(private val context: Context) {
                 )
             }
             map
+        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
         } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-            if (e is kotlin.coroutines.cancellation.CancellationException) throw e
             android.util.Log.w("HashCacheStore", "Kegagalan ditangani", e)
             emptyMap()
         }

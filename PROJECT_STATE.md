@@ -38,6 +38,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch157, temuan validasi bertahap (run 5 Batch156: SpotBugs 794, detekt 5, detektDebug 5; sama dengan run 4 karena Batch156 hanya CI).
-- **STATUS:** tahap 1 selesai di kode, `NOT_VERIFIED`: tiga `catch` di `MainActivity.kt` dan `STCAL` di `CrashLogger.kt`.
-- **BERIKUTNYA:** tahap 2 = detekt sisa (`HashCacheStore.kt:59`, `UpdateChecker.kt:199`), lalu `NP_NONNULL_PARAM_VIOLATION` di `MediaScanner.kt` (7). Empat `NP_*` error di `MainActivity.kt` (baris 137, 138, 172, 294) kemungkinan positif palsu dari `lateinit` dan `collectAsState`; putuskan setelah baca hasil CI.
+- **FITUR/BUG:** Batch158, temuan validasi bertahap (run 6 Batch157: SpotBugs 794, detekt 2, detektDebug 2; ArchUnit, lintDebug, tes unit, peringatan Kotlin LULUS).
+- **STATUS:** tahap 2 selesai di kode, `NOT_VERIFIED`: dua `catch` di `HashCacheStore.kt` dan `UpdateChecker.kt`.
+- **BERIKUTNYA:** tahap 3 = `NP_NONNULL_PARAM_VIOLATION` di `MediaScanner.kt` (7). Empat `NP_*` error di `MainActivity.kt` (baris 137, 138, 172, 294) masih muncul di run 6; periksa apakah positif palsu (`lateinit`/`collectAsState`).

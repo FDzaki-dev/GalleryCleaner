@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch158 — 2026-12-23 · Temuan validasi tahap 2</b></summary>
+
+- detekt `InstanceOfCheckForException`: `catch` di `HashCacheStore.kt` dan `UpdateChecker.kt` dipecah, `CancellationException` tetap diteruskan.
+
+</details>
+
+<details>
 <summary><b>Batch157 — 2026-12-23 · Temuan validasi tahap 1</b></summary>
 
 - detekt `InstanceOfCheckForException`: tiga `catch` di `MainActivity.kt` dipecah jadi `CancellationException` lalu `Exception`.
