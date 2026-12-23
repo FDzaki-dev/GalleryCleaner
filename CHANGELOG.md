@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch199 — 2026-12-23 · Perbaikan pemulihan layar</b></summary>
+
+- Setelan, Sampah, dan folder terakhir kini terbuka lagi setelah app ditutup.
+
+</details>
+
+<details>
 <summary><b>Batch198 — 2026-12-23 · Tanpa kedip Beranda dan pasang otomatis</b></summary>
 
 - App langsung membuka layar terakhir tanpa menampilkan Beranda dulu.

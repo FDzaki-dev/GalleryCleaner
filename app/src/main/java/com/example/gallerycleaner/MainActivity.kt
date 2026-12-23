@@ -521,7 +521,10 @@ fun AppRoot(
     LaunchedEffect(Unit) {
         NavCache.load(settingsStore)
         // Pintasan dan pemulihan rotasi didahulukan.
-        if (pendingShortcutAction == null && !showTrash && !showSettings && selectedGroupKey == null) {
+        // Dari ikon, aksinya ACTION_MAIN (bukan null), jadi cek hanya aksi pintasan.
+        val fromShortcut = pendingShortcutAction == ACTION_VIEW_TRASH ||
+            pendingShortcutAction == ACTION_OPEN_SETTINGS
+        if (!fromShortcut && !showTrash && !showSettings && selectedGroupKey == null) {
             val saved = NavCache["route"]
             when {
                 saved == "trash" -> showTrash = true
