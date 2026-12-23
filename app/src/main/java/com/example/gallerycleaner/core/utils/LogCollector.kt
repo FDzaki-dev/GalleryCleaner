@@ -197,6 +197,9 @@ object LogCollector {
             val dexopt = ShizukuShell.run(context, ShellTask.DEXOPT)
             val compiled = Regex("""status=([^]]+)]""").find(dexopt)?.groupValues?.get(1)
             appendLine("Mode kompilasi: ${compiled ?: "tidak diketahui"}")
+            if (compiled != null && compiled != "speed") {
+                appendLine("  Belum dipercepat; kompilasi otomatis mungkin masih berjalan.")
+            }
             val launch = ShizukuShell.run(context, ShellTask.STARTUP).lineSequence()
                 .lastOrNull { "Displayed $APP_PACKAGE/" in it }?.substringAfterLast(": ")
             appendLine("Waktu tampil terakhir: ${launch ?: "tidak ada di log"}")

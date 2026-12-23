@@ -31,7 +31,7 @@ private const val BIND_TIMEOUT_MS = 10_000L
 /** Hanya perintah tetap ini yang boleh dijalankan sebagai shell. */
 enum class ShellTask(val command: List<String>) {
     LOGCAT(listOf("logcat", "-d", "-v", "threadtime", "-b", "main,system,crash", "-t", "12000")),
-    STARTUP(listOf("logcat", "-d", "-b", "system", "-v", "brief", "-s", "ActivityTaskManager:I")),
+    STARTUP(listOf("logcat", "-d", "-b", "main,system", "-v", "brief", "-s", "ActivityTaskManager:I")),
     COMPILE(listOf("cmd", "package", "compile", "-m", "speed", "-f", PKG)),
     DEXOPT(listOf("dumpsys", "package", PKG)),
     FRAMES(listOf("dumpsys", "gfxinfo", PKG)),
