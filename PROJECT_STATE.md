@@ -38,7 +38,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch165, perbaikan ubin Pengaturan (`NeumorphSurface` memakai `propagateMinConstraints`; berdampak ke semua kartu Neumorph).
-- Berkas kode ke-3 `proguard-rules.pro`: ikon ubin baru wajib punya baris keep agar tidak kosong di APK rilis.
-- **STATUS:** `NOT_VERIFIED` (belum dikompilasi).
-- **BERIKUTNYA:** cek visual semua kartu tema Amber Reserve, lalu tahap 2 = `collectAsStateWithLifecycle` (perlu `lifecycle-runtime-compose` 2.8.2). Tahap 3 = audit `verticalScroll`, blur, target sentuh 48dp, state ke ViewModel.
+- **FITUR/BUG:** Batch166, tahap 2a: `collectAsStateWithLifecycle` di `SettingsScreen` (dependensi `lifecycle-runtime-compose` 2.8.2 + keep R8, karena itu 3 berkas).
+- **FAKTA:** gerbang run 13 (Batch165) 6/7 lulus; satu-satunya gagal = `Name shadowed: current`, diperbaiki di Batch166.
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; buka Pengaturan di APK rilis untuk memastikan tidak crash).
+- **BERIKUTNYA:** tahap 2b = `MainActivity`, lalu `SwipeScreen`, `SwipeScreenCard`, `GlassButton`. Tahap 3 = audit `verticalScroll`, blur, target sentuh 48dp, state ke ViewModel.

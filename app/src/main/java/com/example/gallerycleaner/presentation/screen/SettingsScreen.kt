@@ -50,6 +50,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.example.gallerycleaner.ui.components.GlassCard
 import com.example.gallerycleaner.ui.theme.DustyRoseDelete
 import com.example.gallerycleaner.ui.theme.IndigoBg
@@ -76,30 +77,30 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     var section by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
 
-    val themeMode by settingsStore.themeModeFlow.collectAsState(initial = ThemeMode.DARK)
-    val appTheme by settingsStore.appThemeFlow.collectAsState(initial = AppTheme.SIGNATURE)
-    val retentionDays by settingsStore.trashRetentionDaysFlow.collectAsState(
-        initial = SettingsStore.DEFAULT_TRASH_RETENTION_DAYS
+    val themeMode by settingsStore.themeModeFlow.collectAsStateWithLifecycle(initialValue = ThemeMode.DARK)
+    val appTheme by settingsStore.appThemeFlow.collectAsStateWithLifecycle(initialValue = AppTheme.SIGNATURE)
+    val retentionDays by settingsStore.trashRetentionDaysFlow.collectAsStateWithLifecycle(
+        initialValue = SettingsStore.DEFAULT_TRASH_RETENTION_DAYS
     )
-    val reminderEnabled by settingsStore.cleaningReminderEnabledFlow.collectAsState(initial = false)
-    val inProgressReminderEnabled by settingsStore.inProgressReminderEnabledFlow.collectAsState(initial = false)
-    val hapticsEnabled by settingsStore.hapticFeedbackEnabledFlow.collectAsState(initial = true)
-    val randomModeEnabled by settingsStore.randomModeEnabledFlow.collectAsState(initial = false)
-    val randomCount by settingsStore.randomCountFlow.collectAsState(initial = DEFAULT_RANDOM_COUNT)
+    val reminderEnabled by settingsStore.cleaningReminderEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
+    val inProgressReminderEnabled by settingsStore.inProgressReminderEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
+    val hapticsEnabled by settingsStore.hapticFeedbackEnabledFlow.collectAsStateWithLifecycle(initialValue = true)
+    val randomModeEnabled by settingsStore.randomModeEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
+    val randomCount by settingsStore.randomCountFlow.collectAsStateWithLifecycle(initialValue = DEFAULT_RANDOM_COUNT)
     // [Batch132] initial=true, not false — matches the corrected default
     // in SettingsStore.kt (see its doc comment). Using false here would
     // flash an unchecked switch for one frame even for users who have
     // sound ON (the real, post-fix default).
-    val videoSoundEnabled by settingsStore.videoSoundEnabledFlow.collectAsState(initial = true)
-    val shareTextEnabled by settingsStore.shareTextEnabledFlow.collectAsState(initial = false)
-    val animateButtonsEnabled by settingsStore.animateButtonsEnabledFlow.collectAsState(initial = true)
+    val videoSoundEnabled by settingsStore.videoSoundEnabledFlow.collectAsStateWithLifecycle(initialValue = true)
+    val shareTextEnabled by settingsStore.shareTextEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
+    val animateButtonsEnabled by settingsStore.animateButtonsEnabledFlow.collectAsStateWithLifecycle(initialValue = true)
     // [Batch146] 4 toggle "Tampilan layar bersih-bersih" (default sama dgn SettingsStore)
-    val showTopMediaStrip by settingsStore.showTopMediaStripFlow.collectAsState(initial = true)
-    val showFileDetails by settingsStore.showFileDetailsFlow.collectAsState(initial = true)
-    val showMoveFolders by settingsStore.showMoveFoldersFlow.collectAsState(initial = true)
-    val proceedButtonOnTop by settingsStore.proceedButtonOnTopFlow.collectAsState(initial = false)
-    val appLockEnabled by settingsStore.appLockEnabledFlow.collectAsState(initial = false)
-    val backupBeforeDeleteEnabled by settingsStore.backupBeforeDeleteEnabledFlow.collectAsState(initial = false)
+    val showTopMediaStrip by settingsStore.showTopMediaStripFlow.collectAsStateWithLifecycle(initialValue = true)
+    val showFileDetails by settingsStore.showFileDetailsFlow.collectAsStateWithLifecycle(initialValue = true)
+    val showMoveFolders by settingsStore.showMoveFoldersFlow.collectAsStateWithLifecycle(initialValue = true)
+    val proceedButtonOnTop by settingsStore.proceedButtonOnTopFlow.collectAsStateWithLifecycle(initialValue = false)
+    val appLockEnabled by settingsStore.appLockEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
+    val backupBeforeDeleteEnabled by settingsStore.backupBeforeDeleteEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
     val isDeviceSecure = remember {
         (context.getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager)?.isDeviceSecure == true
     }
@@ -345,8 +346,8 @@ fun SettingsScreen(
             )
         }
     ) { padding ->
-        val current = section
-        if (current == null) {
+        val openSection = section
+        if (openSection == null) {
             SettingsMenu(
                 onSelect = { section = it },
                 modifier = Modifier.padding(padding)
@@ -358,7 +359,7 @@ fun SettingsScreen(
                     .fillMaxSize(),
                 contentPadding = PaddingValues(16.dp)
             ) {
-                when (current) {
+                when (openSection) {
                     SettingsSection.APPEARANCE -> {
                 item {
                     // Batch26 — rearsitektur: 3-way RadioButton (Match system /

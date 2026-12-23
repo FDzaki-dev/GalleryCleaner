@@ -148,3 +148,12 @@
 -keep class androidx.media3.common.** { *; }
 -keep class androidx.media3.datasource.** { *; }
 -dontwarn androidx.media3.**
+
+# Batch166: lifecycle-compose 2.8.x di atas Compose 1.6 + R8. LocalLifecycleOwner dicari lewat
+# refleksi; tanpa keep ini APK rilis bisa crash "LocalLifecycleOwner not present".
+-if public class androidx.compose.ui.platform.AndroidCompositionLocals_androidKt {
+    public static *** getLocalLifecycleOwner();
+}
+-keep public class androidx.compose.ui.platform.AndroidCompositionLocals_androidKt {
+    public static *** getLocalLifecycleOwner();
+}
