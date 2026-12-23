@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch191, dari rekaman Semua Foto: tepi relief putus (`ReliefEngine.kt`), ikon berdempetan (`ReliefInputs.kt`), cincin status samar (`HomeScreenFolderRow.kt`), jarak daftar (`HomeScreen.kt`). Empat berkas karena satu keluhan visual lintas komponen.
-- **STATUS:** `NOT_VERIFIED` (belum dibangun maupun dilihat di perangkat).
-- **BERIKUTNYA:** minta tangkapan layar Semua Foto. Bila masih sesak: kurangi tombol bilah atas dan haluskan chip/judul.
+- **FITUR/BUG:** Batch192, baris folder berlabel (`HomeScreenFolderRow.kt`) dan bilah atas ringkas di layar bagian (`HomeScreen.kt`).
+- **STATUS:** `NOT_VERIFIED`.
+- **BERIKUTNYA:** tangkapan layar Semua Foto (mode Bulan dan Album) serta hasil pencarian.
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.

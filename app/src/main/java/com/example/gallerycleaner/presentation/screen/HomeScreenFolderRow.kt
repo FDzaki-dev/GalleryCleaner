@@ -1,11 +1,5 @@
 package com.example.gallerycleaner
 
-import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material.icons.filled.Check
-import com.example.gallerycleaner.ui.components.reliefRaised
-import com.example.gallerycleaner.ui.components.reliefRecessed
-import com.example.gallerycleaner.ui.components.rememberReliefTokens
-import com.example.gallerycleaner.ui.components.ReliefIconButton
 import com.example.gallerycleaner.ui.components.ReliefTextField
 import com.example.gallerycleaner.ui.components.ReliefDialog
 import com.example.gallerycleaner.ui.components.ReliefTextButton
@@ -19,7 +13,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
@@ -32,8 +25,6 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -102,8 +93,9 @@ internal fun GroupRow(
         contentPadding = 0.dp,
         onClick = onClick
     ) {
+        Column(modifier = Modifier.padding(16.dp).fillMaxWidth()) {
         Row(
-            modifier = Modifier.padding(16.dp).fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth(),
             verticalAlignment = Alignment.CenterVertically
         ) {
             CoverThumbnail(items = group.items)
@@ -143,26 +135,39 @@ internal fun GroupRow(
                 }
             }
 
-            // Custom in-app name, independent of whatever the device's own
-            // Gallery app calls this folder — see FolderLabelStore for why
-            // that's necessary rather than just reading the OS name. Not
-            // offered for search-result rows (onRename == null) — renaming
-            // from a filtered, possibly-partial view of a folder's contents
-            // would be a confusing place to do it.
-            if (onRename != null) {
-                ReliefIconButton(onClick = { showRenameDialog = true }) {
-                    Icon(
-                        Icons.Filled.Edit,
-                        contentDescription = "Ubah nama folder",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-            }
+        }
 
-            if (progressStore != null) {
-                Spacer(Modifier.width(8.dp))
-                ProgressRing(fraction = fraction, done = done)
+            // Status dalam kata-kata dan aksi berlabel. Nama khusus hanya berlaku
+            // di aplikasi ini (FolderLabelStore); hasil pencarian tidak bisa diubah.
+            if (progressStore != null || onRename != null) {
+                Spacer(Modifier.height(12.dp))
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Column(modifier = Modifier.weight(1f)) {
+                        if (progressStore != null) {
+                            Text(
+                                when {
+                                    done -> "✓ Selesai diperiksa"
+                                    clampedReviewed == 0 -> "Belum diperiksa"
+                                    else -> "$clampedReviewed dari ${group.items.size} diperiksa"
+                                },
+                                style = MaterialTheme.typography.labelMedium,
+                                color = if (done) MaterialTheme.colorScheme.primary
+                                        else MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            if (!done && clampedReviewed > 0) {
+                                Spacer(Modifier.height(6.dp))
+                                GrooveProgress(progress = fraction, color = MaterialTheme.colorScheme.primary)
+                            }
+                        }
+                    }
+                    if (onRename != null) {
+                        Spacer(Modifier.width(8.dp))
+                        ReliefTextButton(onClick = { showRenameDialog = true }) { Text("Ubah nama") }
+                    }
+                }
             }
         }
     }
@@ -266,34 +271,4 @@ internal fun CoverThumbnail(items: List<MediaItem>) {
     }
 }
 
-/** Small circular progress indicator drawn by hand for a tighter, calmer look than the default. */
-@Composable
-internal fun ProgressRing(fraction: Float, done: Boolean) {
-    val tokens = rememberReliefTokens()
-    val arcColor = MaterialTheme.colorScheme.primary
-    val trackColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.45f)
-
-    // Selesai: lempeng beraksen bercentang. Belum: cekungan dengan rel yang tetap terlihat.
-    val relief = if (done) {
-        Modifier.reliefRaised(CircleShape, tokens, depth = 2, accent = true)
-    } else {
-        Modifier.reliefRecessed(CircleShape, tokens, inset = 2)
-    }
-    Box(modifier = Modifier.size(40.dp).then(relief), contentAlignment = Alignment.Center) {
-        if (done) {
-            Icon(
-                Icons.Filled.Check,
-                contentDescription = "Selesai diperiksa",
-                tint = MaterialTheme.colorScheme.onPrimary,
-                modifier = Modifier.size(22.dp)
-            )
-        } else {
-            androidx.compose.foundation.Canvas(modifier = Modifier.size(24.dp)) {
-                val stroke = Stroke(width = 3.dp.toPx(), cap = StrokeCap.Round)
-                drawArc(trackColor, startAngle = -90f, sweepAngle = 360f, useCenter = false, style = stroke)
-                drawArc(arcColor, startAngle = -90f, sweepAngle = 360f * fraction, useCenter = false, style = stroke)
-            }
-        }
-    }
-}
 

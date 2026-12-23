@@ -236,35 +236,39 @@ fun HomeScreen(
                                     tint = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            ReliefIconButton(onClick = onRefresh) {
-                                Icon(
-                                    Icons.Filled.Refresh,
-                                    contentDescription = stringResource(R.string.home_refresh_cd),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            // Quick access to random clean mode without a trip to
-                            // Settings — same persisted toggle either way (see
-                            // SettingsScreen's "Swiping" section), tinted primary
-                            // when on so its state is visible at a glance.
-                            ReliefIconButton(onClick = { onRandomModeToggle(!randomModeEnabled) }) {
-                                Icon(
-                                    painterResource(id = R.drawable.ic_shuffle),
-                                    contentDescription = if (randomModeEnabled) {
-                                        stringResource(R.string.home_random_mode_on_cd)
-                                    } else {
-                                        stringResource(R.string.home_random_mode_off_cd)
-                                    },
-                                    tint = if (randomModeEnabled) MaterialTheme.colorScheme.primary
-                                           else MaterialTheme.colorScheme.onSurfaceVariant
-                                )
-                            }
-                            ReliefIconButton(onClick = onSettingsClick) {
-                                Icon(
-                                    Icons.Filled.Settings,
-                                    contentDescription = stringResource(R.string.home_settings_cd),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant
-                                )
+                            // Di layar bagian (mis. Semua Foto) tombol ini disembunyikan
+                            // agar bilah atas lega; semuanya tetap ada di Beranda.
+                            if (section == null) {
+                                ReliefIconButton(onClick = onRefresh) {
+                                    Icon(
+                                        Icons.Filled.Refresh,
+                                        contentDescription = stringResource(R.string.home_refresh_cd),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                // Quick access to random clean mode without a trip to
+                                // Settings — same persisted toggle either way (see
+                                // SettingsScreen's "Swiping" section), tinted primary
+                                // when on so its state is visible at a glance.
+                                ReliefIconButton(onClick = { onRandomModeToggle(!randomModeEnabled) }) {
+                                    Icon(
+                                        painterResource(id = R.drawable.ic_shuffle),
+                                        contentDescription = if (randomModeEnabled) {
+                                            stringResource(R.string.home_random_mode_on_cd)
+                                        } else {
+                                            stringResource(R.string.home_random_mode_off_cd)
+                                        },
+                                        tint = if (randomModeEnabled) MaterialTheme.colorScheme.primary
+                                               else MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
+                                ReliefIconButton(onClick = onSettingsClick) {
+                                    Icon(
+                                        Icons.Filled.Settings,
+                                        contentDescription = stringResource(R.string.home_settings_cd),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant
+                                    )
+                                }
                             }
                             ReliefTextButton(onClick = onTrashClick) {
                                 Text(

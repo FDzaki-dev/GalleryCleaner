@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch192 — 2026-12-23 · Baris folder lebih jelas</b></summary>
+
+- Ikon pensil dan lingkaran diganti tombol "Ubah nama" dan status pemeriksaan dalam teks.
+- Segarkan, acak, dan setelan hanya tampil di Beranda.
+
+</details>
+
+<details>
 <summary><b>Batch191 — 2026-12-23 · Ubin utuh dan lebih lega</b></summary>
 
 - Garis tepi ubin yang tampak putus setengah diperbaiki di semua permukaan relief.
