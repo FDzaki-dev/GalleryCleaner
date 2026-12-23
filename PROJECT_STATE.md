@@ -22,7 +22,7 @@
 - Batch150 belum diverifikasi lewat CI menurut catatan terakhir.
 - Gerbang validasi run 4 dan run 5 (Batch155 dan 156, temuan identik): ArchUnit, lintDebug, tes unit (4), dan peringatan Kotlin LULUS; SpotBugs GAGAL (794 temuan, hampir semuanya catatan `BC_*` dari bytecode Kotlin); detekt dan detektDebug GAGAL (masing-masing 5 temuan).
 - Ringkasan Gradle per job muncul di run karena `setup-gradle` menulisnya secara bawaan; Batch156 mematikannya (`add-job-summary: never`), belum diverifikasi lewat CI.
-- CI memakai Gradle 9.8.0 yang dipatok, `ubuntu-24.04`; cache hanya ditulis pada jalankan manual.
+- CI memakai Gradle 9.8.0 yang dipatok, `ubuntu-24.04`; cache Gerbang Validasi hanya ditulis pada jalankan manual; Build APK juga menulis cache saat push ke `main` (permintaan percepatan build).
 - Komentar kode Kotlin/Gradle dan berkas di `docs/arsip/` belum diterjemahkan.
 
 </details>
@@ -38,6 +38,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch160, ringkasan run GitHub Actions hanya memuat hasil utama (tautan APK, hasil analisis, pesan gagal).
-- **STATUS:** `NOT_VERIFIED`, termasuk perubahan Batch159.
-- **BERIKUTNYA:** periksa tampilan run, SpotBugs (sekitar 17 temuan), dan durasi build; lalu `NP_*` di `MediaScanner.kt` serta `MainActivity.kt`, dan `RV_*`.
+- **FITUR/BUG:** Batch161, sisa 17 temuan SpotBugs dan durasi build APK. Lebih dari 2 berkas kode karena mencakup dua permintaan.
+- **STATUS:** `NOT_VERIFIED`. Run 8 (Batch160): semua alat LULUS kecuali SpotBugs (17).
+- **BERIKUTNYA:** pastikan SpotBugs 0; bandingkan durasi Build APK pada run kedua setelah Batch161 (run pertama mengisi cache).

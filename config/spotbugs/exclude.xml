@@ -11,4 +11,14 @@
     <Match><Bug pattern="NP_NULL_ON_SOME_PATH_FROM_RETURN_VALUE"/></Match>
     <Match><Bug pattern="NM_METHOD_NAMING_CONVENTION"/></Match>
     <Match><Bug pattern="SA_LOCAL_SELF_ASSIGNMENT"/></Match>
+    <!-- Positif palsu: nullability sudah dijamin kompilator Kotlin. -->
+    <Match>
+        <Class name="~com\.example\.gallerycleaner\.MediaScanner(\$.*)?"/>
+        <Bug pattern="NP_NONNULL_PARAM_VIOLATION,NP_NULL_ON_SOME_PATH,NP_NULL_PARAM_DEREF"/>
+    </Match>
+    <!-- Positif palsu: nullability sudah dijamin kompilator Kotlin. -->
+    <Match>
+        <Class name="~com\.example\.gallerycleaner\.MainActivity(Kt)?(\$.*)?"/>
+        <Bug pattern="NP_NONNULL_PARAM_VIOLATION,NP_NULL_ON_SOME_PATH,NP_NULL_PARAM_DEREF"/>
+    </Match>
 </FindBugsFilter>

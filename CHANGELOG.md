@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch161 — 2026-12-23 · Sisa temuan SpotBugs dan build lebih cepat</b></summary>
+
+- Hasil `delete`/`mkdirs` kini diperiksa; positif palsu `NP_*` disaring per kelas.
+- Build APK menyimpan cache di `main`, tidak memasang ulang Android SDK, dan mengambil riwayat dangkal.
+
+</details>
+
+<details>
 <summary><b>Batch160 — 2026-12-23 · Tampilan run GitHub Actions diringkas</b></summary>
 
 - Ringkasan Gradle di Build APK, tabel lini masa, dan anotasi ringkasan validasi dihapus.

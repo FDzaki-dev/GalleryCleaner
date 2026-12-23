@@ -186,7 +186,7 @@ fun SettingsScreen(
             val archiveVersion = context.packageManager
                 .getPackageArchiveInfo(existingFile.path, 0)?.versionName
             if (archiveVersion != null && archiveVersion == currentVersionName) {
-                existingFile.delete()
+                if (!existingFile.delete()) android.util.Log.w("SettingsScreen", "Gagal menghapus APK")
             } else {
                 updateState = UpdateUiState.ReadyToInstall(existingFile, lastKnownTag)
             }
@@ -222,7 +222,7 @@ fun SettingsScreen(
         // actually runs.
         CoroutineScope(Dispatchers.IO).launch {
             delay(5000)
-            file.delete()
+            if (!file.delete()) android.util.Log.w("SettingsScreen", "Gagal menghapus APK")
         }
     }
 

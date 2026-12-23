@@ -60,7 +60,8 @@ object ApkDownloader {
         expectedSizeBytes: Long,
         onProgress: (bytesRead: Long, totalBytes: Long) -> Unit,
     ): DownloadResult = withContext(Dispatchers.IO) {
-        val dir = File(context.getExternalFilesDir(null), UPDATE_SUBDIR).apply { mkdirs() }
+        val dir = File(context.getExternalFilesDir(null), UPDATE_SUBDIR)
+        if (!dir.isDirectory && !dir.mkdirs()) Log.w(TAG, "Folder pembaruan gagal dibuat")
         val partFile = File(dir, "$fileName.part")
         val finalFile = File(dir, fileName)
 
@@ -94,13 +95,13 @@ object ApkDownloader {
                 }
 
                 if (totalBytes > 0 && bytesRead < totalBytes) {
-                    partFile.delete()
+                    hapus(partFile)
                     return@withContext DownloadResult.Error(
                         "Unduhan tidak lengkap: hanya menerima $bytesRead dari $totalBytes byte"
                     )
                 }
 
-                if (finalFile.exists()) finalFile.delete()
+                hapus(finalFile)
                 if (!partFile.renameTo(finalFile)) {
                     return@withContext DownloadResult.Error("Gagal menyelesaikan berkas hasil unduhan")
                 }
@@ -109,16 +110,20 @@ object ApkDownloader {
             }
         } catch (e: IOException) {
             Log.w(TAG, "Download failed", e)
-            partFile.delete()
+            hapus(partFile)
             DownloadResult.Error(e.message ?: "Masalah jaringan saat mengunduh")
         }
+    }
+
+    private fun hapus(file: File) {
+        if (file.exists() && !file.delete()) Log.w(TAG, "Gagal menghapus ${file.name}")
     }
 
     /** Clears any previously downloaded/partial APKs from the updates folder. */
     fun clearDownloadedFiles(context: Context) {
         File(context.getExternalFilesDir(null), UPDATE_SUBDIR)
             .listFiles()
-            ?.forEach { it.delete() }
+            ?.forEach(::hapus)
     }
 
     /**
@@ -141,11 +146,11 @@ object ApkDownloader {
         val dir = File(context.getExternalFilesDir(null), UPDATE_SUBDIR)
         val files = dir.listFiles() ?: return null
 
-        files.filter { it.name.endsWith(".part") }.forEach { it.delete() }
+        files.filter { it.name.endsWith(".part") }.forEach(::hapus)
 
         val apks = files.filter { it.isFile && it.name.endsWith(".apk", ignoreCase = true) }
         val newest = apks.maxByOrNull { it.lastModified() } ?: return null
-        apks.filter { it != newest }.forEach { it.delete() }
+        apks.filter { it != newest }.forEach(::hapus)
         return newest
     }
 }

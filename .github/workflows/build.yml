@@ -24,7 +24,7 @@ jobs:
       - name: Ambil kode
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0
+          fetch-depth: 1
       - name: Tentukan label artifact
         run: bash .github/scripts/label.sh
 
@@ -45,21 +45,13 @@ jobs:
         with:
           gradle-version: "9.8.0"
           add-job-summary: never
-          cache-read-only: ${{ github.event_name != 'workflow_dispatch' }}
+          cache-read-only: ${{ github.ref_name != 'main' && github.ref_name != 'master' }}
 
-      - name: Siapkan Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          # Paket bawaan 'tools' sudah dihapus Google; komponen dipasang di langkah berikutnya.
-          packages: ''
-
-      - name: Pasang komponen Android SDK
+      # SDK sudah tersedia di image ubuntu-24.04; unduh hanya bila komponennya tidak ada.
+      - name: Pastikan komponen Android SDK
         run: |
-          echo "::group::Keluaran sdkmanager (buka hanya bila gagal)"
-          sdkmanager "platform-tools" \
-            "platforms;android-35" \
-            "build-tools;35.0.0"
-          echo "::endgroup::"
+          [ -d "$ANDROID_HOME/platforms/android-35" ] && [ -x "$ANDROID_HOME/build-tools/35.0.0/apksigner" ] \
+            || "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Pulihkan keystore rilis
         env:
