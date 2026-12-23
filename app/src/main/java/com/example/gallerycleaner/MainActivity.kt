@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import androidx.compose.runtime.mutableLongStateOf
 import com.example.gallerycleaner.ui.components.ReliefDialog
 import com.example.gallerycleaner.ui.components.ReliefButton
 import com.example.gallerycleaner.ui.components.IosPage
@@ -176,7 +177,7 @@ class MainActivity : FragmentActivity() {
                     val lockDelaySeconds by settingsStore.appLockDelaySecondsFlow
                         .collectAsStateWithLifecycle(initialValue = null)
                     // Waktu app ditinggalkan (0 = tidak sedang menunggu jeda).
-                    var leftAt by rememberSaveable { mutableStateOf(0L) }
+                    var leftAt by rememberSaveable { mutableLongStateOf(0L) }
                     fun delayExpired(): Boolean = leftAt != 0L &&
                         SystemClock.elapsedRealtime() - leftAt >= (lockDelaySeconds ?: 0) * 1000L
                     // Batch39 (Audit Gap P0 #4): androidx.biometric
@@ -508,6 +509,23 @@ fun AppRoot(
     // `smartGroups`/`largestItems`/`onThisDayItems` are all declared below.
     var selectedGroup by remember { mutableStateOf<MediaGroup?>(null) }
     var selectedGroupKey by rememberSaveable { mutableStateOf<String?>(null) }
+
+    // Layar terakhir: Sampah, Setelan, folder, atau Beranda.
+    val route = when {
+        showTrash -> "trash"
+        showSettings -> "settings"
+        else -> selectedGroupKey?.let { "group:$it" } ?: "home"
+    }
+    RestoreNav("route", route) { saved ->
+        // Pintasan dan pemulihan rotasi didahulukan.
+        if (!showTrash && !showSettings && selectedGroupKey == null) {
+            when {
+                saved == "trash" -> showTrash = true
+                saved == "settings" -> showSettings = true
+                saved.startsWith("group:") -> selectedGroupKey = saved.removePrefix("group:")
+            }
+        }
+    }
 
     // Handles both cold start (pendingShortcutAction set from the launch
     // Intent in onCreate) and the app already running (updated via

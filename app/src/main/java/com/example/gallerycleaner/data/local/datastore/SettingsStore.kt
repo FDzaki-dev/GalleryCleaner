@@ -244,6 +244,15 @@ class SettingsStore(private val context: Context) {
      *  preference on this screen. Defaults match the previous in-memory
      *  defaults exactly (MONTH/DATE) so existing behavior is unchanged
      *  until someone actually picks something else. */
+    /** Posisi terakhir sebuah layar atau tab; kosong = bawaan. */
+    fun navFlow(name: String): Flow<String> = context.settingsDataStore.data.map { prefs ->
+        prefs[stringPreferencesKey("nav_$name")].orEmpty()
+    }
+
+    suspend fun setNav(name: String, value: String) {
+        context.settingsDataStore.edit { prefs -> prefs[stringPreferencesKey("nav_$name")] = value }
+    }
+
     val groupModeFlow: Flow<GroupMode> = context.settingsDataStore.data.map { prefs ->
         prefs[GROUP_MODE_KEY]?.let { raw ->
             runCatching { GroupMode.valueOf(raw) }.getOrNull()

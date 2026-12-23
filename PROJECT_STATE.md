@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch195, jeda pengunci app (kontrak `SettingsStore` berubah, menyentuh 5 berkas).
-- **STATUS:** `NOT_VERIFIED`. Batch194: Gerbang Validasi run 41 lulus 7/7; tampilan belum diverifikasi.
+- **FITUR/BUG:** Batch197, pemulihan navigasi universal (`RestoreNav.kt`; 8 berkas karena semua layar memakai satu mekanisme); Batch196, `FlowRow` di Setelan dan pemulihan bagian Beranda; Batch195, jeda pengunci app (kontrak `SettingsStore` berubah, menyentuh 5 berkas).
+- **STATUS:** `NOT_VERIFIED`. Run 42 (Batch195): 6/7, 1 isu lint sudah diperbaiki. Batch194: Gerbang Validasi run 41 lulus 7/7; tampilan belum diverifikasi.
 - **BERIKUTNYA:** uji jeda di perangkat, lalu retensi mode grup dan urutan.
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.

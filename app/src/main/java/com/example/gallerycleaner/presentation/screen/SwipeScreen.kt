@@ -143,6 +143,9 @@ fun SwipeScreen(
     var isTransitioning by remember(group.key) { mutableStateOf(false) }
 
     var viewMode by remember(group.key) { mutableStateOf(SwipeViewMode.Swipe) }
+    RestoreNav("swipe_view", viewMode.name) { saved ->
+        SwipeViewMode.values().firstOrNull { it.name == saved }?.let { viewMode = it }
+    }
     val gridSelected = remember(group.key) { mutableStateListOf<Long>() }
     // Batch126: grid-mode's zoom target, moved up from GridSelectContent's
     // own internal state — FullscreenViewer is no longer a Dialog, so it

@@ -1,3 +1,5 @@
+@file:OptIn(ExperimentalLayoutApi::class)
+
 package com.example.gallerycleaner
 
 import com.example.gallerycleaner.ui.components.ReliefIconButton
@@ -33,7 +35,8 @@ import androidx.annotation.StringRes
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -90,6 +93,9 @@ fun SettingsScreen(
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var section by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
+    RestoreNav("settings_section", section?.name.orEmpty()) { saved ->
+        if (section == null) section = SettingsSection.values().firstOrNull { it.name == saved }
+    }
 
     val viewModel: SettingsViewModel = viewModel { SettingsViewModel(settingsStore) }
     val ui by viewModel.uiState.collectAsStateWithLifecycle()
@@ -500,11 +506,10 @@ fun SettingsScreen(
                     )
                 }
                 item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    FlowRow(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        verticalArrangement = Arrangement.spacedBy(4.dp)
                     ) {
                         SettingsStore.RETENTION_OPTIONS.forEach { days ->
                             ReliefChip(
@@ -822,11 +827,10 @@ fun SettingsScreen(
                             stringResource(R.string.settings_app_lock_delay_title),
                             style = MaterialTheme.typography.bodyMedium
                         )
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .horizontalScroll(rememberScrollState()),
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(4.dp)
                         ) {
                             SettingsStore.APP_LOCK_DELAY_OPTIONS.forEach { seconds ->
                                 ReliefChip(

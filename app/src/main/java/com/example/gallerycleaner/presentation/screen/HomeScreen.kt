@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import androidx.compose.runtime.LaunchedEffect
 import com.example.gallerycleaner.ui.components.ReliefTextButton
 import com.example.gallerycleaner.ui.components.ReliefIconButton
 import com.example.gallerycleaner.ui.components.ReliefTextField
@@ -37,7 +38,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -46,7 +46,6 @@ import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.first
 import java.util.Calendar
 import com.example.gallerycleaner.ui.components.AdaptiveTopBar
 
@@ -112,6 +111,9 @@ fun HomeScreen(
     // via that existing effect within 150ms — no independent save needed.
     val nav: HomeNavViewModel = viewModel { HomeNavViewModel() }
     val section = nav.section
+    RestoreNav("home_section", nav.section?.name.orEmpty()) { saved ->
+        if (nav.section == null) nav.section = HomeSection.values().firstOrNull { it.name == saved }
+    }
     val sectionListState = rememberLazyListState()
     var isSearchActive by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
