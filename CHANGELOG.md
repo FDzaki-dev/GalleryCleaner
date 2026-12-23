@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch186 — 2026-12-23 · Tipografi relief</b></summary>
+
+- Angka utama di Beranda dan ringkasan selesai geser tampil timbul.
+- Label bagian tampil terpahat.
+
+</details>
+
+<details>
 <summary><b>Batch185 — 2026-12-23 · Temuan CI dan progres unduhan</b></summary>
 
 - Temuan detekt dan lint dari Batch184 diperbaiki.

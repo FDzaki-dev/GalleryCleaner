@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.extrudedShadow
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -24,10 +25,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
@@ -77,6 +81,13 @@ internal fun ExpiryBanner(count: Int, expiryDays: Int, onClean: () -> Unit) {
     }
 }
 
+/** +Z: teks timbul untuk angka utama. */
+@Composable
+internal fun extrudedStyle(base: TextStyle): TextStyle {
+    val tokens = rememberReliefTokens()
+    return remember(tokens, base) { base.copy(shadow = tokens.extrudedShadow()) }
+}
+
 /** -Z: parit pemisah. */
 @Composable
 private fun GrooveDivider(modifier: Modifier = Modifier) {
@@ -111,9 +122,15 @@ internal fun GrooveProgress(progress: Float, color: Color) {
 
 @Composable
 internal fun SectionLabel(text: String) {
+    val tokens = rememberReliefTokens()
+    val base = MaterialTheme.typography.bodySmall
+    // -Z: bayangan di kiri-atas; warna teks tetap agar terbaca.
+    val etched = remember(tokens, base) {
+        base.copy(shadow = Shadow(tokens.cavity, Offset(-2f, -2f), 0.1f))
+    }
     Text(
         text,
-        style = MaterialTheme.typography.bodySmall,
+        style = etched,
         color = MaterialTheme.colorScheme.onSurfaceVariant,
         modifier = Modifier.padding(bottom = 4.dp)
     )
@@ -214,7 +231,7 @@ internal fun StorageDashboard(
             )
             Text(
                 formatBytes(totalLibraryBytes),
-                style = MaterialTheme.typography.headlineMedium,
+                style = extrudedStyle(MaterialTheme.typography.headlineMedium),
                 fontWeight = FontWeight.SemiBold
             )
             if (trashReclaimableBytes > 0) {
@@ -313,7 +330,7 @@ private fun CleanupGoalDialog(
             Column {
                 Text(
                     formatBytes(sliderBytes.toLong()),
-                    style = MaterialTheme.typography.headlineSmall,
+                    style = extrudedStyle(MaterialTheme.typography.headlineSmall),
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(Modifier.height(8.dp))

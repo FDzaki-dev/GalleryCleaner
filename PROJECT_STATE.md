@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch185, temuan run 31 (detekt 2, lint 1) diperbaiki; Fase 4 relief selesai untuk garis pemisah Beranda dan progres terukur. Lebih dari 2 berkas kode karena `GrooveProgress` menjadi `internal` (dipakai `UpdateCard.kt`).
-- **STATUS:** `NOT_VERIFIED` (menunggu CI dan uji perangkat). Run 31 Batch184: 4/7, tes unit dan kompilator lulus.
-- **BERIKUTNYA:** Fase 5, tipografi timbul/pahat (primitif 6). Cek thumbnail video di log baru. Indikator tak tentu dan slider sengaja tetap bawaan.
+- **FITUR/BUG:** Batch186, Fase 5 relief (tipografi timbul/pahat) di `HomeScreenSections.kt` dan `SwipeScreenControls.kt`.
+- **STATUS:** `NOT_VERIFIED`. Batch185 lulus analisis CI 7/7 (dilaporkan pengguna 23-12).
+- **BERIKUTNYA:** uji perangkat: keterbacaan teks di 4 tema (terang/gelap), thumbnail video, gestur kembali; kirim log baru.
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.

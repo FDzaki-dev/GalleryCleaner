@@ -163,7 +163,7 @@ internal fun FinishedPanel(deletedCount: Int, reviewedCount: Int, onDone: () -> 
             )
         }
         Spacer(Modifier.height(20.dp))
-        Text("Selesai!", style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+        Text("Selesai!", style = extrudedStyle(MaterialTheme.typography.headlineMedium), fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(20.dp))
         GlassCard(contentPadding = 0.dp) {
             Row(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {
@@ -180,7 +180,7 @@ internal fun FinishedPanel(deletedCount: Int, reviewedCount: Int, onDone: () -> 
 @Composable
 private fun StatColumn(label: String, value: String) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(value, style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.SemiBold)
+        Text(value, style = extrudedStyle(MaterialTheme.typography.headlineMedium), fontWeight = FontWeight.SemiBold)
         Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
