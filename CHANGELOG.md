@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch163 — 2026-12-23 · Build APK jadi satu job</b></summary>
+
+- Catatan rilis dan penerbitan digabung ke job Bangun APK, tanpa artifact antara.
+
+</details>
+
+<details>
 <summary><b>Batch162 — 2026-12-23 · R8 tidak lagi memproses seluruh ikon</b></summary>
 
 - Aturan R8 hanya mempertahankan ikon Filled yang dipakai, bukan seluruh paket `material-icons-extended`.

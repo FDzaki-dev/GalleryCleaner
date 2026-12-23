@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # Fan-out: APK dan catatan rilis disiapkan paralel.
+  # Satu job: tanpa antrean runner dan unggah-unduh antara.
   apk:
     name: Bangun APK
     runs-on: ubuntu-24.04
@@ -24,7 +24,7 @@ jobs:
       - name: Ambil kode
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          fetch-depth: 0
       - name: Tentukan label artifact
         run: bash .github/scripts/label.sh
 
@@ -165,40 +165,7 @@ jobs:
 
           echo "OUT_NAME=$OUT_NAME" >> "$GITHUB_ENV"
 
-      - name: Unggah APK antara
-        uses: actions/upload-artifact@v4
-        with:
-          name: lf-part-apk-SNP_${{ env.LABEL }}
-          path: app/build/outputs/apk/release/${{ env.OUT_NAME }}
-          retention-days: 1
-          if-no-files-found: error
-          overwrite: true
-
-      - name: Ringkasan bila gagal
-        if: failure()
-        run: |
-          {
-            echo "<details>"
-            echo "<summary>❌ Build gagal · run #${GITHUB_RUN_NUMBER}</summary>"
-            echo ""
-            echo "Log: artifact \`${LOG_FILE}\`"
-            echo ""
-            echo "</details>"
-          } >> "$GITHUB_STEP_SUMMARY"
-
-  catatan:
-    name: Susun catatan rilis
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Ambil kode
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Tentukan label artifact
-        run: bash .github/scripts/label.sh
-
-      # Catatan rilis dari pesan commit sejak tag terakhir. Lima butir pertama selalu terlihat
-      # (dibaca UpdateChecker.kt); sisanya diciutkan.
+      # Lima butir pertama selalu terlihat (dibaca UpdateChecker.kt).
       - name: Susun catatan rilis
         run: |
           set -euo pipefail
@@ -241,30 +208,7 @@ jobs:
             echo "#### $LINKS"
           } > "$NOTES_FILE"
 
-
-      - name: Unggah catatan antara
-        uses: actions/upload-artifact@v4
-        with:
-          name: lf-part-catatan-SNP_${{ env.LABEL }}
-          path: ${{ runner.temp }}/catatan-rilis.md
-          retention-days: 1
-          if-no-files-found: error
-          overwrite: true
-
-  # Fan-in: terbitkan hanya bila kedua cabang berhasil.
-  terbitkan:
-    name: Terbitkan rilis
-    needs: [apk, catatan]
-    runs-on: ubuntu-24.04
-    steps:
-      - name: Ambil kode
-        uses: actions/checkout@v4
-        with:
-          fetch-depth: 0
-      - name: Tentukan label artifact
-        run: bash .github/scripts/label.sh
-
-      # Cegah rilis usang: batalkan bila main sudah bergerak sejak run ini dipicu.
+      # Batalkan bila main sudah bergerak sejak run ini dipicu.
       - name: Cegah rilis usang
         if: github.ref_name == 'main'
         run: |
@@ -280,13 +224,6 @@ jobs:
 
           echo "Sesuai origin/main ($LATEST_MAIN), aman diterbitkan."
 
-      - name: Unduh hasil antara
-        uses: actions/download-artifact@v4
-        with:
-          pattern: lf-part-*
-          merge-multiple: true
-          path: rilis
-
       - name: Terbitkan rilis
         id: release
         if: github.ref_name == 'main' || github.ref_name == 'master'
@@ -294,8 +231,8 @@ jobs:
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: GalleryCleaner v1.0.${{ github.run_number }}
-          body_path: rilis/catatan-rilis.md
-          files: rilis/*.apk
+          body_path: ${{ runner.temp }}/catatan-rilis.md
+          files: app/build/outputs/apk/release/${{ env.OUT_NAME }}
           fail_on_unmatched_files: true
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -305,16 +242,25 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: SNP_apk_${{ env.LABEL }}
-          path: rilis/*.apk
+          path: app/build/outputs/apk/release/${{ env.OUT_NAME }}
           if-no-files-found: error
           overwrite: true
 
-      - name: Bersih-bersih
-        env:
-          GH_TOKEN: ${{ github.token }}
+      - name: Ringkasan rilis
         run: |
           {
             echo "### ✅ Rilis v1.0.${GITHUB_RUN_NUMBER}"
             echo "[⬇️ Unduh APK](${{ steps.release.outputs.url }}) · [Riwayat perubahan](https://github.com/${GITHUB_REPOSITORY}/blob/main/CHANGELOG.md)"
           } >> "$GITHUB_STEP_SUMMARY"
-          bash .github/scripts/lini-masa.sh hapus
+
+      - name: Ringkasan bila gagal
+        if: failure()
+        run: |
+          {
+            echo "<details>"
+            echo "<summary>❌ Build gagal · run #${GITHUB_RUN_NUMBER}</summary>"
+            echo ""
+            echo "Log: artifact \`${LOG_FILE}\`"
+            echo ""
+            echo "</details>"
+          } >> "$GITHUB_STEP_SUMMARY"

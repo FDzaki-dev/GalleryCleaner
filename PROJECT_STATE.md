@@ -38,6 +38,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch162, durasi compile Build APK.
-- **STATUS:** `NOT_VERIFIED`. Run 9 (Batch161): Gerbang Validasi 7/7 LULUS. Durasi build belum pernah tercatat di laporan.
-- **BERIKUTNYA:** periksa ikon (putar, jeda, maju/mundur 10, rotasi layar) di APK rilis; minta durasi per langkah job Bangun APK sebelum memangkas lagi.
+- **FITUR/BUG:** Batch163, durasi Build APK (sekitar 3 menit pada Batch162 menurut pengguna).
+- **STATUS:** `NOT_VERIFIED`.
+- **BERIKUTNYA:** pastikan rilis terbit dengan APK dan catatan. Pemangkasan lanjutan menyentuh R8 (keep Media3 atau optimasi) dan berisiko; butuh durasi per langkah serta persetujuan.
