@@ -1,15 +1,22 @@
 package com.example.gallerycleaner
 
+import android.app.ActivityManager
 import android.content.ContentValues
 import android.content.Context
+import android.hardware.display.DisplayManager
 import android.net.Uri
 import android.os.Build
+import android.os.Debug
 import android.os.Environment
+import android.os.PowerManager
+import android.os.StatFs
 import android.provider.MediaStore
 import android.util.Log
+import android.view.Display
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
+import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -42,7 +49,9 @@ data class LogSnapshot(
     val lineCount: Int,
     val device: String,
     val issues: ImmutableList<LogIssue>,
-    val raw: String
+    val raw: String,
+    // Spesifikasi app, perangkat, dan performa; hanya untuk laporan tersimpan.
+    val specs: String
 )
 
 private class LogLine(
@@ -68,6 +77,12 @@ object LogCollector {
     private const val DETAIL_LINES = 40
     private const val TITLE_CHARS = 180
     private const val APP_PACKAGE = "com.example.gallerycleaner"
+    private const val MB = 1024L * 1024L
+    private const val KB_PER_MB_SPEC = 1024
+    private val FRAME_FIELDS = listOf(
+        "Total frames rendered", "Janky frames", "50th percentile", "90th percentile",
+        "95th percentile", "99th percentile", "Number Missed Vsync", "Number Slow UI thread"
+    )
 
     private val LINE = Regex("""^(\d\d-\d\d \d\d:\d\d:\d\d\.\d{3})\s+(\d+)\s+(\d+)\s+([VDIWEF])\s+(.*?)\s*: (.*)$""")
     private val PRIVATE_PATH = Regex("""(/storage/|/sdcard/|content://)[^\s,)\]]+""")
@@ -123,8 +138,77 @@ object LogCollector {
             // Baris info sistem membanjiri ekor log; simpan hanya masalah dan baris milik aplikasi.
             raw = lines.filter { keepRaw(it, isLocal(it)) }
                 .takeLast(RAW_TAIL)
-                .joinToString("\n")
+                .joinToString("\n"),
+            specs = specs(context)
         )
+    }
+
+    private suspend fun specs(context: Context): String = buildString {
+        appendApp(context)
+        appendDevice(context)
+        appendPerformance(context)
+    }
+
+    private fun StringBuilder.appendApp(context: Context) {
+        val info = context.packageManager.getPackageInfo(context.packageName, 0)
+        val app = context.applicationInfo
+        val date = SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US)
+        appendLine("--- Aplikasi ---")
+        appendLine("Versi: ${info.versionName} (kode ${info.longVersionCode})")
+        appendLine("minSdk ${app.minSdkVersion} · targetSdk ${app.targetSdkVersion}")
+        appendLine("Ukuran APK: ${File(app.sourceDir).length() / MB} MB")
+        appendLine("Dipasang: ${date.format(Date(info.firstInstallTime))} · diperbarui: ${date.format(Date(info.lastUpdateTime))}")
+        appendLine("Shizuku: ${if (ShizukuShell.ready()) "siap" else "tidak siap"}")
+    }
+
+    private fun StringBuilder.appendDevice(context: Context) {
+        val memory = ActivityManager.MemoryInfo()
+        val activity = context.getSystemService(ActivityManager::class.java)
+        activity?.getMemoryInfo(memory)
+        val storage = StatFs(Environment.getDataDirectory().path)
+        val display = context.getSystemService(DisplayManager::class.java)?.getDisplay(Display.DEFAULT_DISPLAY)
+        val metrics = context.resources.displayMetrics
+        val power = context.getSystemService(PowerManager::class.java)
+        appendLine("\n--- Perangkat ---")
+        appendLine("Android ${Build.VERSION.RELEASE} (API ${Build.VERSION.SDK_INT}) · ${Build.MANUFACTURER} ${Build.MODEL}")
+        appendLine("Chip: ${Build.SOC_MANUFACTURER} ${Build.SOC_MODEL} · ${Runtime.getRuntime().availableProcessors()} inti · ${Build.SUPPORTED_ABIS.firstOrNull()}")
+        appendLine("RAM: ${memory.availMem / MB} MB bebas dari ${memory.totalMem / MB} MB${if (memory.lowMemory) " · MENIPIS" else ""}")
+        appendLine("Penyimpanan: ${storage.availableBytes / MB} MB bebas dari ${storage.totalBytes / MB} MB")
+        appendLine(
+            "Layar: ${metrics.widthPixels}x${metrics.heightPixels} · ${metrics.densityDpi} dpi · " +
+                "${display?.refreshRate?.toInt()} Hz (maks ${display?.supportedModes?.maxOfOrNull { it.refreshRate }?.toInt()} Hz) · " +
+                "skala font ${context.resources.configuration.fontScale}"
+        )
+        appendLine("Hemat baterai: ${if (power?.isPowerSaveMode == true) "aktif" else "mati"} · status panas: ${power?.currentThermalStatus}")
+    }
+
+    private suspend fun StringBuilder.appendPerformance(context: Context) {
+        val runtime = Runtime.getRuntime()
+        val memory = Debug.MemoryInfo().also { Debug.getMemoryInfo(it) }
+        appendLine("\n--- Performa ---")
+        appendLine("Memori app (PSS): ${memory.totalPss / KB_PER_MB_SPEC} MB")
+        appendLine("Heap: ${(runtime.totalMemory() - runtime.freeMemory()) / MB} MB terpakai dari batas ${runtime.maxMemory() / MB} MB")
+        appendLine("Heap native: ${Debug.getNativeHeapAllocatedSize() / MB} MB")
+        if (!ShizukuShell.ready()) {
+            appendLine("Mode kompilasi, waktu tampil, dan frame: perlu Shizuku")
+            return
+        }
+        try {
+            val dexopt = ShizukuShell.run(context, ShellTask.DEXOPT)
+            val compiled = Regex("""status=([^]]+)]""").find(dexopt)?.groupValues?.get(1)
+            appendLine("Mode kompilasi: ${compiled ?: "tidak diketahui"}")
+            val launch = ShizukuShell.run(context, ShellTask.STARTUP).lineSequence()
+                .lastOrNull { "Displayed $APP_PACKAGE/" in it }?.substringAfterLast(": ")
+            appendLine("Waktu tampil terakhir: ${launch ?: "tidak ada di log"}")
+            val frames = ShizukuShell.run(context, ShellTask.FRAMES).lineSequence().map { it.trim() }.toList()
+            appendLine("Kelancaran layar (sejak app dibuka):")
+            FRAME_FIELDS.forEach { name ->
+                frames.firstOrNull { it.startsWith("$name:") }?.let { appendLine("  $it") }
+            }
+        } catch (e: IOException) {
+            Log.w("LogCollector", "Data performa gagal diambil", e)
+            appendLine("Data Shizuku gagal diambil: ${e.message}")
+        }
     }
 
     /** Baris sistem hanya disimpan bila menyebut Snaply dan berguna, supaya nama app lain tidak terbawa. */
@@ -243,6 +327,8 @@ object LogCollector {
         stream.bufferedWriter(Charsets.UTF_8).use { out ->
             out.appendLine("=== SNAPLY LOG REPORT ===")
             out.appendLine("${snapshot.device}\nDiambil: ${snapshot.collectedAt} · ${snapshot.lineCount} baris")
+            out.appendLine()
+            out.append(snapshot.specs)
             val (system, own) = snapshot.issues.filterNot { it.foreign }.partition { it.noise }
             val (old, current) = own.partition { it.stale }
             out.appendLine("\n--- Masalah (${current.size}) ---")

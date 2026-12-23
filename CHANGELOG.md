@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch212 — 2026-12-23 · Spesifikasi dan performa di laporan log</b></summary>
+
+- Laporan log kini memuat data app, perangkat, memori, dan kelancaran layar.
+
+</details>
+
+<details>
 <summary><b>Batch211 — 2026-12-23 · Percepat muat otomatis</b></summary>
 
 - Setelah pembaruan, app dipercepat sendiri saat dibuka bila Shizuku diizinkan.
