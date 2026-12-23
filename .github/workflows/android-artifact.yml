@@ -44,6 +44,7 @@ jobs:
         with:
           gradle-version: "9.8.0"
           cache-read-only: ${{ github.event_name != 'workflow_dispatch' }}
+          add-job-summary: never
       - uses: android-actions/setup-android@v3
         with:
           packages: ''

@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch156 — 2026-12-23 · Ringkasan run Gerbang Validasi diringkas</b></summary>
+
+- Ringkasan Gradle bawaan `setup-gradle` dimatikan di tujuh job `analisis`; yang tersisa hanya ringkasan `laporan (gabung)`.
+- Tabel lini masa dipersingkat: dua langkah terlama per job dengan nama pendek.
+
+</details>
+
+<details>
 <summary><b>Batch155 — 2026-12-23 · Mirror Maven Central</b></summary>
 
 - Mirror Google untuk Maven Central didahulukan di kedua `settings.gradle.kts`, karena run 273 dan 274 gagal saat mengunduh dependensi.

@@ -3,7 +3,7 @@
 # Butuh GH_TOKEN dan izin actions: write. Pakai argumen "hapus" hanya bila unggahan akhir berhasil.
 set +e
 {
-  echo "### ⏱️ Lini masa (detik; 3 langkah terlama per job, langkah dilewati tak dihitung)"
+  echo "### ⏱️ Lini masa (detik; 2 langkah terlama per job)"
   echo ""
   echo "| Job | Total | Terlama |"
   echo "|---|---|---|"
@@ -16,10 +16,12 @@ set +e
             | (if .s == "-" then -1 else 1 end) * ((.h | tonumber) * 3600 + (.m | tonumber) * 60))
         end;
       def lama: (if .completed_at then (.completed_at | ts) else now end) - (.started_at | ts) | floor;
+      def pendek: sub("^Run "; "") | sub("^Analisis bagian .*"; "analisis") | sub("@.*$"; "") | sub("^Pasang komponen Android SDK$"; "SDK");
       [ .[] | select(.started_at != null and .conclusion != "skipped")
         | { n: .name, t: lama,
             l: ([ .steps[]? | select(.completed_at != null and .started_at != null and .conclusion != "skipped")
-                  | {n: .name, d: lama} ] | sort_by(-.d) | .[0:3] | map("\(.n) \(.d)") | join(" · ")) } ]
+                  | select(.name | test("^(Set up job|Complete job|Post )") | not)
+                  | {n: (.name | pendek), d: lama} ] | sort_by(-.d) | .[0:2] | map("\(.n) \(.d)") | join(" · ")) } ]
       | (.[] | "| \(.n) | \(.t) | \(.l) |"), "| Jumlah semua job | \(map(.t) | add) | |"'
   echo ""
 } >> "$GITHUB_STEP_SUMMARY"

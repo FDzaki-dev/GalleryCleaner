@@ -20,7 +20,8 @@
 <summary><b>Fakta terverifikasi</b></summary>
 
 - Batch150 belum diverifikasi lewat CI menurut catatan terakhir.
-- Batch151–152 (dokumentasi dan CI): YAML dan skrip shell diperiksa lokal; Gradle gerbang validasi, SpotBugs, dan ArchUnit belum pernah dijalankan.
+- Gerbang validasi run 4 (Batch155): ArchUnit, lintDebug, tes unit (4), dan peringatan Kotlin LULUS; SpotBugs GAGAL (794 temuan, hampir semuanya catatan `BC_*` dari bytecode Kotlin); detekt dan detektDebug GAGAL (masing-masing 5 temuan).
+- Ringkasan Gradle per job muncul di run karena `setup-gradle` menulisnya secara bawaan; Batch156 mematikannya (`add-job-summary: never`), belum diverifikasi lewat CI.
 - CI memakai Gradle 9.8.0 yang dipatok, `ubuntu-24.04`; cache hanya ditulis pada jalankan manual.
 - Komentar kode Kotlin/Gradle dan berkas di `docs/arsip/` belum diterjemahkan.
 
@@ -37,6 +38,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch155, kegagalan unduh dependensi (run 273 dan 274) sesudah Batch154.
-- **STATUS:** mirror ditambahkan, `NOT_VERIFIED`. Kode Batch154 juga belum pernah dikompilasi.
-- **BERIKUTNYA:** baca hasil CI Batch155; triase galat kompilasi dan temuan SpotBugs bila ada.
+- **FITUR/BUG:** Batch156, ringkasan run Gerbang Validasi terlalu banyak (tujuh ringkasan Gradle per job).
+- **STATUS:** `add-job-summary: never` dan tabel lini masa ringkas ditambahkan, `NOT_VERIFIED`.
+- **BERIKUTNYA:** cek halaman ringkasan run Batch156; lalu triase temuan detekt (5) dan SpotBugs (`NP_*` dan `STCAL_*` dulu, catatan `BC_*` belakangan).
