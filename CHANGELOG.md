@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch215 — 2026-12-24 · Refresh layar terukur benar</b></summary>
+
+- Laporan log membaca refresh layar setelah mode sentuh sempat aktif.
+
+</details>
+
+<details>
 <summary><b>Batch214 — 2026-12-24 · Layar mulus saat disentuh</b></summary>
 
 - Refresh tertinggi diminta saat layar disentuh, lalu dilepas 3 detik setelah jari diangkat.

@@ -16,6 +16,7 @@ import android.view.Display
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
+import kotlinx.coroutines.delay
 import java.io.File
 import java.io.IOException
 import java.text.SimpleDateFormat
@@ -79,6 +80,7 @@ object LogCollector {
     private const val APP_PACKAGE = "com.example.gallerycleaner"
     private const val MB = 1024L * 1024L
     private const val KB_PER_MB_SPEC = 1024
+    private const val DISPLAY_SETTLE_MS = 1_000L
     private val FRAME_FIELDS = listOf(
         "Total frames rendered", "Janky frames", "50th percentile", "90th percentile",
         "95th percentile", "99th percentile", "Number Missed Vsync", "Number Slow UI thread"
@@ -145,6 +147,8 @@ object LogCollector {
 
     private suspend fun specs(context: Context): String = buildString {
         appendApp(context)
+        // Laporan dipicu sentuhan; beri waktu layar berganti mode sebelum refresh dibaca.
+        delay(DISPLAY_SETTLE_MS)
         appendDevice(context)
         appendPerformance(context)
     }
