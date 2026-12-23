@@ -38,7 +38,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch166, tahap 2a: `collectAsStateWithLifecycle` di `SettingsScreen` (dependensi `lifecycle-runtime-compose` 2.8.2 + keep R8, karena itu 3 berkas).
-- **FAKTA:** gerbang run 13 (Batch165) 6/7 lulus; satu-satunya gagal = `Name shadowed: current`, diperbaiki di Batch166.
-- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; buka Pengaturan di APK rilis untuk memastikan tidak crash).
-- **BERIKUTNYA:** tahap 2b = `MainActivity`, lalu `SwipeScreen`, `SwipeScreenCard`, `GlassButton`. Tahap 3 = audit `verticalScroll`, blur, target sentuh 48dp, state ke ViewModel.
+- **FITUR/BUG:** Batch167, tahap 2b: `collectAsStateWithLifecycle` di `MainActivity` dan `SwipeScreen`.
+- **FAKTA:** pemilik melaporkan Batch166 nol temuan di gerbang. Uji di perangkat belum dilaporkan.
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; cek kunci aplikasi setelah kembali dari latar belakang).
+- **BERIKUTNYA:** tahap 2c = `SwipeScreenCard`, `GlassButton`. Tahap 3 = audit `verticalScroll`, blur, target sentuh 48dp, state ke ViewModel.

@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animate
@@ -67,18 +68,18 @@ fun SwipeScreen(
     // See SettingsStore.kt's shareTextEnabledFlow doc for the off-by-
     // default reasoning.
     val settingsStore = remember { SettingsStore(context) }
-    val shareTextEnabled by settingsStore.shareTextEnabledFlow.collectAsState(initial = false)
+    val shareTextEnabled by settingsStore.shareTextEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
     // Batch144 "Manage move-to albums": pin/sembunyi folder tujuan di
     // OrganizeFolderDialog. Default kosong = dialog persis kayak sebelumnya.
-    val pinnedMoveFolders by settingsStore.pinnedMoveFoldersFlow.collectAsState(initial = emptySet<String>())
-    val hiddenMoveFolders by settingsStore.hiddenMoveFoldersFlow.collectAsState(initial = emptySet<String>())
+    val pinnedMoveFolders by settingsStore.pinnedMoveFoldersFlow.collectAsStateWithLifecycle(initialValue = emptySet<String>())
+    val hiddenMoveFolders by settingsStore.hiddenMoveFoldersFlow.collectAsStateWithLifecycle(initialValue = emptySet<String>())
     // [Batch146] "Personalize cleaning screen" (Fase E) — 4 toggle tampilan
     // dari Sponge 2.6.1. Initial = nilai default di SettingsStore biar frame
     // pertama nggak kedip beda dari kondisi yang disimpan.
-    val showTopMediaStrip by settingsStore.showTopMediaStripFlow.collectAsState(initial = true)
-    val showFileDetails by settingsStore.showFileDetailsFlow.collectAsState(initial = true)
-    val showMoveFolders by settingsStore.showMoveFoldersFlow.collectAsState(initial = true)
-    val proceedButtonOnTop by settingsStore.proceedButtonOnTopFlow.collectAsState(initial = false)
+    val showTopMediaStrip by settingsStore.showTopMediaStripFlow.collectAsStateWithLifecycle(initialValue = true)
+    val showFileDetails by settingsStore.showFileDetailsFlow.collectAsStateWithLifecycle(initialValue = true)
+    val showMoveFolders by settingsStore.showMoveFoldersFlow.collectAsStateWithLifecycle(initialValue = true)
+    val proceedButtonOnTop by settingsStore.proceedButtonOnTopFlow.collectAsStateWithLifecycle(initialValue = false)
     var index by remember(group.key) { mutableIntStateOf(0) }
     // Re-sorted view of this folder's items — ROADMAP Fase A item 4.
     // Audit finding (Batch20): Sort already reached SwipeScreen correctly

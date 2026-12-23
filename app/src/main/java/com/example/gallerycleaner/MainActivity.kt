@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableFloatStateOf
 import android.Manifest
 import android.app.RecoverableSecurityException
@@ -134,8 +135,8 @@ class MainActivity : FragmentActivity() {
         TrashExpiryWorker.schedule(applicationContext)
 
         setContent {
-            val themeMode by settingsStore.themeModeFlow.collectAsState(initial = ThemeMode.DARK)
-            val appTheme by settingsStore.appThemeFlow.collectAsState(initial = AppTheme.SIGNATURE)
+            val themeMode by settingsStore.themeModeFlow.collectAsStateWithLifecycle(initialValue = ThemeMode.DARK)
+            val appTheme by settingsStore.appThemeFlow.collectAsStateWithLifecycle(initialValue = AppTheme.SIGNATURE)
             val darkTheme = when (themeMode) {
                 ThemeMode.DARK -> true
                 ThemeMode.LIGHT -> false
@@ -169,7 +170,7 @@ class MainActivity : FragmentActivity() {
                     // security feature. null is treated as "don't know
                     // yet" below and renders neither screen until resolved,
                     // which fails closed instead of open.
-                    val appLockEnabled by settingsStore.appLockEnabledFlow.collectAsState(initial = null)
+                    val appLockEnabled by settingsStore.appLockEnabledFlow.collectAsStateWithLifecycle(initialValue = null)
                     // rememberSaveable, not remember: on rotation the whole
                     // Activity is torn down and recreated (no
                     // android:configChanges override in the manifest), so a
@@ -355,13 +356,13 @@ fun AppRoot(
     val context = androidx.compose.ui.platform.LocalContext.current
     val scope = rememberCoroutineScope()
     val snackbarHostState = remember { SnackbarHostState() }
-    val folderLabels by folderLabelStore.allLabelsFlow.collectAsState(initial = emptyMap())
-    val trashRetentionDays by settingsStore.trashRetentionDaysFlow.collectAsState(
-        initial = SettingsStore.DEFAULT_TRASH_RETENTION_DAYS
+    val folderLabels by folderLabelStore.allLabelsFlow.collectAsStateWithLifecycle(initialValue = emptyMap())
+    val trashRetentionDays by settingsStore.trashRetentionDaysFlow.collectAsStateWithLifecycle(
+        initialValue = SettingsStore.DEFAULT_TRASH_RETENTION_DAYS
     )
-    val hapticsEnabled by settingsStore.hapticFeedbackEnabledFlow.collectAsState(initial = true)
-    val randomModeEnabled by settingsStore.randomModeEnabledFlow.collectAsState(initial = false)
-    val randomCount by settingsStore.randomCountFlow.collectAsState(initial = DEFAULT_RANDOM_COUNT)
+    val hapticsEnabled by settingsStore.hapticFeedbackEnabledFlow.collectAsStateWithLifecycle(initialValue = true)
+    val randomModeEnabled by settingsStore.randomModeEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
+    val randomCount by settingsStore.randomCountFlow.collectAsStateWithLifecycle(initialValue = DEFAULT_RANDOM_COUNT)
     // Defaults to true (not false) for the brief window before DataStore's
     // real persisted value loads — this only matters for a split second,
     // but which way it's wrong matters: defaulting true means a genuinely
@@ -369,7 +370,7 @@ fun AppRoot(
     // one-time event. Defaulting false would instead flash Onboarding in
     // front of every returning user on every single app open, which is far
     // more disruptive for the common case.
-    val hasSeenOnboarding by settingsStore.hasSeenOnboardingFlow.collectAsState(initial = true)
+    val hasSeenOnboarding by settingsStore.hasSeenOnboardingFlow.collectAsStateWithLifecycle(initialValue = true)
 
     // State untuk mengontrol pop-up tampilan error crash
     var activeCrashLog by remember { mutableStateOf(initialCrashLog) }
@@ -516,10 +517,10 @@ fun AppRoot(
         onShortcutActionConsumed()
     }
 
-    val trashedItems by trashStore.trashedItemsFlow.collectAsState(initial = emptyList())
+    val trashedItems by trashStore.trashedItemsFlow.collectAsStateWithLifecycle(initialValue = emptyList())
     val trashedIds = remember(trashedItems) { trashedItems.map { it.id }.toSet() }
     val expiredIds by remember(trashRetentionDays) { trashStore.expiredItemIdsFlow(trashRetentionDays) }
-        .collectAsState(initial = emptySet())
+        .collectAsStateWithLifecycle(initialValue = emptySet())
 
     var isLoadingMore by remember { mutableStateOf(false) }
     // Bumping this re-runs the effect below even though `hasPermission`
@@ -694,10 +695,10 @@ fun AppRoot(
         duplicateScanProgress = 0f
     }
 
-    val totalFreedBytes by statsStore.totalFreedBytesFlow.collectAsState(initial = 0L)
-    val totalDeletedCount by statsStore.totalDeletedCountFlow.collectAsState(initial = 0)
-    val cleanupGoalBytes by settingsStore.cleanupGoalBytesFlow.collectAsState(initial = DEFAULT_CLEANUP_GOAL_BYTES)
-    val backupBeforeDeleteEnabled by settingsStore.backupBeforeDeleteEnabledFlow.collectAsState(initial = false)
+    val totalFreedBytes by statsStore.totalFreedBytesFlow.collectAsStateWithLifecycle(initialValue = 0L)
+    val totalDeletedCount by statsStore.totalDeletedCountFlow.collectAsStateWithLifecycle(initialValue = 0)
+    val cleanupGoalBytes by settingsStore.cleanupGoalBytesFlow.collectAsStateWithLifecycle(initialValue = DEFAULT_CLEANUP_GOAL_BYTES)
+    val backupBeforeDeleteEnabled by settingsStore.backupBeforeDeleteEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
 
     // Surface the biggest space hogs directly on the dashboard. This turns
     // storage pressure into an immediately actionable list instead of making

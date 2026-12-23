@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch167 — 2026-12-23 · Layar utama dan geser sadar siklus hidup</b></summary>
+
+- Layar utama dan layar geser berhenti membaca data saat aplikasi di latar belakang.
+
+</details>
+
+<details>
 <summary><b>Batch166 — 2026-12-23 · Pengaturan sadar siklus hidup</b></summary>
 
 - Pengaturan berhenti membaca data saat aplikasi di latar belakang.
