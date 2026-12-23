@@ -19,8 +19,7 @@
 <details>
 <summary><b>Fakta terverifikasi</b></summary>
 
-- Batch150 belum diverifikasi lewat CI menurut catatan terakhir.
-- Gerbang validasi run 4 dan run 5 (Batch155 dan 156, temuan identik): ArchUnit, lintDebug, tes unit (4), dan peringatan Kotlin LULUS; SpotBugs GAGAL (794 temuan, hampir semuanya catatan `BC_*` dari bytecode Kotlin); detekt dan detektDebug GAGAL (masing-masing 5 temuan).
+- Batch174, Gerbang Validasi run 22: 7/7 lulus, 0 temuan.
 - Ringkasan Gradle per job muncul di run karena `setup-gradle` menulisnya secara bawaan; Batch156 mematikannya (`add-job-summary: never`), belum diverifikasi lewat CI.
 - CI memakai Gradle 9.8.0 yang dipatok, `ubuntu-24.04`; cache Gerbang Validasi hanya ditulis pada jalankan manual; Build APK juga menulis cache saat push ke `main` (permintaan percepatan build).
 - Komentar kode Kotlin/Gradle dan berkas di `docs/arsip/` belum diterjemahkan.
@@ -38,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch174, label laporan crash (`CrashLogger.kt`, `app/build.gradle.kts`, `proguard-rules.pro`).
-- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`) di APK 1.0.291, thread utama. Penyebab BELUM diketahui: jejak teracak dan mapping tidak tersedia.
-- **STATUS:** `NOT_VERIFIED` (belum dikompilasi).
-- **BERIKUTNYA:** ulangi crash di APK Batch174, lalu analisis laporan `SNP_crash_...`.
+- **FITUR/BUG:** Batch175, 15 anotasi peringatan CI (Node 20 dan `setup-java@v4`) di run 22. Workflow diubah atas permintaan pengguna.
+- **STATUS:** `NOT_VERIFIED` (versi action belum dijalankan di CI).
+- **BERIKUTNYA:** cek anotasi run Build APK dan Gerbang Validasi setelah push.
+- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`) di APK 1.0.291, thread utama. Penyebab BELUM diketahui. Ulangi crash di APK Batch174 atau lebih baru, lalu analisis laporan `SNP_crash_...`.

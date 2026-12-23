@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch175 — 2026-12-23 · Peringatan CI dibersihkan</b></summary>
+
+- Semua GitHub Actions dinaikkan ke versi berbasis Node 24 di Build APK dan Gerbang Validasi.
+- Peringatan `setup-java@v4` usang ditangani dengan `@v5`.
+
+</details>
+
+<details>
 <summary><b>Batch174 — 2026-12-23 · Laporan crash berlabel</b></summary>
 
 - Nama berkas dan kepala laporan crash memuat Snaply, batch, jenis galat, dan titik kode.

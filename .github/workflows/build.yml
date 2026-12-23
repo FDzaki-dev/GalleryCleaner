@@ -22,7 +22,7 @@ jobs:
     timeout-minutes: 30
     steps:
       - name: Ambil kode
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - name: Tentukan label artifact
@@ -35,13 +35,13 @@ jobs:
             >> "$GITHUB_ENV"
 
       - name: Siapkan JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
 
       - name: Siapkan Gradle
-        uses: gradle/actions/setup-gradle@v4
+        uses: gradle/actions/setup-gradle@v5
         with:
           gradle-version: "9.8.0"
           add-job-summary: never
@@ -104,7 +104,7 @@ jobs:
 
       - name: Unggah log kegagalan
         if: failure()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: ${{ env.LOG_FILE }}
           path: ${{ env.LOG_FILE }}
@@ -227,7 +227,7 @@ jobs:
       - name: Terbitkan rilis
         id: release
         if: github.ref_name == 'main' || github.ref_name == 'master'
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           tag_name: v1.0.${{ github.run_number }}
           name: GalleryCleaner v1.0.${{ github.run_number }}
@@ -239,7 +239,7 @@ jobs:
 
       - name: Unggah APK
         id: unggah
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: SNP_apk_${{ env.LABEL }}
           path: app/build/outputs/apk/release/${{ env.OUT_NAME }}
