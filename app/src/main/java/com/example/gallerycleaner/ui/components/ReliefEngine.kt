@@ -157,7 +157,7 @@ fun rememberReliefTokens(): ReliefTokens {
 @Immutable
 data class PressAction(val pressed: Boolean, val onClick: () -> Unit)
 
-private const val PRESS_HOLD_MS = 120L
+private const val PRESS_HOLD_MS = 70L
 
 /** Tahan tampilan tertekan sebentar sebelum aksi, agar ketukan cepat tetap terlihat. */
 @Composable

@@ -1,5 +1,7 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.IosPage
+import com.example.gallerycleaner.ui.components.iosTransition
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableFloatStateOf
 import android.Manifest
@@ -305,6 +307,13 @@ private sealed class Screen {
     object Settings : Screen()
     data class Swipe(val group: MediaGroup) : Screen()
     object Home : Screen()
+}
+
+private fun screenDepth(screen: Screen): Int = when (screen) {
+    Screen.Permission -> 0
+    Screen.Onboarding -> 1
+    Screen.Home -> 2
+    Screen.Trash, Screen.Settings, is Screen.Swipe -> 3
 }
 
 /** Bundles every value derived from (allMedia, trashedIds, expiredIds) that
@@ -1085,13 +1094,12 @@ fun AppRoot(
         androidx.compose.animation.AnimatedContent(
             targetState = currentScreen,
             transitionSpec = {
-                (androidx.compose.animation.fadeIn(tween(180)) +
-                    androidx.compose.animation.slideInHorizontally(tween(220)) { it / 8 })
-                    .togetherWith(androidx.compose.animation.fadeOut(tween(120)))
+                val target = screenDepth(targetState)
+                iosTransition(forward = target >= screenDepth(initialState), depth = target)
             },
             label = "screen-transition"
         ) { screen ->
-            when (screen) {
+            IosPage { when (screen) {
                 Screen.Permission -> PermissionScreen(
                     permanentlyDenied = permissionPermanentlyDenied,
                     onRequest = { permissionLauncher.launch(requiredPermissions()) },
@@ -1246,7 +1254,7 @@ fun AppRoot(
                         scope.launch { settingsStore.setCleanupGoalBytes(bytes) }
                     }
                 )
-            }
+            } }
         }
 
         SnackbarHost(

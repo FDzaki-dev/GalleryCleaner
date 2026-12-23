@@ -1,5 +1,8 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.IosPage
+import com.example.gallerycleaner.ui.components.iosTransition
+import androidx.compose.animation.AnimatedContent
 import com.example.gallerycleaner.ui.theme.materialStyleFor
 import com.example.gallerycleaner.ui.components.withAccent
 import com.example.gallerycleaner.ui.components.extrudedShadow
@@ -352,8 +355,14 @@ fun SettingsScreen(
             )
         }
     ) { padding ->
-        val openSection = section
-        if (openSection == null) {
+        AnimatedContent(
+            targetState = section,
+            transitionSpec = {
+                val depth = if (targetState == null) 0 else 1
+                iosTransition(forward = targetState != null, depth = depth)
+            },
+            label = "settings-section"
+        ) { openSection -> IosPage { if (openSection == null) {
             SettingsMenu(
                 onSelect = { section = it },
                 modifier = Modifier.padding(padding)
@@ -818,7 +827,7 @@ fun SettingsScreen(
                     }
                 }
             }
-        }
+        } } }
     }
 }
 

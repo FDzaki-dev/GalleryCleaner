@@ -1,5 +1,8 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.IosPage
+import com.example.gallerycleaner.ui.components.iosTransition
+import androidx.compose.animation.AnimatedContent
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -113,7 +116,9 @@ fun HomeScreen(
     // active photo is already in there once, grouped by month/album, so
     // flattening gives the full searchable set for free without MainActivity
     // needing to thread a second, parallel copy of the same data down.
-    val allActiveItems = remember(groups) { groups.flatMap { it.items } }
+    val allActiveItems = remember(groups, isSearchActive) {
+        if (isSearchActive) groups.flatMap { it.items } else emptyList()
+    }
 
     // debouncedQuery lags searchQuery by 150ms of no typing. The TextField
     // below is still bound directly to searchQuery, so every keystroke
@@ -312,7 +317,14 @@ fun HomeScreen(
                 }
             )
         } else {
-        when {
+        AnimatedContent(
+            targetState = section,
+            transitionSpec = {
+                val depth = if (targetState == null) 0 else 1
+                iosTransition(forward = targetState != null, depth = depth)
+            },
+            label = "home-section"
+        ) { current -> IosPage { when {
             isLoading -> Box(
                 Modifier.padding(padding).fillMaxSize(),
                 contentAlignment = Alignment.Center
@@ -328,7 +340,7 @@ fun HomeScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            section == null -> HomeHub(
+            current == null -> HomeHub(
                 modifier = Modifier.padding(padding),
                 albumCount = groups.size,
                 onSelect = { nav.section = it }
@@ -351,12 +363,12 @@ fun HomeScreen(
                     )
             }
             else -> LazyColumn(
-                state = if (section == HomeSection.ALL_PHOTOS) nav.photosListState else sectionListState,
+                state = if (current == HomeSection.ALL_PHOTOS) nav.photosListState else sectionListState,
                 modifier = Modifier.padding(padding).fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp)
             ) {
-                if (section == HomeSection.QUICK_CLEAN) {
+                if (current == HomeSection.QUICK_CLEAN) {
                 if (largestItems.isNotEmpty()) {
                     item {
                         LargestFilesCard(
@@ -390,7 +402,7 @@ fun HomeScreen(
                 }
                 }
 
-                if (section == HomeSection.SCANS) {
+                if (current == HomeSection.SCANS) {
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         ScanTriggerRow(
@@ -457,7 +469,7 @@ fun HomeScreen(
                 }
                 }
 
-                if (section == HomeSection.ALL_PHOTOS) {
+                if (current == HomeSection.ALL_PHOTOS) {
                 item {
                     FilterRow(
                         groupMode = groupMode,
@@ -480,7 +492,7 @@ fun HomeScreen(
                 }
                 }
             }
-        }
+        } } }
         }
     }
 }

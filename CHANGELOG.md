@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch179 — 2026-12-23 · Transisi ala iOS</b></summary>
+
+- Pindah layar, ubin Beranda, dan menu Pengaturan memakai geser dorong dan tarik.
+- Jeda efek tekan dipendekkan; Beranda tidak lagi menyusun daftar pencarian saat tidak mencari.
+
+</details>
+
+<details>
 <summary><b>Batch178 — 2026-12-23 · Showcase tema dan efek tekan</b></summary>
 
 - Kartu pilihan tema tampil dengan warna, siluet, dan kedalaman temanya sendiri.
