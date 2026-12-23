@@ -23,7 +23,6 @@ object CrashLogger {
     private const val APP_FOLDER = "GalleryCleaner"
     private const val LOG_SUBDIR = "logs"
     private const val MAX_LOGS = 50
-    private val fileNameFormat = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US)
 
     fun install(context: Context) {
         val appContext = context.applicationContext
@@ -43,7 +42,9 @@ object CrashLogger {
 
     private fun writeCrashLog(context: Context, thread: Thread, throwable: Throwable) {
         val now = Date()
-        val fileName = "crash_${fileNameFormat.format(now)}_${UUID.randomUUID()}.txt"
+        // SimpleDateFormat tidak aman lintas-thread; handler bisa jalan bersamaan, jadi buat per panggilan.
+        val stempel = SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(now)
+        val fileName = "crash_${stempel}_${UUID.randomUUID()}.txt"
         val content = buildLogContent(context, thread, throwable, now)
 
         writeViaMediaStore(context, fileName, content)

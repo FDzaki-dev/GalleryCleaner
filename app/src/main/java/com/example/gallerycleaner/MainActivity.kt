@@ -827,8 +827,9 @@ fun AppRoot(
                         pendingCompressRetry = items
                         compressRequestLauncher.launch(IntentSenderRequest.Builder(pending.intentSender).build())
                     }
+                } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                    throw e
                 } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                    if (e is kotlin.coroutines.cancellation.CancellationException) throw e
                     android.util.Log.w("MainActivity", "Kegagalan ditangani", e)
                     withContext(Dispatchers.Main) {
                         snackbarHostState.showSnackbar("Gagal meminta izin kompresi")
@@ -1016,8 +1017,9 @@ fun AppRoot(
                         pendingOrganizeRetry = items to targetFolder
                         organizeRequestLauncher.launch(IntentSenderRequest.Builder(pending.intentSender).build())
                     }
+                } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                    throw e
                 } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                    if (e is kotlin.coroutines.cancellation.CancellationException) throw e
                     android.util.Log.w("MainActivity", "Kegagalan ditangani", e)
                     withContext(Dispatchers.Main) {
                         snackbarHostState.showSnackbar("Gagal meminta izin untuk memindahkan berkas")
@@ -1180,8 +1182,9 @@ fun AppRoot(
                                         trashStore.remove(ids)
                                     }
                                 }
+                            } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                                throw e
                             } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                                if (e is kotlin.coroutines.cancellation.CancellationException) throw e
                                 android.util.Log.w("MainActivity", "Kegagalan ditangani", e)
                                 snackbarHostState.showSnackbar("Gagal memproses data geseran")
                             }

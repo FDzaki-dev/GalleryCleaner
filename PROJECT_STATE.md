@@ -20,7 +20,7 @@
 <summary><b>Fakta terverifikasi</b></summary>
 
 - Batch150 belum diverifikasi lewat CI menurut catatan terakhir.
-- Gerbang validasi run 4 (Batch155): ArchUnit, lintDebug, tes unit (4), dan peringatan Kotlin LULUS; SpotBugs GAGAL (794 temuan, hampir semuanya catatan `BC_*` dari bytecode Kotlin); detekt dan detektDebug GAGAL (masing-masing 5 temuan).
+- Gerbang validasi run 4 dan run 5 (Batch155 dan 156, temuan identik): ArchUnit, lintDebug, tes unit (4), dan peringatan Kotlin LULUS; SpotBugs GAGAL (794 temuan, hampir semuanya catatan `BC_*` dari bytecode Kotlin); detekt dan detektDebug GAGAL (masing-masing 5 temuan).
 - Ringkasan Gradle per job muncul di run karena `setup-gradle` menulisnya secara bawaan; Batch156 mematikannya (`add-job-summary: never`), belum diverifikasi lewat CI.
 - CI memakai Gradle 9.8.0 yang dipatok, `ubuntu-24.04`; cache hanya ditulis pada jalankan manual.
 - Komentar kode Kotlin/Gradle dan berkas di `docs/arsip/` belum diterjemahkan.
@@ -38,6 +38,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch156, ringkasan run Gerbang Validasi terlalu banyak (tujuh ringkasan Gradle per job).
-- **STATUS:** `add-job-summary: never` dan tabel lini masa ringkas ditambahkan, `NOT_VERIFIED`.
-- **BERIKUTNYA:** cek halaman ringkasan run Batch156; lalu triase temuan detekt (5) dan SpotBugs (`NP_*` dan `STCAL_*` dulu, catatan `BC_*` belakangan).
+- **FITUR/BUG:** Batch157, temuan validasi bertahap (run 5 Batch156: SpotBugs 794, detekt 5, detektDebug 5; sama dengan run 4 karena Batch156 hanya CI).
+- **STATUS:** tahap 1 selesai di kode, `NOT_VERIFIED`: tiga `catch` di `MainActivity.kt` dan `STCAL` di `CrashLogger.kt`.
+- **BERIKUTNYA:** tahap 2 = detekt sisa (`HashCacheStore.kt:59`, `UpdateChecker.kt:199`), lalu `NP_NONNULL_PARAM_VIOLATION` di `MediaScanner.kt` (7). Empat `NP_*` error di `MainActivity.kt` (baris 137, 138, 172, 294) kemungkinan positif palsu dari `lateinit` dan `collectAsState`; putuskan setelah baca hasil CI.

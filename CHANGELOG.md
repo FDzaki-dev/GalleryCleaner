@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch157 — 2026-12-23 · Temuan validasi tahap 1</b></summary>
+
+- detekt `InstanceOfCheckForException`: tiga `catch` di `MainActivity.kt` dipecah jadi `CancellationException` lalu `Exception`.
+- SpotBugs `STCAL`: `CrashLogger.kt` membuat `SimpleDateFormat` per panggilan, bukan bersama.
+
+</details>
+
+<details>
 <summary><b>Batch156 — 2026-12-23 · Ringkasan run Gerbang Validasi diringkas</b></summary>
 
 - Ringkasan Gradle bawaan `setup-gradle` dimatikan di tujuh job `analisis`; yang tersisa hanya ringkasan `laporan (gabung)`.
