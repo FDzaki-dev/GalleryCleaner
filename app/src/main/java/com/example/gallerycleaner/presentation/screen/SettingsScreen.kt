@@ -1,5 +1,7 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefSwitch
+import com.example.gallerycleaner.ui.components.ReliefChip
 import androidx.compose.material.icons.filled.BugReport
 import com.example.gallerycleaner.ui.components.AdaptiveTopBar
 import com.example.gallerycleaner.ui.components.IosPage
@@ -421,7 +423,7 @@ fun SettingsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Switch(
+                            ReliefSwitch(
                                 checked = matchSystem,
                                 onCheckedChange = { on ->
                                     viewModel.save {
@@ -449,7 +451,7 @@ fun SettingsScreen(
                                     color = MaterialTheme.colorScheme.onSurfaceVariant
                                 )
                             }
-                            Switch(
+                            ReliefSwitch(
                                 checked = resolvedDark,
                                 enabled = !matchSystem,
                                 onCheckedChange = { on ->
@@ -503,10 +505,10 @@ fun SettingsScreen(
                         horizontalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
                         SettingsStore.RETENTION_OPTIONS.forEach { days ->
-                            FilterChip(
+                            ReliefChip(
                                 selected = retentionDays == days,
                                 onClick = { viewModel.save { setTrashRetentionDays(days) } },
-                                label = { Text(stringResource(R.string.settings_trash_retention_days, days)) }
+                                label = stringResource(R.string.settings_trash_retention_days, days)
                             )
                         }
                     }
@@ -529,7 +531,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(
+                        ReliefSwitch(
                             checked = backupBeforeDeleteEnabled,
                             onCheckedChange = { viewModel.save { setBackupBeforeDeleteEnabled(it) } }
                         )
@@ -553,7 +555,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(
+                        ReliefSwitch(
                             checked = inProgressReminderEnabled,
                             onCheckedChange = { onReminderToggle(false, it) }
                         )
@@ -575,7 +577,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(checked = reminderEnabled, onCheckedChange = { onReminderToggle(true, it) })
+                        ReliefSwitch(checked = reminderEnabled, onCheckedChange = { onReminderToggle(true, it) })
                     }
                 }
                     }
@@ -596,7 +598,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(
+                        ReliefSwitch(
                             checked = randomModeEnabled,
                             onCheckedChange = { viewModel.save { setRandomModeEnabled(it) } }
                         )
@@ -669,7 +671,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(
+                        ReliefSwitch(
                             checked = videoSoundEnabled,
                             onCheckedChange = { viewModel.save { setVideoSoundEnabled(it) } }
                         )
@@ -691,7 +693,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(
+                        ReliefSwitch(
                             checked = shareTextEnabled,
                             onCheckedChange = { viewModel.save { setShareTextEnabled(it) } }
                         )
@@ -717,7 +719,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(
+                        ReliefSwitch(
                             checked = animateButtonsEnabled,
                             onCheckedChange = { viewModel.save { setAnimateButtonsEnabled(it) } }
                         )
@@ -779,7 +781,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(
+                        ReliefSwitch(
                             checked = hapticsEnabled,
                             onCheckedChange = { viewModel.save { setHapticFeedbackEnabled(it) } }
                         )
@@ -807,7 +809,7 @@ fun SettingsScreen(
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                         }
-                        Switch(
+                        ReliefSwitch(
                             checked = appLockEnabled,
                             enabled = isDeviceSecure,
                             onCheckedChange = { viewModel.save { setAppLockEnabled(it) } }
@@ -1044,6 +1046,6 @@ private fun SettingsSwitchRow(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
-        Switch(checked = checked, onCheckedChange = onCheckedChange)
+        ReliefSwitch(checked = checked, onCheckedChange = onCheckedChange)
     }
 }

@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch186, Fase 5 relief (tipografi timbul/pahat) di `HomeScreenSections.kt` dan `SwipeScreenControls.kt`.
-- **STATUS:** `NOT_VERIFIED`. Batch185 lulus analisis CI 7/7 (dilaporkan pengguna 23-12).
-- **BERIKUTNYA:** uji perangkat: keterbacaan teks di 4 tema (terang/gelap), thumbnail video, gestur kembali; kirim log baru.
+- **FITUR/BUG:** Batch187, `ReliefControls.kt` (sakelar, tombol, chip) dipakai di `SettingsScreen.kt` dan `UpdateCard.kt`. Tiga berkas kode karena ada kontrak komponen bersama baru.
+- **STATUS:** `NOT_VERIFIED`.
+- **BERIKUTNYA:** dialog (7), `TextButton` (24), `IconButton` (24), slider (2), indikator tak tentu, kolom teks (3), chip di Beranda/Diagnostik. Uji perangkat Batch186–187.
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.

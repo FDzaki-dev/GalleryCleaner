@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.ReliefButton
 import android.text.format.Formatter
 import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
@@ -81,17 +82,17 @@ internal fun UpdateCard(
             }
             val button = Modifier.fillMaxWidth().heightIn(min = 48.dp)
             when (state) {
-                is UpdateUiState.Available -> Button(onClick = { onDownload(state.info) }, modifier = button) {
+                is UpdateUiState.Available -> ReliefButton(onClick = { onDownload(state.info) }, modifier = button) {
                     Text(
                         stringResource(R.string.settings_update_dialog_download_btn) + " (" +
                             Formatter.formatShortFileSize(context, state.info.apkSizeBytes) + ")"
                     )
                 }
-                is UpdateUiState.ReadyToInstall -> Button(onClick = { onInstall(state.file) }, modifier = button) {
+                is UpdateUiState.ReadyToInstall -> ReliefButton(onClick = { onInstall(state.file) }, modifier = button) {
                     Text(stringResource(R.string.settings_update_dialog_install_btn))
                 }
                 UpdateUiState.Idle, UpdateUiState.UpToDate, is UpdateUiState.Error ->
-                    Button(onClick = onCheck, modifier = button) {
+                    ReliefButton(onClick = onCheck, modifier = button) {
                         Text(stringResource(R.string.settings_check_update_title))
                     }
                 UpdateUiState.Checking, is UpdateUiState.Downloading -> {}
