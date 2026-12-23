@@ -126,9 +126,9 @@ private val Heritage = ReliefProfile(
     card = RoundedCornerShape(12.dp),
     button = RoundedCornerShape(4.dp),
     chip = RoundedCornerShape(4.dp),
-    depth = 3,
-    bevelWidth = 1f,
-    frame = Color(0x59C5A059)
+    depth = 6,
+    bevelWidth = 2f,
+    frame = Color(0xFFC5A059)
 )
 
 private const val WALL_SHADE = 0.35f
@@ -227,19 +227,43 @@ fun Modifier.reliefRaised(
     val edge = splitLight(light, dark, size)
     val stroke = Stroke((tokens.bevelWidth * 2).dp.toPx())
     val step = 1.dp.toPx()
-    val framed = !accent && tokens.frame != Color.Unspecified && shape == tokens.card
-    val inset = 4.dp.toPx()
+    // Ornamen hanya untuk permukaan seukuran kartu; tombol dan chip tetap polos.
+    val framed = !accent && tokens.frame != Color.Unspecified &&
+        size.width >= 200.dp.toPx() && size.height >= 64.dp.toPx()
+    val inset = 6.dp.toPx()
     val frameSize = Size((size.width - inset * 2).coerceAtLeast(0f), (size.height - inset * 2).coerceAtLeast(0f))
-    val frameRadius = CornerRadius(8.dp.toPx())
-    val frameStroke = Stroke(0.75.dp.toPx())
+    val frameRadius = CornerRadius(7.dp.toPx())
+    val frameStroke = Stroke(1.dp.toPx())
+    val half = 4.dp.toPx()
+    val diamonds = Path().apply {
+        if (framed) {
+            for (y in floatArrayOf(inset, size.height - inset)) {
+                val x = size.width / 2f
+                moveTo(x, y - half)
+                lineTo(x + half, y)
+                lineTo(x, y + half)
+                lineTo(x - half, y)
+                close()
+            }
+        }
+    }
+    val velvet = Brush.verticalGradient(
+        listOf(
+            lerp(tokens.raised, Color(0xFF6B1422), if (tokens.raised.luminance() < 0.5f) 0.55f else 0.09f),
+            tokens.raised
+        ),
+        endY = size.height
+    )
     onDrawBehind {
         for (i in depth downTo 1) {
             translate(i * step, i * step) { drawOutline(outline, if (i == depth) tokens.rim else wall) }
         }
-        drawOutline(outline, fill)
+        if (framed) drawOutline(outline, velvet) else drawOutline(outline, fill)
         clipPath(clip) { drawOutline(outline, edge, style = stroke) }
         if (framed) {
-            drawRoundRect(tokens.frame, Offset(inset, inset), frameSize, frameRadius, frameStroke)
+            drawOutline(outline, tokens.frame, style = frameStroke)
+            drawPath(diamonds, tokens.frame)
+            drawRoundRect(tokens.frame.copy(alpha = 0.6f), Offset(inset, inset), frameSize, frameRadius, frameStroke)
         }
     }
 }

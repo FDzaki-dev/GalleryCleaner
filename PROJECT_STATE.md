@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch193, adopsi tema Old Money Burgundy (`ui/theme/BurgundyTheme.kt`). Menyentuh lebih dari 5 berkas karena kontrak `AppTheme`/`MaterialStyle` berubah.
+- **FITUR/BUG:** Batch194, ornamen kartu di `ReliefEngine.kt`; Batch193, adopsi tema Old Money Burgundy (`ui/theme/BurgundyTheme.kt`). Menyentuh lebih dari 5 berkas karena kontrak `AppTheme`/`MaterialStyle` berubah.
 - **STATUS:** `NOT_VERIFIED` (belum dikompilasi). Batch192 juga masih `NOT_VERIFIED`.
 - **BERIKUTNYA:** cek Build APK, lalu tangkapan layar Beranda dan Setelan (terang/gelap). Komponen `HeritageVelvetCard`, `EditorialPaperCard`, `AristocratPrimaryButton`, dan pembatas berlian sudah tersedia, belum dipakai layar mana pun.
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.
