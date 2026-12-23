@@ -38,6 +38,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch163, durasi Build APK (sekitar 3 menit pada Batch162 menurut pengguna).
-- **STATUS:** `NOT_VERIFIED`.
-- **BERIKUTNYA:** pastikan rilis terbit dengan APK dan catatan. Pemangkasan lanjutan menyentuh R8 (keep Media3 atau optimasi) dan berisiko; butuh durasi per langkah serta persetujuan.
+- **FITUR/BUG:** Batch164, refactor UI ke standar pipeline, tahap 1 (ANTI_SCROLL_TILES di Pengaturan).
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi).
+- **BERIKUTNYA:** tahap 2 = `collectAsStateWithLifecycle` (perlu `lifecycle-runtime-compose` 2.8.2; `SettingsScreen`, `SwipeScreen`, `SwipeScreenCard`, `GlassButton`, `MainActivity`). Tahap 3 = audit `verticalScroll` di `SwipeScreenControls.kt`/`MainActivity.kt`, blur di `ui/`, target sentuh 48dp, dan state ke ViewModel.

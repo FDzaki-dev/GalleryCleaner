@@ -7,6 +7,7 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
@@ -20,6 +21,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -36,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
+import com.example.gallerycleaner.ui.components.GlassCard
 import com.example.gallerycleaner.ui.theme.DustyRoseDelete
 import com.example.gallerycleaner.ui.theme.IndigoBg
 import com.example.gallerycleaner.ui.theme.Neumorph
@@ -59,6 +62,7 @@ fun SettingsScreen(
 ) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
+    var section by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
 
     val themeMode by settingsStore.themeModeFlow.collectAsState(initial = ThemeMode.DARK)
     val appTheme by settingsStore.appThemeFlow.collectAsState(initial = AppTheme.SIGNATURE)
@@ -301,6 +305,8 @@ fun SettingsScreen(
         }
     }
 
+    BackHandler(enabled = section != null) { section = null }
+
     Scaffold(
         // Transparent (Batch22) — see matching comment in HomeScreen.kt.
         // contentColor (Batch24 fix): M3 Scaffold derives its default
@@ -315,9 +321,9 @@ fun SettingsScreen(
         contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(R.string.settings_title)) },
+                title = { Text(stringResource(section?.titleRes ?: R.string.settings_title)) },
                 navigationIcon = {
-                    IconButton(onClick = onBack) {
+                    IconButton(onClick = { if (section == null) onBack() else section = null }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back_cd))
                     }
                 },
@@ -327,505 +333,507 @@ fun SettingsScreen(
             )
         }
     ) { padding ->
-        LazyColumn(
-            modifier = Modifier
-                .padding(padding)
-                .fillMaxSize(),
-            contentPadding = PaddingValues(16.dp)
-        ) {
-            item { SettingsSectionLabel(stringResource(R.string.settings_section_appearance)) }
-            item {
-                // Batch26 — rearsitektur: 3-way RadioButton (Match system /
-                // Light / Dark, one-directional single-select) diganti 2
-                // toggle Switch "disama ratakan" ke pola Row+Switch yang
-                // sudah dipakai konsisten di semua section lain di layar
-                // ini (Backup/Notifications/Swiping/Feedback/Privacy di
-                // bawah) — sebelumnya Appearance adalah satu-satunya
-                // section berbentuk radio-list, bukan toggle, jadi terasa
-                // beda sendiri di tengah layar yang isinya toggle semua.
-                //
-                // "Match system" ON  -> ThemeMode.SYSTEM, brightness ikut
-                //   `isSystemInDarkTheme()` live (MainActivity sudah baca
-                //   ini persis sama seperti sebelumnya, lihat komentar di
-                //   Theme.kt). Toggle "Dark mode" di bawahnya jadi
-                //   read-only (enabled=false) tapi tetap mencerminkan
-                //   status sistem saat ini secara real-time — bukan
-                //   disembunyikan — supaya user tetap lihat "oh sekarang
-                //   lagi dark karena sistem", bukan tiba-tiba blank.
-                // "Match system" OFF -> resolve ke ThemeMode konkret
-                //   (DARK/LIGHT) berdasarkan status sistem SAAT toggle
-                //   dimatikan, supaya tidak ada lompatan visual mendadak
-                //   di momen switch-off; setelah itu user bebas atur
-                //   manual lewat toggle "Dark mode" di bawahnya.
-                val systemDark = isSystemInDarkTheme()
-                val matchSystem = themeMode == ThemeMode.SYSTEM
-                val resolvedDark = if (matchSystem) systemDark else themeMode == ThemeMode.DARK
+        val current = section
+        if (current == null) {
+            SettingsMenu(
+                onSelect = { section = it },
+                modifier = Modifier.padding(padding)
+            )
+        } else {
+            LazyColumn(
+                modifier = Modifier
+                    .padding(padding)
+                    .fillMaxSize(),
+                contentPadding = PaddingValues(16.dp)
+            ) {
+                when (current) {
+                    SettingsSection.APPEARANCE -> {
+                item {
+                    // Batch26 — rearsitektur: 3-way RadioButton (Match system /
+                    // Light / Dark, one-directional single-select) diganti 2
+                    // toggle Switch "disama ratakan" ke pola Row+Switch yang
+                    // sudah dipakai konsisten di semua section lain di layar
+                    // ini (Backup/Notifications/Swiping/Feedback/Privacy di
+                    // bawah) — sebelumnya Appearance adalah satu-satunya
+                    // section berbentuk radio-list, bukan toggle, jadi terasa
+                    // beda sendiri di tengah layar yang isinya toggle semua.
+                    //
+                    // "Match system" ON  -> ThemeMode.SYSTEM, brightness ikut
+                    //   `isSystemInDarkTheme()` live (MainActivity sudah baca
+                    //   ini persis sama seperti sebelumnya, lihat komentar di
+                    //   Theme.kt). Toggle "Dark mode" di bawahnya jadi
+                    //   read-only (enabled=false) tapi tetap mencerminkan
+                    //   status sistem saat ini secara real-time — bukan
+                    //   disembunyikan — supaya user tetap lihat "oh sekarang
+                    //   lagi dark karena sistem", bukan tiba-tiba blank.
+                    // "Match system" OFF -> resolve ke ThemeMode konkret
+                    //   (DARK/LIGHT) berdasarkan status sistem SAAT toggle
+                    //   dimatikan, supaya tidak ada lompatan visual mendadak
+                    //   di momen switch-off; setelah itu user bebas atur
+                    //   manual lewat toggle "Dark mode" di bawahnya.
+                    val systemDark = isSystemInDarkTheme()
+                    val matchSystem = themeMode == ThemeMode.SYSTEM
+                    val resolvedDark = if (matchSystem) systemDark else themeMode == ThemeMode.DARK
 
-                Column(Modifier.fillMaxWidth()) {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(stringResource(R.string.settings_match_system_title), style = MaterialTheme.typography.bodyLarge)
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                stringResource(R.string.settings_match_system_subtitle),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                    Column(Modifier.fillMaxWidth()) {
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text(stringResource(R.string.settings_match_system_title), style = MaterialTheme.typography.bodyLarge)
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    stringResource(R.string.settings_match_system_subtitle),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
+                            Switch(
+                                checked = matchSystem,
+                                onCheckedChange = { on ->
+                                    scope.launch {
+                                        settingsStore.setThemeMode(
+                                            if (on) ThemeMode.SYSTEM
+                                            else if (systemDark) ThemeMode.DARK else ThemeMode.LIGHT
+                                        )
+                                    }
+                                }
                             )
                         }
-                        Switch(
-                            checked = matchSystem,
-                            onCheckedChange = { on ->
-                                scope.launch {
-                                    settingsStore.setThemeMode(
-                                        if (on) ThemeMode.SYSTEM
-                                        else if (systemDark) ThemeMode.DARK else ThemeMode.LIGHT
-                                    )
-                                }
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 8.dp),
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                                Text(stringResource(R.string.settings_dark_mode_title), style = MaterialTheme.typography.bodyLarge)
+                                Spacer(Modifier.height(2.dp))
+                                Text(
+                                    if (matchSystem) stringResource(R.string.settings_dark_mode_subtitle_system)
+                                    else stringResource(R.string.settings_dark_mode_subtitle_off),
+                                    style = MaterialTheme.typography.bodySmall,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
                             }
-                        )
-                    }
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(stringResource(R.string.settings_dark_mode_title), style = MaterialTheme.typography.bodyLarge)
-                            Spacer(Modifier.height(2.dp))
-                            Text(
-                                if (matchSystem) stringResource(R.string.settings_dark_mode_subtitle_system)
-                                else stringResource(R.string.settings_dark_mode_subtitle_off),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            Switch(
+                                checked = resolvedDark,
+                                enabled = !matchSystem,
+                                onCheckedChange = { on ->
+                                    scope.launch {
+                                        settingsStore.setThemeMode(if (on) ThemeMode.DARK else ThemeMode.LIGHT)
+                                    }
+                                }
                             )
                         }
-                        Switch(
-                            checked = resolvedDark,
-                            enabled = !matchSystem,
-                            onCheckedChange = { on ->
-                                scope.launch {
-                                    settingsStore.setThemeMode(if (on) ThemeMode.DARK else ThemeMode.LIGHT)
-                                }
-                            }
-                        )
                     }
                 }
-            }
-
-            item { Spacer(Modifier.height(24.dp)) }
-            item { SettingsSectionLabel(stringResource(R.string.settings_section_color_style)) }
-            item {
-                Text(
-                    stringResource(R.string.settings_color_style_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(start = 4.dp, top = 0.dp, end = 4.dp, bottom = 8.dp)
-                )
-            }
-            item {
-                Column(
-                    Modifier.fillMaxWidth(),
-                    verticalArrangement = Arrangement.spacedBy(10.dp)
-                ) {
-                    THEME_STYLES.forEach { style ->
-                        ThemeStyleCard(
-                            style = style,
-                            selected = appTheme == style.appTheme,
-                            onClick = { scope.launch { settingsStore.setAppTheme(style.appTheme) } }
-                        )
                     }
-                }
-            }
-
-            item { Spacer(Modifier.height(24.dp)) }
-            item { SettingsSectionLabel(stringResource(R.string.settings_section_trash)) }
-            item {
-                Text(
-                    stringResource(R.string.settings_trash_retention_hint),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
-                )
-            }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState()),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    SettingsStore.RETENTION_OPTIONS.forEach { days ->
-                        FilterChip(
-                            selected = retentionDays == days,
-                            onClick = { scope.launch { settingsStore.setTrashRetentionDays(days) } },
-                            label = { Text(stringResource(R.string.settings_trash_retention_days, days)) }
-                        )
-                    }
-                }
-            }
-
-            item { Spacer(Modifier.height(24.dp)) }
-            item { SettingsSectionLabel(stringResource(R.string.settings_section_backup)) }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(stringResource(R.string.settings_backup_before_delete_title), style = MaterialTheme.typography.bodyLarge)
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            stringResource(R.string.settings_backup_before_delete_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = backupBeforeDeleteEnabled,
-                        onCheckedChange = { scope.launch { settingsStore.setBackupBeforeDeleteEnabled(it) } }
-                    )
-                }
-            }
-
-            item { Spacer(Modifier.height(24.dp)) }
-            item { SettingsSectionLabel(stringResource(R.string.settings_section_notifications)) }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(stringResource(R.string.settings_in_progress_reminder_title), style = MaterialTheme.typography.bodyLarge)
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            stringResource(R.string.settings_in_progress_reminder_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = inProgressReminderEnabled,
-                        onCheckedChange = { onReminderToggle(false, it) }
-                    )
-                }
-            }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(stringResource(R.string.settings_cleaning_reminders_title), style = MaterialTheme.typography.bodyLarge)
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            stringResource(R.string.settings_cleaning_reminders_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(checked = reminderEnabled, onCheckedChange = { onReminderToggle(true, it) })
-                }
-            }
-
-            item { Spacer(Modifier.height(24.dp)) }
-            item { SettingsSectionLabel(stringResource(R.string.settings_section_swiping)) }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(stringResource(R.string.settings_random_mode_title), style = MaterialTheme.typography.bodyLarge)
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            stringResource(R.string.settings_random_mode_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = randomModeEnabled,
-                        onCheckedChange = { scope.launch { settingsStore.setRandomModeEnabled(it) } }
-                    )
-                }
-            }
-            item {
-                // [Batch137] Random count — Sponge parity (ROADMAP Fase E,
-                // "Cleaning Options"): a custom number instead of always
-                // shuffling every item in a group. Discrete +/- stepper
-                // (step 5) rather than a Slider — persists once per tap,
-                // same immediate-commit pattern as the switches on this
-                // screen, no drag-time DataStore write spam to worry about.
-                // Plain "−"/"+" glyphs, not new Icons — this project has 3x
-                // CI history of guessed-icon-name failures (Batch110/113/128),
-                // so a text glyph sidesteps that risk class entirely for a
-                // control this minor.
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(stringResource(R.string.settings_random_count_title), style = MaterialTheme.typography.bodyLarge)
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            stringResource(R.string.settings_random_count_subtitle, randomCount),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    IconButton(
-                        onClick = {
-                            scope.launch {
-                                settingsStore.setRandomCount(randomCount - RANDOM_COUNT_STEP)
-                            }
-                        },
-                        enabled = randomModeEnabled && randomCount > MIN_RANDOM_COUNT
-                    ) { Text("−", style = MaterialTheme.typography.titleLarge) }
+                    SettingsSection.COLOR_STYLE -> {
+                item {
                     Text(
-                        "$randomCount",
-                        style = MaterialTheme.typography.bodyLarge,
-                        modifier = Modifier.padding(horizontal = 8.dp)
-                    )
-                    IconButton(
-                        onClick = {
-                            scope.launch {
-                                settingsStore.setRandomCount(randomCount + RANDOM_COUNT_STEP)
-                            }
-                        },
-                        enabled = randomModeEnabled && randomCount < MAX_RANDOM_COUNT
-                    ) { Text("+", style = MaterialTheme.typography.titleLarge) }
-                }
-            }
-
-            item { Spacer(Modifier.height(24.dp)) }
-            item { SettingsSectionLabel(stringResource(R.string.settings_section_cleaning_options)) }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(stringResource(R.string.settings_video_sound_title), style = MaterialTheme.typography.bodyLarge)
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            stringResource(R.string.settings_video_sound_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = videoSoundEnabled,
-                        onCheckedChange = { scope.launch { settingsStore.setVideoSoundEnabled(it) } }
+                        stringResource(R.string.settings_color_style_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(start = 4.dp, top = 0.dp, end = 4.dp, bottom = 8.dp)
                     )
                 }
-            }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(stringResource(R.string.settings_share_text_title), style = MaterialTheme.typography.bodyLarge)
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            stringResource(R.string.settings_share_text_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = shareTextEnabled,
-                        onCheckedChange = { scope.launch { settingsStore.setShareTextEnabled(it) } }
-                    )
-                }
-            }
-            item {
-                // [Batch138] Animate on buttons — 4th Fase E "Cleaning
-                // Options" item. Read/write here is identical shape to
-                // the 2 switches above; the actual animation lives in
-                // GlassButton.kt (this screen just flips the stored flag).
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(stringResource(R.string.settings_animate_buttons_title), style = MaterialTheme.typography.bodyLarge)
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            stringResource(R.string.settings_animate_buttons_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = animateButtonsEnabled,
-                        onCheckedChange = { scope.launch { settingsStore.setAnimateButtonsEnabled(it) } }
-                    )
-                }
-            }
-
-            item { Spacer(Modifier.height(24.dp)) }
-            // [Batch146] "Personalize cleaning screen" (ROADMAP Fase E) —
-            // 4 toggle dirujuk dari Sponge 2.6.1. Efek sebenarnya ada di
-            // SwipeScreen.kt/SwipeScreenControls.kt; layar ini cuma nyimpen flag.
-            item { SettingsSectionLabel(stringResource(R.string.settings_section_cleaning_screen)) }
-            item {
-                SettingsSwitchRow(
-                    title = stringResource(R.string.settings_top_strip_title),
-                    subtitle = stringResource(R.string.settings_top_strip_subtitle),
-                    checked = showTopMediaStrip,
-                    onCheckedChange = { scope.launch { settingsStore.setShowTopMediaStrip(it) } }
-                )
-            }
-            item {
-                SettingsSwitchRow(
-                    title = stringResource(R.string.settings_file_details_title),
-                    subtitle = stringResource(R.string.settings_file_details_subtitle),
-                    checked = showFileDetails,
-                    onCheckedChange = { scope.launch { settingsStore.setShowFileDetails(it) } }
-                )
-            }
-            item {
-                SettingsSwitchRow(
-                    title = stringResource(R.string.settings_move_folders_title),
-                    subtitle = stringResource(R.string.settings_move_folders_subtitle),
-                    checked = showMoveFolders,
-                    onCheckedChange = { scope.launch { settingsStore.setShowMoveFolders(it) } }
-                )
-            }
-            item {
-                SettingsSwitchRow(
-                    title = stringResource(R.string.settings_proceed_top_title),
-                    subtitle = stringResource(R.string.settings_proceed_top_subtitle),
-                    checked = proceedButtonOnTop,
-                    onCheckedChange = { scope.launch { settingsStore.setProceedButtonOnTop(it) } }
-                )
-            }
-
-            item { Spacer(Modifier.height(24.dp)) }
-            item { SettingsSectionLabel(stringResource(R.string.settings_section_feedback)) }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(stringResource(R.string.settings_swipe_haptics_title), style = MaterialTheme.typography.bodyLarge)
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            stringResource(R.string.settings_swipe_haptics_subtitle),
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = hapticsEnabled,
-                        onCheckedChange = { scope.launch { settingsStore.setHapticFeedbackEnabled(it) } }
-                    )
-                }
-            }
-
-            item { Spacer(Modifier.height(24.dp)) }
-            item { SettingsSectionLabel(stringResource(R.string.settings_section_privacy)) }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(stringResource(R.string.settings_app_lock_title), style = MaterialTheme.typography.bodyLarge)
-                        Spacer(Modifier.height(2.dp))
-                        Text(
-                            if (isDeviceSecure) {
-                                stringResource(R.string.settings_app_lock_subtitle_secure)
-                            } else {
-                                stringResource(R.string.settings_app_lock_subtitle_insecure)
-                            },
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                    }
-                    Switch(
-                        checked = appLockEnabled,
-                        enabled = isDeviceSecure,
-                        onCheckedChange = { scope.launch { settingsStore.setAppLockEnabled(it) } }
-                    )
-                }
-            }
-
-            item { Spacer(Modifier.height(24.dp)) }
-            item { SettingsSectionLabel(stringResource(R.string.settings_section_about)) }
-            item {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(vertical = 8.dp)
-                        .clickable(
-                            enabled = updateState is UpdateUiState.Idle ||
-                                updateState is UpdateUiState.UpToDate ||
-                                updateState is UpdateUiState.Error
-                        ) { onCheckForUpdate() },
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                        Text(stringResource(R.string.settings_check_update_title), style = MaterialTheme.typography.bodyLarge)
-                        Spacer(Modifier.height(2.dp))
-                        val subtitle = when (val current = updateState) {
-                            UpdateUiState.Idle -> stringResource(R.string.settings_update_idle)
-                            UpdateUiState.Checking -> stringResource(R.string.settings_update_checking)
-                            UpdateUiState.UpToDate -> stringResource(R.string.settings_update_uptodate)
-                            is UpdateUiState.Available -> stringResource(R.string.settings_update_available, current.info.tagName)
-                            is UpdateUiState.Downloading -> stringResource(R.string.settings_update_downloading, (current.progress * 100).toInt())
-                            is UpdateUiState.ReadyToInstall -> stringResource(R.string.settings_update_ready)
-                            is UpdateUiState.Error -> stringResource(R.string.settings_update_error, current.message)
+                item {
+                    Column(
+                        Modifier.fillMaxWidth(),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        THEME_STYLES.forEach { style ->
+                            ThemeStyleCard(
+                                style = style,
+                                selected = appTheme == style.appTheme,
+                                onClick = { scope.launch { settingsStore.setAppTheme(style.appTheme) } }
+                            )
                         }
-                        Text(
-                            subtitle,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = if (updateState is UpdateUiState.Error) {
-                                MaterialTheme.colorScheme.error
-                            } else {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                            }
+                    }
+                }
+                    }
+                    SettingsSection.TRASH -> {
+                item {
+                    Text(
+                        stringResource(R.string.settings_trash_retention_hint),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(horizontal = 4.dp, vertical = 8.dp)
+                    )
+                }
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .horizontalScroll(rememberScrollState()),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        SettingsStore.RETENTION_OPTIONS.forEach { days ->
+                            FilterChip(
+                                selected = retentionDays == days,
+                                onClick = { scope.launch { settingsStore.setTrashRetentionDays(days) } },
+                                label = { Text(stringResource(R.string.settings_trash_retention_days, days)) }
+                            )
+                        }
+                    }
+                }
+                    }
+                    SettingsSection.BACKUP -> {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.settings_backup_before_delete_title), style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                stringResource(R.string.settings_backup_before_delete_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = backupBeforeDeleteEnabled,
+                            onCheckedChange = { scope.launch { settingsStore.setBackupBeforeDeleteEnabled(it) } }
                         )
                     }
-                    when (updateState) {
-                        UpdateUiState.Checking -> CircularProgressIndicator(
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp
+                }
+                    }
+                    SettingsSection.NOTIFICATIONS -> {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.settings_in_progress_reminder_title), style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                stringResource(R.string.settings_in_progress_reminder_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = inProgressReminderEnabled,
+                            onCheckedChange = { onReminderToggle(false, it) }
                         )
-                        is UpdateUiState.Downloading -> CircularProgressIndicator(
-                            progress = { (updateState as UpdateUiState.Downloading).progress },
-                            modifier = Modifier.size(20.dp),
-                            strokeWidth = 2.dp
+                    }
+                }
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.settings_cleaning_reminders_title), style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                stringResource(R.string.settings_cleaning_reminders_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(checked = reminderEnabled, onCheckedChange = { onReminderToggle(true, it) })
+                    }
+                }
+                    }
+                    SettingsSection.SWIPING -> {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.settings_random_mode_title), style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                stringResource(R.string.settings_random_mode_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = randomModeEnabled,
+                            onCheckedChange = { scope.launch { settingsStore.setRandomModeEnabled(it) } }
                         )
-                        else -> {}
+                    }
+                }
+                item {
+                    // [Batch137] Random count — Sponge parity (ROADMAP Fase E,
+                    // "Cleaning Options"): a custom number instead of always
+                    // shuffling every item in a group. Discrete +/- stepper
+                    // (step 5) rather than a Slider — persists once per tap,
+                    // same immediate-commit pattern as the switches on this
+                    // screen, no drag-time DataStore write spam to worry about.
+                    // Plain "−"/"+" glyphs, not new Icons — this project has 3x
+                    // CI history of guessed-icon-name failures (Batch110/113/128),
+                    // so a text glyph sidesteps that risk class entirely for a
+                    // control this minor.
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.settings_random_count_title), style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                stringResource(R.string.settings_random_count_subtitle, randomCount),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    settingsStore.setRandomCount(randomCount - RANDOM_COUNT_STEP)
+                                }
+                            },
+                            enabled = randomModeEnabled && randomCount > MIN_RANDOM_COUNT
+                        ) { Text("−", style = MaterialTheme.typography.titleLarge) }
+                        Text(
+                            "$randomCount",
+                            style = MaterialTheme.typography.bodyLarge,
+                            modifier = Modifier.padding(horizontal = 8.dp)
+                        )
+                        IconButton(
+                            onClick = {
+                                scope.launch {
+                                    settingsStore.setRandomCount(randomCount + RANDOM_COUNT_STEP)
+                                }
+                            },
+                            enabled = randomModeEnabled && randomCount < MAX_RANDOM_COUNT
+                        ) { Text("+", style = MaterialTheme.typography.titleLarge) }
+                    }
+                }
+                    }
+                    SettingsSection.CLEANING_OPTIONS -> {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.settings_video_sound_title), style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                stringResource(R.string.settings_video_sound_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = videoSoundEnabled,
+                            onCheckedChange = { scope.launch { settingsStore.setVideoSoundEnabled(it) } }
+                        )
+                    }
+                }
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.settings_share_text_title), style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                stringResource(R.string.settings_share_text_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = shareTextEnabled,
+                            onCheckedChange = { scope.launch { settingsStore.setShareTextEnabled(it) } }
+                        )
+                    }
+                }
+                item {
+                    // [Batch138] Animate on buttons — 4th Fase E "Cleaning
+                    // Options" item. Read/write here is identical shape to
+                    // the 2 switches above; the actual animation lives in
+                    // GlassButton.kt (this screen just flips the stored flag).
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.settings_animate_buttons_title), style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                stringResource(R.string.settings_animate_buttons_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = animateButtonsEnabled,
+                            onCheckedChange = { scope.launch { settingsStore.setAnimateButtonsEnabled(it) } }
+                        )
+                    }
+                }
+
+                // [Batch146] "Personalize cleaning screen" (ROADMAP Fase E) —
+                // 4 toggle dirujuk dari Sponge 2.6.1. Efek sebenarnya ada di
+                // SwipeScreen.kt/SwipeScreenControls.kt; layar ini cuma nyimpen flag.
+                    }
+                    SettingsSection.CLEANING_SCREEN -> {
+                item {
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.settings_top_strip_title),
+                        subtitle = stringResource(R.string.settings_top_strip_subtitle),
+                        checked = showTopMediaStrip,
+                        onCheckedChange = { scope.launch { settingsStore.setShowTopMediaStrip(it) } }
+                    )
+                }
+                item {
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.settings_file_details_title),
+                        subtitle = stringResource(R.string.settings_file_details_subtitle),
+                        checked = showFileDetails,
+                        onCheckedChange = { scope.launch { settingsStore.setShowFileDetails(it) } }
+                    )
+                }
+                item {
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.settings_move_folders_title),
+                        subtitle = stringResource(R.string.settings_move_folders_subtitle),
+                        checked = showMoveFolders,
+                        onCheckedChange = { scope.launch { settingsStore.setShowMoveFolders(it) } }
+                    )
+                }
+                item {
+                    SettingsSwitchRow(
+                        title = stringResource(R.string.settings_proceed_top_title),
+                        subtitle = stringResource(R.string.settings_proceed_top_subtitle),
+                        checked = proceedButtonOnTop,
+                        onCheckedChange = { scope.launch { settingsStore.setProceedButtonOnTop(it) } }
+                    )
+                }
+                    }
+                    SettingsSection.FEEDBACK -> {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.settings_swipe_haptics_title), style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                stringResource(R.string.settings_swipe_haptics_subtitle),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = hapticsEnabled,
+                            onCheckedChange = { scope.launch { settingsStore.setHapticFeedbackEnabled(it) } }
+                        )
+                    }
+                }
+                    }
+                    SettingsSection.PRIVACY -> {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp),
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.settings_app_lock_title), style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(2.dp))
+                            Text(
+                                if (isDeviceSecure) {
+                                    stringResource(R.string.settings_app_lock_subtitle_secure)
+                                } else {
+                                    stringResource(R.string.settings_app_lock_subtitle_insecure)
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                        }
+                        Switch(
+                            checked = appLockEnabled,
+                            enabled = isDeviceSecure,
+                            onCheckedChange = { scope.launch { settingsStore.setAppLockEnabled(it) } }
+                        )
+                    }
+                }
+                    }
+                    SettingsSection.ABOUT -> {
+                item {
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(vertical = 8.dp)
+                            .clickable(
+                                enabled = updateState is UpdateUiState.Idle ||
+                                    updateState is UpdateUiState.UpToDate ||
+                                    updateState is UpdateUiState.Error
+                            ) { onCheckForUpdate() },
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+                            Text(stringResource(R.string.settings_check_update_title), style = MaterialTheme.typography.bodyLarge)
+                            Spacer(Modifier.height(2.dp))
+                            val subtitle = when (val current = updateState) {
+                                UpdateUiState.Idle -> stringResource(R.string.settings_update_idle)
+                                UpdateUiState.Checking -> stringResource(R.string.settings_update_checking)
+                                UpdateUiState.UpToDate -> stringResource(R.string.settings_update_uptodate)
+                                is UpdateUiState.Available -> stringResource(R.string.settings_update_available, current.info.tagName)
+                                is UpdateUiState.Downloading -> stringResource(R.string.settings_update_downloading, (current.progress * 100).toInt())
+                                is UpdateUiState.ReadyToInstall -> stringResource(R.string.settings_update_ready)
+                                is UpdateUiState.Error -> stringResource(R.string.settings_update_error, current.message)
+                            }
+                            Text(
+                                subtitle,
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (updateState is UpdateUiState.Error) {
+                                    MaterialTheme.colorScheme.error
+                                } else {
+                                    MaterialTheme.colorScheme.onSurfaceVariant
+                                }
+                            )
+                        }
+                        when (updateState) {
+                            UpdateUiState.Checking -> CircularProgressIndicator(
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp
+                            )
+                            is UpdateUiState.Downloading -> CircularProgressIndicator(
+                                progress = { (updateState as UpdateUiState.Downloading).progress },
+                                modifier = Modifier.size(20.dp),
+                                strokeWidth = 2.dp
+                            )
+                            else -> {}
+                        }
+                    }
+                }
                     }
                 }
             }
@@ -958,14 +966,48 @@ private fun installDownloadedApk(context: Context, file: File) {
     context.startActivity(intent)
 }
 
+/** Satu ubin menu per bagian; tiap bagian dibuka di layar penuh sendiri. */
+private enum class SettingsSection(@StringRes val titleRes: Int) {
+    APPEARANCE(R.string.settings_section_appearance),
+    COLOR_STYLE(R.string.settings_section_color_style),
+    TRASH(R.string.settings_section_trash),
+    BACKUP(R.string.settings_section_backup),
+    NOTIFICATIONS(R.string.settings_section_notifications),
+    SWIPING(R.string.settings_section_swiping),
+    CLEANING_OPTIONS(R.string.settings_section_cleaning_options),
+    CLEANING_SCREEN(R.string.settings_section_cleaning_screen),
+    FEEDBACK(R.string.settings_section_feedback),
+    PRIVACY(R.string.settings_section_privacy),
+    ABOUT(R.string.settings_section_about),
+}
+
 @Composable
-private fun SettingsSectionLabel(text: String) {
-    Text(
-        text.uppercase(),
-        style = MaterialTheme.typography.labelMedium,
-        color = MaterialTheme.colorScheme.primary,
-        modifier = Modifier.padding(horizontal = 4.dp, vertical = 6.dp)
-    )
+private fun SettingsMenu(onSelect: (SettingsSection) -> Unit, modifier: Modifier = Modifier) {
+    // Gulir hanya terpakai bila skala huruf besar membuat ubin tidak muat.
+    Column(
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        SettingsSection.entries.chunked(2).forEach { pair ->
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                pair.forEach { item ->
+                    GlassCard(
+                        modifier = Modifier.weight(1f).heightIn(min = 72.dp),
+                        onClick = { onSelect(item) }
+                    ) {
+                        Text(stringResource(item.titleRes), style = MaterialTheme.typography.titleSmall)
+                    }
+                }
+                if (pair.size == 1) Spacer(Modifier.weight(1f))
+            }
+        }
+    }
 }
 
 /** Describes one selectable color style for the swatch card below. The two
