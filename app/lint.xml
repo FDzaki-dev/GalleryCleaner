@@ -44,4 +44,8 @@
     <!-- Keputusan produk yang belum diambil (lihat docs/PETA_JALAN.md). -->
     <issue id="SelectedPhotoAccess" severity="ignore" />
     <issue id="DataExtractionRules" severity="ignore" />
+    <!-- Atribut manifest ini diabaikan dengan aman di API 31–32. -->
+    <issue id="UnusedAttribute">
+        <ignore regexp="enableOnBackInvokedCallback" />
+    </issue>
 </lint>

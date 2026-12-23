@@ -5,6 +5,7 @@ import android.content.Context
 import android.graphics.drawable.BitmapDrawable
 import android.net.Uri
 import android.provider.MediaStore
+import android.util.Log
 import android.util.Size
 import coil.ImageLoader
 import coil.ImageLoaderFactory
@@ -18,6 +19,7 @@ import coil.fetch.Fetcher
 import coil.memory.MemoryCache
 import coil.request.Options
 import coil.size.Dimension
+import java.io.IOException
 
 /**
  * Without this, Coil only knows how to decode still images — pointing it at
@@ -96,14 +98,24 @@ private class VideoThumbnailFetcher(
             val width = (options.size.width as? Dimension.Pixels)?.px ?: VIDEO_THUMB_FALLBACK_PX
             val height = (options.size.height as? Dimension.Pixels)?.px ?: VIDEO_THUMB_FALLBACK_PX
             context.contentResolver.loadThumbnail(uri, Size(width, height), null)
-        } catch (e: Exception) {
-            return null
+        } catch (e: IOException) {
+            return fallback(e)
+        } catch (e: SecurityException) {
+            return fallback(e)
+        } catch (e: IllegalArgumentException) {
+            return fallback(e)
         }
         return DrawableResult(
             drawable = BitmapDrawable(context.resources, bitmap),
             isSampled = true,
             dataSource = DataSource.DISK
         )
+    }
+
+    /** Mencatat sebab gagal, lalu menyerahkan ke dekoder berikutnya. */
+    private fun fallback(cause: Exception): FetchResult? {
+        Log.d("VideoThumbnail", "Thumbnail sistem gagal", cause)
+        return null
     }
 
     class Factory : Fetcher.Factory<Uri> {

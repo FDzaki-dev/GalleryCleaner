@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch184, thumbnail video lewat `loadThumbnail` (`GalleryCleanerApp.kt`); Fase 4 relief (alur dan progres) di `HomeScreenSections.kt`.
-- **STATUS:** `NOT_VERIFIED` (belum dibangun maupun diuji). Gestur kembali Batch183 juga belum diuji per layar.
-- **BERIKUTNYA:** cek thumbnail video dan hitungan `MediaMetadataRetrieverJNI` di log baru; sisa Fase 4 (`HomeScreen.kt`, `UpdateCard.kt`, slider); lalu Fase 5 tipografi timbul/pahat (primitif 6). Pembagian Fase 4/5 ini asumsi dari spesifikasi relief.
+- **FITUR/BUG:** Batch185, temuan run 31 (detekt 2, lint 1) diperbaiki; Fase 4 relief selesai untuk garis pemisah Beranda dan progres terukur. Lebih dari 2 berkas kode karena `GrooveProgress` menjadi `internal` (dipakai `UpdateCard.kt`).
+- **STATUS:** `NOT_VERIFIED` (menunggu CI dan uji perangkat). Run 31 Batch184: 4/7, tes unit dan kompilator lulus.
+- **BERIKUTNYA:** Fase 5, tipografi timbul/pahat (primitif 6). Cek thumbnail video di log baru. Indikator tak tentu dan slider sengaja tetap bawaan.
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.

@@ -70,7 +70,7 @@ internal fun UpdateCard(
             if (detail != null) Text(detail, style = MaterialTheme.typography.bodyMedium)
             if (state is UpdateUiState.Checking) LinearProgressIndicator(Modifier.fillMaxWidth())
             if (state is UpdateUiState.Downloading) {
-                LinearProgressIndicator(progress = { state.progress }, modifier = Modifier.fillMaxWidth())
+                GrooveProgress(progress = state.progress, color = MaterialTheme.colorScheme.primary)
                 Text(
                     stringResource(
                         R.string.settings_update_dialog_downloading_progress,

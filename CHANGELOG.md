@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch185 — 2026-12-23 · Temuan CI dan progres unduhan</b></summary>
+
+- Temuan detekt dan lint dari Batch184 diperbaiki.
+- Bilah unduhan pembaruan memakai jalur cekung relief.
+
+</details>
+
+<details>
 <summary><b>Batch184 — 2026-12-23 · Thumbnail video dan alur pahat</b></summary>
 
 - Thumbnail video diambil dari sistem lebih dulu; dekoder bingkai lama menjadi cadangan.

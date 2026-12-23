@@ -86,7 +86,7 @@ private fun GrooveDivider(modifier: Modifier = Modifier) {
 
 /** Jalur cekung (-Z) dengan isi timbul berwarna aksen. */
 @Composable
-private fun GrooveProgress(progress: Float, color: Color) {
+internal fun GrooveProgress(progress: Float, color: Color) {
     val tokens = rememberReliefTokens()
     val fill = remember(tokens, color) { tokens.withAccent(color) }
     val shape = RoundedCornerShape(6.dp)
