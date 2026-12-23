@@ -101,15 +101,14 @@
 
     <string name="settings_section_about">Tentang</string>
     <string name="settings_check_update_title">Periksa pembaruan</string>
-    <string name="settings_update_idle">Ketuk untuk memeriksa versi terbaru di GitHub.</string>
+    <string name="settings_update_idle">Cek versi terbaru</string>
     <string name="settings_update_checking">Sedang memeriksa…</string>
     <string name="settings_update_uptodate">Anda sudah menggunakan versi terbaru.</string>
     <string name="settings_update_available">Versi %1$s tersedia.</string>
     <string name="settings_update_downloading">Sedang mengunduh… %1$d%%</string>
-    <string name="settings_update_ready">Sudah diunduh — ketuk untuk memasang.</string>
+    <string name="settings_update_ready">Siap dipasang</string>
     <string name="settings_update_error">Gagal memeriksa pembaruan: %1$s</string>
 
-    <string name="settings_update_dialog_version_line">Terpasang %1$s → Baru %2$s</string>
     <string name="settings_update_dialog_downloading_progress">%1$d%% — jangan ditutup sampai selesai.</string>
     <string name="settings_update_dialog_ready_body">Sudah diunduh. Selanjutnya Android akan meminta Anda mengonfirmasi pemasangan.</string>
     <string name="settings_update_dialog_download_btn">Unduh</string>
@@ -186,4 +185,5 @@
         <item quantity="one">%1$d foto dalam %2$d grup — ketuk untuk memeriksa</item>
         <item quantity="other">%1$d foto dalam %2$d grup — ketuk untuk memeriksa</item>
     </plurals>
+    <string name="settings_update_installed">Terpasang %1$s</string>
 </resources>

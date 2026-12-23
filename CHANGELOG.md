@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch173 — 2026-12-23 · Kartu pembaruan</b></summary>
+
+- Unduh pembaruan jadi satu kartu di Tentang: status, ringkasan, progres, dan satu tombol utama.
+- Dialog pembaruan dihapus; tombol kembali ditahan selama mengunduh.
+
+</details>
+
+<details>
 <summary><b>Batch172 — 2026-12-23 · Beranda jadi ringkasan dan ubin</b></summary>
 
 - Beranda menampilkan ringkasan penyimpanan dan tiga ubin: Bersihkan cepat, Deteksi pintar, Semua foto.

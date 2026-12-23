@@ -47,7 +47,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -315,6 +314,9 @@ fun SettingsScreen(
     }
 
     BackHandler(enabled = section != null) { section = null }
+    // Keluar dari Pengaturan membatalkan unduhan, jadi tombol kembali ditahan sampai selesai.
+    val isDownloading = updateState is UpdateUiState.Downloading
+    BackHandler(enabled = isDownloading) {}
 
     Scaffold(
         // Transparent (Batch22) — see matching comment in HomeScreen.kt.
@@ -332,7 +334,10 @@ fun SettingsScreen(
             TopAppBar(
                 title = { Text(stringResource(section?.titleRes ?: R.string.settings_title)) },
                 navigationIcon = {
-                    IconButton(onClick = { if (section == null) onBack() else section = null }) {
+                    IconButton(
+                        enabled = !isDownloading,
+                        onClick = { if (section == null) onBack() else section = null }
+                    ) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.settings_back_cd))
                     }
                 },
@@ -796,159 +801,24 @@ fun SettingsScreen(
                     }
                     SettingsSection.ABOUT -> {
                 item {
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 8.dp)
-                            .clickable(
-                                enabled = updateState is UpdateUiState.Idle ||
-                                    updateState is UpdateUiState.UpToDate ||
-                                    updateState is UpdateUiState.Error
-                            ) { onCheckForUpdate() },
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Column(Modifier.weight(1f).padding(end = 12.dp)) {
-                            Text(stringResource(R.string.settings_check_update_title), style = MaterialTheme.typography.bodyLarge)
-                            Spacer(Modifier.height(2.dp))
-                            val subtitle = when (val current = updateState) {
-                                UpdateUiState.Idle -> stringResource(R.string.settings_update_idle)
-                                UpdateUiState.Checking -> stringResource(R.string.settings_update_checking)
-                                UpdateUiState.UpToDate -> stringResource(R.string.settings_update_uptodate)
-                                is UpdateUiState.Available -> stringResource(R.string.settings_update_available, current.info.tagName)
-                                is UpdateUiState.Downloading -> stringResource(R.string.settings_update_downloading, (current.progress * 100).toInt())
-                                is UpdateUiState.ReadyToInstall -> stringResource(R.string.settings_update_ready)
-                                is UpdateUiState.Error -> stringResource(R.string.settings_update_error, current.message)
-                            }
-                            Text(
-                                subtitle,
-                                style = MaterialTheme.typography.bodySmall,
-                                color = if (updateState is UpdateUiState.Error) {
-                                    MaterialTheme.colorScheme.error
-                                } else {
-                                    MaterialTheme.colorScheme.onSurfaceVariant
-                                }
-                            )
-                        }
-                        when (updateState) {
-                            UpdateUiState.Checking -> CircularProgressIndicator(
-                                modifier = Modifier.size(20.dp),
-                                strokeWidth = 2.dp
-                            )
-                            is UpdateUiState.Downloading -> CircularProgressIndicator(
-                                progress = { (updateState as UpdateUiState.Downloading).progress },
-                                modifier = Modifier.size(20.dp),
-                                strokeWidth = 2.dp
-                            )
-                            else -> {}
-                        }
-                    }
-                }
-                    }
-                }
-            }
-        }
-    }
-
-    // Dialog for Available/Downloading/ReadyToInstall — Idle/UpToDate/Error
-    // stay inline in the row above, no dialog needed for those.
-    val dialogState = updateState
-    if (dialogState is UpdateUiState.Available ||
-        dialogState is UpdateUiState.Downloading ||
-        dialogState is UpdateUiState.ReadyToInstall
-    ) {
-        val isDownloading = dialogState is UpdateUiState.Downloading
-        val newTagName = when (dialogState) {
-            is UpdateUiState.Available -> dialogState.info.tagName
-            is UpdateUiState.Downloading -> dialogState.info.tagName
-            is UpdateUiState.ReadyToInstall -> dialogState.tagName
-            else -> ""
-        }
-        val releaseName = when (dialogState) {
-            is UpdateUiState.Available -> dialogState.info.releaseName
-            is UpdateUiState.Downloading -> dialogState.info.releaseName
-            is UpdateUiState.ReadyToInstall -> dialogState.tagName
-            else -> ""
-        }
-        AlertDialog(
-            onDismissRequest = { if (!isDownloading) updateState = UpdateUiState.Idle },
-            properties = DialogProperties(
-                dismissOnBackPress = !isDownloading,
-                dismissOnClickOutside = !isDownloading
-            ),
-            title = { Text(releaseName) },
-            text = {
-                Column {
-                    // Batch51 — installed vs incoming version, shown across
-                    // all three dialog states (Available/Downloading/
-                    // ReadyToInstall) so it stays visible through the flow.
-                    Text(
-                        stringResource(R.string.settings_update_dialog_version_line, currentVersionName, newTagName),
-                        style = MaterialTheme.typography.labelLarge,
-                        color = MaterialTheme.colorScheme.primary
+                    UpdateCard(
+                        state = updateState,
+                        installedVersion = currentVersionName,
+                        onCheck = { onCheckForUpdate() },
+                        onDownload = { onDownloadUpdate(it) },
+                        onInstall = { onInstallUpdate(it) },
+                        onDismiss = { updateState = UpdateUiState.Idle }
                     )
-                    Spacer(Modifier.height(8.dp))
-                    // Batch75 — "what's new" summary now persists across the
-                    // whole in-app update flow (Available -> Downloading ->
-                    // ReadyToInstall), not just the initial prompt, so the
-                    // person always sees it directly here instead of needing
-                    // to check anywhere else for what changed.
-                    val summaryText = when (dialogState) {
-                        is UpdateUiState.Available -> dialogState.info.shortSummary
-                        is UpdateUiState.Downloading -> dialogState.info.shortSummary
-                        is UpdateUiState.ReadyToInstall -> dialogState.shortSummary
-                        else -> null
-                    }
-                    if (summaryText != null) {
-                        Text(summaryText, style = MaterialTheme.typography.bodySmall)
-                        Spacer(Modifier.height(8.dp))
-                    }
-                    when (dialogState) {
-                        is UpdateUiState.Available -> {}
-                        is UpdateUiState.Downloading -> {
-                            LinearProgressIndicator(
-                                progress = { dialogState.progress },
-                                modifier = Modifier.fillMaxWidth()
-                            )
-                            Spacer(Modifier.height(8.dp))
-                            Text(
-                                stringResource(R.string.settings_update_dialog_downloading_progress, (dialogState.progress * 100).toInt()),
-                                style = MaterialTheme.typography.bodySmall,
-                                color = MaterialTheme.colorScheme.onSurfaceVariant
-                            )
-                        }
-                        is UpdateUiState.ReadyToInstall -> {
-                            Text(
-                                stringResource(R.string.settings_update_dialog_ready_body),
-                                style = MaterialTheme.typography.bodySmall
-                            )
-                        }
-                        else -> {}
-                    }
                 }
-            },
-            confirmButton = {
-                when (dialogState) {
-                    is UpdateUiState.Available -> TextButton(
-                        onClick = { onDownloadUpdate(dialogState.info) }
-                    ) { Text(stringResource(R.string.settings_update_dialog_download_btn)) }
-                    is UpdateUiState.ReadyToInstall -> TextButton(
-                        onClick = { onInstallUpdate(dialogState.file) }
-                    ) { Text(stringResource(R.string.settings_update_dialog_install_btn)) }
-                    else -> {}
-                }
-            },
-            dismissButton = {
-                if (!isDownloading) {
-                    TextButton(onClick = { updateState = UpdateUiState.Idle }) { Text(stringResource(R.string.settings_update_dialog_cancel_btn)) }
+                    }
                 }
             }
-        )
+        }
     }
 }
 
-/** Batch50 — one state machine drives the "Check for update" row and its
- *  dialog together (see call-site in [SettingsScreen]). */
-private sealed class UpdateUiState {
+/** Batch50 — satu mesin keadaan untuk [UpdateCard]. */
+internal sealed class UpdateUiState {
     data object Idle : UpdateUiState()
     data object Checking : UpdateUiState()
     data object UpToDate : UpdateUiState()

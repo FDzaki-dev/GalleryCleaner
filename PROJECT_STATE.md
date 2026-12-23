@@ -38,6 +38,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch172, Beranda ANTI_SCROLL_TILES (`HomeScreen.kt`, `HomeScreenHub.kt` baru).
-- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; cek tombol kembali, ketiga ubin, pindaian, dan posisi daftar setelah dari layar geser).
-- **BERIKUTNYA:** tunggu hasil gerbang dan tampilan di perangkat; kandidat: rapikan 5 aksi di bilah atas Beranda.
+- **FITUR/BUG:** Batch173, UI unduh pembaruan (`UpdateCard.kt` baru, `SettingsScreen.kt`, `strings.xml`).
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; alur cek, unduh, pasang perlu dicoba di perangkat saat ada rilis lebih baru).
+- **BERIKUTNYA:** tunggu hasil gerbang dan tampilan di perangkat.
