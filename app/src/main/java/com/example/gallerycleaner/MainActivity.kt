@@ -519,7 +519,7 @@ fun AppRoot(
     var navReady by remember { mutableStateOf(false) }
     var awaitingGroup by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) {
-        NavCache.load(settingsStore)
+        if (!NavCache.loaded) NavCache.fill(settingsStore.navSnapshot())
         // Pintasan dan pemulihan rotasi didahulukan.
         // Dari ikon, aksinya ACTION_MAIN (bukan null), jadi cek hanya aksi pintasan.
         val fromShortcut = pendingShortcutAction == ACTION_VIEW_TRASH ||

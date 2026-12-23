@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch199, layar utama tidak dipulihkan karena aksi `ACTION_MAIN` dianggap pintasan (diperbaiki, belum diuji di perangkat); Batch198, `NavCache` dan `SilentInstaller.kt` (manifest diubah atas instruksi lanjut fase; kontrak navigasi berubah); Batch197, pemulihan navigasi universal (`RestoreNav.kt`; 8 berkas karena semua layar memakai satu mekanisme); Batch196, `FlowRow` di Setelan dan pemulihan bagian Beranda; Batch195, jeda pengunci app (kontrak `SettingsStore` berubah, menyentuh 5 berkas).
-- **STATUS:** `NOT_VERIFIED`. Run 42 (Batch195): 6/7, 1 isu lint sudah diperbaiki. Batch194: Gerbang Validasi run 41 lulus 7/7; tampilan belum diverifikasi.
-- **BERIKUTNYA:** uji jeda di perangkat, lalu retensi mode grup dan urutan.
+- **FITUR/BUG:** Batch200, `HealthPanel.kt` (tab Izin dan Uji mandiri) dan temuan SpotBugs `RestoreNav.kt`.
+- **STATUS:** `NOT_VERIFIED`. Run 45 (Batch199): 6/7; urutan pemulihan dikonfirmasi pengguna benar.
+- **BERIKUTNYA:** tahap 4, Shizuku (butuh izin ubah Gradle dan manifest). Uji silent install pada rilis berikutnya.
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.

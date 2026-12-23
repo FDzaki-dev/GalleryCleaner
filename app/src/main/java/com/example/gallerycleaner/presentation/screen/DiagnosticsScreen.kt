@@ -25,7 +25,7 @@ import com.example.gallerycleaner.ui.components.reliefRecessed
 import com.example.gallerycleaner.ui.components.rememberReliefTokens
 
 @Composable
-internal fun DiagnosticsScreen(modifier: Modifier = Modifier) {
+internal fun LogPanel(modifier: Modifier = Modifier) {
     val context = LocalContext.current.applicationContext
     val activity = LocalContext.current
     val viewModel: DiagnosticsViewModel = viewModel { DiagnosticsViewModel() }

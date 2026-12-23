@@ -11,9 +11,10 @@ import androidx.compose.ui.platform.LocalContext
  * Posisi terakhir semua layar dan tab. Dimuat sekali sebelum layar pertama digambar,
  * supaya tiap layar langsung mulai di posisi itu tanpa menampilkan bawaan dulu.
  */
-internal object NavCache {
+internal class NavMemory {
     private val values = mutableMapOf<String, String>()
-    private var loaded = false
+    var loaded = false
+        private set
 
     operator fun get(name: String): String = values[name].orEmpty()
 
@@ -21,12 +22,14 @@ internal object NavCache {
         values[name] = value
     }
 
-    suspend fun load(store: SettingsStore) {
-        if (loaded) return
-        values.putAll(store.navSnapshot())
+    fun fill(saved: Map<String, String>) {
+        values.putAll(saved)
         loaded = true
     }
 }
+
+/** Satu memori untuk seluruh proses. */
+internal val NavCache = NavMemory()
 
 /** Simpan setiap perubahan posisi. */
 @Composable
