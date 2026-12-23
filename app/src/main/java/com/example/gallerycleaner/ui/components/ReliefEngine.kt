@@ -1,5 +1,10 @@
 package com.example.gallerycleaner.ui.components
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.example.gallerycleaner.ui.theme.LocalMaterialStyle
+import com.example.gallerycleaner.ui.theme.MaterialStyle
+import com.example.gallerycleaner.ui.theme.NeumorphShape
+import com.example.gallerycleaner.ui.theme.PaintedShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
@@ -22,7 +27,7 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.unit.dp
 
-/** Token mesin relief 3D. Netral dari spesifikasi, diberi sedikit rona aksen tema aktif. */
+/** Token mesin relief 3D untuk tema aktif: warna kedalaman, siluet, dan tebal. */
 @Immutable
 data class ReliefTokens(
     val cavity: Color,
@@ -34,39 +39,102 @@ data class ReliefTokens(
     val wall: Color,
     val accent: Color,
     val accentWall: Color,
-    val accentRim: Color
+    val accentRim: Color,
+    val card: Shape,
+    val button: Shape,
+    val chip: Shape,
+    val depth: Int,
+    val bevelWidth: Float
 )
 
-private val DarkBase = ReliefTokens(
-    Color(0xFF050608), Color(0xFF0C0E12), Color(0xFF14171F), Color(0xFF1D222D), Color(0xFF3C4454),
-    Color(0xFF2C3340), Color(0xFF080A0E), Color(0xFF3B82F6), Color(0xFF1D4ED8), Color(0xFF93C5FD)
+private class Ladder(
+    val cavity: Color,
+    val recessed: Color,
+    val canvas: Color,
+    val raised: Color,
+    val bevel: Color,
+    val rim: Color,
+    val wall: Color
 )
 
-private val LightBase = ReliefTokens(
-    Color(0xFFAEB3BD), Color(0xFFD6D9DF), Color(0xFFE6E8EC), Color(0xFFF6F7F9), Color(0xFFFFFFFF),
-    Color(0xFFB9BEC8), Color(0xFF9CA1AC), Color(0xFF3B82F6), Color(0xFF1D4ED8), Color(0xFF93C5FD)
+private class ReliefProfile(
+    val dark: Ladder,
+    val light: Ladder,
+    val card: Shape,
+    val button: Shape,
+    val chip: Shape,
+    val depth: Int,
+    val bevelWidth: Float
 )
 
-private const val TINT = 0.05f
+private val Glass = ReliefProfile(
+    dark = Ladder(Color(0xFF02040B), Color(0xFF080E1F), Color(0xFF101A36), Color(0xFF1B2A52), Color(0xFF5C7FE0), Color(0xFF30457F), Color(0xFF050914)),
+    light = Ladder(Color(0xFFA9B6D8), Color(0xFFD3DCF2), Color(0xFFE5EBFB), Color(0xFFF8FAFF), Color(0xFFFFFFFF), Color(0xFFAEBDE6), Color(0xFF8D9CC4)),
+    card = RoundedCornerShape(22.dp),
+    button = RoundedCornerShape(18.dp),
+    chip = RoundedCornerShape(12.dp),
+    depth = 5,
+    bevelWidth = 1.5f
+)
+
+private val Amber = ReliefProfile(
+    dark = Ladder(Color(0xFF070306), Color(0xFF190A14), Color(0xFF101C27), Color(0xFF3B1C31), Color(0xFF39E0EF), Color(0xFF7A3A63), Color(0xFF12070E)),
+    light = Ladder(Color(0xFFB9AAB4), Color(0xFFE4D3DD), Color(0xFFF1F5F9), Color(0xFFFBEAF3), Color(0xFFFFFFFF), Color(0xFFC98BAE), Color(0xFF9F7A90)),
+    card = NeumorphShape.Card,
+    button = NeumorphShape.Button,
+    chip = NeumorphShape.Chip,
+    depth = 6,
+    bevelWidth = 2.5f
+)
+
+private val Indigo = ReliefProfile(
+    dark = Ladder(Color(0xFF06060A), Color(0xFF0E0E16), Color(0xFF181824), Color(0xFF26263A), Color(0xFF55556F), Color(0xFF3A3A52), Color(0xFF0B0B12)),
+    light = Ladder(Color(0xFFBAB7CF), Color(0xFFDEDCEB), Color(0xFFECEAF5), Color(0xFFFFFFFF), Color(0xFFFFFFFF), Color(0xFFCFCCE2), Color(0xFFB4B1CB)),
+    card = RoundedCornerShape(10.dp),
+    button = RoundedCornerShape(10.dp),
+    chip = RoundedCornerShape(6.dp),
+    depth = 2,
+    bevelWidth = 1f
+)
+
+private val Sage = ReliefProfile(
+    dark = Ladder(Color(0xFF060805), Color(0xFF0E130C), Color(0xFF1A2116), Color(0xFF2A3522), Color(0xFFA9B98A), Color(0xFF6B4A35), Color(0xFF3A2317)),
+    light = Ladder(Color(0xFFB7B7A0), Color(0xFFDCDCC8), Color(0xFFEBEADB), Color(0xFFF8F6EA), Color(0xFFFFFFFF), Color(0xFFC9A58C), Color(0xFFA8765C)),
+    card = PaintedShape.Card,
+    button = PaintedShape.Button,
+    chip = PaintedShape.Chip,
+    depth = 4,
+    bevelWidth = 2f
+)
+
 private const val WALL_SHADE = 0.35f
 private const val RIM_TINT = 0.45f
 
-private fun ReliefTokens.tinted(tone: Color): ReliefTokens {
-    fun mix(base: Color) = lerp(base, tone, TINT)
+private fun ReliefProfile.tokens(accent: Color, isDark: Boolean): ReliefTokens {
+    val l = if (isDark) dark else light
     return ReliefTokens(
-        cavity = mix(cavity), recessed = mix(recessed), canvas = mix(canvas), raised = mix(raised),
-        bevel = mix(bevel), rim = mix(rim), wall = mix(wall),
-        accent = tone,
-        accentWall = lerp(tone, Color.Black, WALL_SHADE),
-        accentRim = lerp(tone, Color.White, RIM_TINT)
+        l.cavity, l.recessed, l.canvas, l.raised, l.bevel, l.rim, l.wall,
+        accent = accent,
+        accentWall = lerp(accent, Color.Black, WALL_SHADE),
+        accentRim = lerp(accent, Color.White, RIM_TINT),
+        card = card, button = button, chip = chip, depth = depth, bevelWidth = bevelWidth
     )
 }
 
 @Composable
 fun rememberReliefTokens(): ReliefTokens {
     val scheme = MaterialTheme.colorScheme
+    val style = LocalMaterialStyle.current
     val dark = scheme.background.luminance() < 0.5f
-    return remember(scheme.primary, dark) { (if (dark) DarkBase else LightBase).tinted(scheme.primary) }
+    return remember(style, scheme.primary, dark) {
+        val profile = when (style) {
+            MaterialStyle.NEUMORPH -> Amber
+            MaterialStyle.CUPERTINO -> Indigo
+            MaterialStyle.PAINTED -> Sage
+            MaterialStyle.GLASS, MaterialStyle.SKEUO_LITE -> Glass
+        }
+        profile.tokens(scheme.primary, dark)
+    }
 }
 
 /** +Z: ekstrusi padat, bevel atas-kiri, tanpa blur. */
@@ -86,7 +154,7 @@ fun Modifier.reliefRaised(
         0.5f to light, 0.5f to dark,
         start = Offset.Zero, end = Offset(size.width, size.height)
     )
-    val stroke = Stroke(3.dp.toPx())
+    val stroke = Stroke((tokens.bevelWidth * 2).dp.toPx())
     val step = 1.dp.toPx()
     onDrawBehind {
         for (i in depth downTo 1) {
@@ -115,7 +183,7 @@ fun Modifier.reliefRecessed(
         0.5f to dark, 0.5f to light,
         start = Offset.Zero, end = Offset(size.width, size.height)
     )
-    val stroke = Stroke(3.5.dp.toPx())
+    val stroke = Stroke((tokens.bevelWidth * 2 + 0.5f).dp.toPx())
     onDrawBehind {
         drawOutline(outline, fill)
         drawPath(shadow, dark)

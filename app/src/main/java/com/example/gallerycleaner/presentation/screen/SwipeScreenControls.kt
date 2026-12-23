@@ -6,7 +6,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
@@ -21,10 +20,6 @@ import com.example.gallerycleaner.ui.components.GlassButton
 import com.example.gallerycleaner.ui.components.GlassCard
 import com.example.gallerycleaner.ui.components.reliefRaised
 import com.example.gallerycleaner.ui.components.rememberReliefTokens
-import com.example.gallerycleaner.ui.theme.LocalMaterialStyle
-import com.example.gallerycleaner.ui.theme.MaterialStyle
-import com.example.gallerycleaner.ui.theme.NeumorphShape
-import com.example.gallerycleaner.ui.theme.PaintedShape
 
 @Composable
 internal fun InfoBar(item: MediaItem, position: Int, total: Int, showDetails: Boolean = true) {
@@ -47,12 +42,8 @@ internal fun InfoBar(item: MediaItem, position: Int, total: Int, showDetails: Bo
 
 @Composable
 private fun InfoChip(text: String) {
-    val shape = when (LocalMaterialStyle.current) {
-        MaterialStyle.NEUMORPH -> NeumorphShape.Chip
-        MaterialStyle.PAINTED -> PaintedShape.Chip
-        else -> RoundedCornerShape(8.dp)
-    }
-    Box(modifier = Modifier.reliefRaised(shape, rememberReliefTokens(), depth = 3)) {
+    val tokens = rememberReliefTokens()
+    Box(modifier = Modifier.reliefRaised(tokens.chip, tokens, depth = tokens.depth.coerceAtMost(3))) {
         Text(
             text,
             style = MaterialTheme.typography.bodySmall,

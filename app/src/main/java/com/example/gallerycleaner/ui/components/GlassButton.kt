@@ -8,7 +8,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -23,10 +22,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.sp
 import com.example.gallerycleaner.SettingsStore
-import com.example.gallerycleaner.ui.theme.LocalMaterialStyle
-import com.example.gallerycleaner.ui.theme.MaterialStyle
-import com.example.gallerycleaner.ui.theme.NeumorphShape
-import com.example.gallerycleaner.ui.theme.PaintedShape
 
 /**
  * Tombol utama bersama semua tema, digambar mesin relief: diam timbul, ditekan cekung.
@@ -38,7 +33,6 @@ fun GlassButton(
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
-    val style = LocalMaterialStyle.current
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
 
@@ -55,16 +49,12 @@ fun GlassButton(
     @Suppress("NAME_SHADOWING")
     val modifier = modifier.scale(pressScale)
 
-    val shape = when (style) {
-        MaterialStyle.NEUMORPH -> NeumorphShape.Button
-        MaterialStyle.PAINTED -> PaintedShape.Button
-        else -> RoundedCornerShape(14.dp)
-    }
     val tokens = rememberReliefTokens()
+    val shape = tokens.button
     val relief = if (isPressed) {
         Modifier.reliefRecessed(shape, tokens, inset = 3, accent = true)
     } else {
-        Modifier.reliefRaised(shape, tokens, depth = 4, accent = true)
+        Modifier.reliefRaised(shape, tokens, depth = tokens.depth.coerceAtMost(4), accent = true)
     }
     Box(
         modifier = modifier

@@ -37,8 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch176, mesin relief 3D (`ReliefEngine.kt`) sesuai `Modular_3D_Relief_Engine_Spec`. Lima berkas kode: kontrak permukaan bersama berubah untuk semua tema.
-- **STATUS:** `NOT_VERIFIED` (belum dikompilasi, belum dilihat di perangkat).
-- **BERIKUTNYA:** cek CI dan tampilan 4 tema (terang dan gelap). Sisa adopsi: `DangerButton`, bilah atas, tombol bulat geser, divider/progres (`reliefGroove`), teks timbul/pahat. Surface lama belum dihapus (perlu izin).
+- **FITUR/BUG:** Batch177, pembeda identitas 4 tema di mesin relief. Empat berkas kode: bentuk dan tebal kini bagian kontrak `ReliefTokens`.
+- **STATUS:** `NOT_VERIFIED` untuk Batch177. Batch176 dilaporkan pengguna tanpa cacat.
+- **BERIKUTNYA:** cek pembeda 4 tema di perangkat, lalu fase 3 (`DangerButton`, bilah atas, tombol bulat geser) dan fase 4 (alur, teks timbul/pahat). Surface lama belum dihapus (perlu izin).
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`) di APK 1.0.291. Penyebab belum diketahui.
-- Warning CI Batch175 dinyatakan bersih oleh pengguna.

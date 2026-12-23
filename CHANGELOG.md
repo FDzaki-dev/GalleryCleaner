@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch177 — 2026-12-23 · Identitas tiap tema</b></summary>
+
+- Signature: biru malam, sudut bulat besar. Amber: magenta, sudut potong, bibir sian, timbul paling tebal.
+- Indigo: tipis dan rapi. Sage: sudut organik, dinding terakota.
+
+</details>
+
+<details>
 <summary><b>Batch176 — 2026-12-23 · Mesin relief 3D</b></summary>
 
 - Semua tema memakai satu mesin relief: kartu, tombol, chip info, dan kanvas latar.

@@ -6,7 +6,6 @@ import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -17,31 +16,23 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.example.gallerycleaner.ui.theme.LocalMaterialStyle
-import com.example.gallerycleaner.ui.theme.MaterialStyle
-import com.example.gallerycleaner.ui.theme.NeumorphShape
-import com.example.gallerycleaner.ui.theme.PaintedShape
 
 /** Kartu bersama semua tema, digambar oleh mesin relief. Bentuk tetap milik tiap tema. */
 @Composable
 fun GlassCard(
     modifier: Modifier = Modifier,
-    shape: Shape = RoundedCornerShape(18.dp),
+    shape: Shape? = null,
     elevation: Dp = 12.dp,
     contentPadding: Dp = 16.dp,
     onClick: (() -> Unit)? = null,
     enabled: Boolean = true,
     content: @Composable BoxScope.() -> Unit
 ) {
-    val themedShape = when (LocalMaterialStyle.current) {
-        MaterialStyle.NEUMORPH -> NeumorphShape.Card
-        MaterialStyle.PAINTED -> PaintedShape.Card
-        else -> shape
-    }
     val tokens = rememberReliefTokens()
+    val themedShape = shape ?: tokens.card
     val source = remember { MutableInteractionSource() }
     val pressed by source.collectIsPressedAsState()
-    val depth = if (elevation >= 8.dp) 5 else 3
+    val depth = if (elevation >= 8.dp) tokens.depth else (tokens.depth - 2).coerceAtLeast(2)
     val relief = if (pressed) {
         Modifier.reliefRecessed(themedShape, tokens)
     } else {
