@@ -3,6 +3,15 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch204 — 2026-12-23 · Temuan log lebih bersih</b></summary>
+
+- Pesan sistem yang hanya menyebut Snaply pindah ke saringan Sistem.
+- Prompt buka kunci menunggu layar aktif.
+- Log mentah di laporan membawa lebih sedikit baris sistem.
+
+</details>
+
+<details>
 <summary><b>Batch203 — 2026-12-23 · Laporan log disaring</b></summary>
 
 - Laporan yang disimpan dan dibagikan hanya berisi baris Snaply.

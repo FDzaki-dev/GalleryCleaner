@@ -37,7 +37,8 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch203, laporan log hanya memuat baris Snaply (`LogCollector.kt`). Batch202: `ShizukuShell.kt` (layanan shell), log sistem penuh di `LogCollector.kt`, tab Mesin di `HealthPanel.kt`.
-- **STATUS:** `NOT_VERIFIED`. Batch201 sampai 203 belum ada laporan CI.
-- **BERIKUTNYA:** baca laporan CI; uji di perangkat: izin Shizuku, Percepat muat app, tab Mesin, saringan Sistem. Pasang pembaruan tetap tanpa Shizuku (cadangan pemasang biasa dikonfirmasi pengguna berjalan).
-- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.
+- **FITUR/BUG:** Batch204, penyaringan temuan (`LogCollector.kt`) dan waktu prompt kunci (`MainActivity.kt`).
+- **STATUS:** `NOT_VERIFIED`. Belum ada laporan CI untuk 201 sampai 204.
+- **TERBUKTI DARI LOG PERANGKAT (Batch203, 23-12 19:18):** izin dan layanan Shizuku jalan; log sistem penuh terbaca; kompilasi `speed` berstatus `PERFORMED`. Percepatan waktu muat belum terukur.
+- **BERIKUTNYA:** baca laporan CI; uji kunci app (keluar lalu kembali, prompt muncul sendiri); bandingkan waktu muat dingin sebelum dan sesudah kompilasi.
+- **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari versi lama. Tidak muncul lagi pada log Batch203.

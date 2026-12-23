@@ -48,6 +48,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.withResumed
 import com.example.gallerycleaner.ui.components.GlassButton
 import com.example.gallerycleaner.ui.theme.GalleryCleanerTheme
 import kotlinx.collections.immutable.PersistentList
@@ -274,6 +275,9 @@ class MainActivity : FragmentActivity() {
                         appLockEnabled == null || lockDelaySeconds == null -> Unit
                         appLockEnabled == true && (!isUnlocked || delayExpired()) -> {
                             LaunchedEffect(Unit) {
+                                // Prompt hanya boleh muncul saat layar aktif; bila dipanggil
+                                // setelah state disimpan, Android menolaknya diam-diam.
+                                lifecycleOwner.lifecycle.withResumed {}
                                 if (canUseBiometricUnlock()) {
                                     biometricPrompt.authenticate(promptInfo)
                                 } else {

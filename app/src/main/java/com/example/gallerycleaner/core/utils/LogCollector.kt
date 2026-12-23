@@ -51,7 +51,9 @@ private class LogLine(
     val level: Char,
     val tag: String,
     val message: String,
-    val own: Boolean
+    val own: Boolean,
+    // Ditulis oleh UID aplikasi ini sendiri, bukan sekadar menyebut nama paketnya.
+    val local: Boolean
 )
 
 /**
@@ -82,6 +84,10 @@ object LogCollector {
         "pending vsync", "InterruptedIOException"
     )
 
+    // Pesan sistem tentang aplikasi ini yang tetap dianggap masalah.
+    private val SYSTEM_ALERTS = listOf("ANR in $APP_PACKAGE", "Force finishing activity $APP_PACKAGE")
+    private val RAW_SYSTEM = listOf("Displayed ", "Dexopt result")
+
     private val HINTS = listOf(
         "OutOfMemoryError" to "Memori habis: periksa ukuran decode gambar dan daftar besar.",
         "ClassCastException" to "Tipe tidak cocok: periksa cast di titik kode dan aturan R8.",
@@ -101,8 +107,8 @@ object LogCollector {
         // Baris aplikasi yang lebih tua dari jendela log sistem tetap disertakan di depan.
         val lines = system?.let { full -> full.toHashSet().let { seen -> local.filterNot { it in seen } + full } }
             ?: local
-        fun isOwn(line: String) = system == null || line in ownLines || APP_PACKAGE in line
-        val parsed = lines.mapNotNull { parse(it, isOwn(it)) }
+        fun isLocal(line: String) = system == null || line in ownLines
+        val parsed = lines.mapNotNull { parse(it, isLocal(it) || APP_PACKAGE in it, isLocal(it)) }
         val source = if (system == null) "log app saja" else "log sistem penuh"
         val installed = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US)
             .format(Date(context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime))
@@ -113,11 +119,21 @@ object LogCollector {
                 "${Build.MANUFACTURER} ${Build.MODEL} · $source",
             issues = group(parsed, installed).toPersistentList(),
             // Baris info sistem membanjiri ekor log; simpan hanya masalah dan baris milik aplikasi.
-            raw = lines.filter(::isOwn)
-                .filter { line -> parse(line, true)?.let { isProblem(it) || APP_PACKAGE in line } == true }
+            raw = lines.filter { keepRaw(it, isLocal(it)) }
                 .takeLast(RAW_TAIL)
                 .joinToString("\n")
         )
+    }
+
+    /** Baris sistem hanya disimpan bila menyebut Snaply dan berguna, supaya nama app lain tidak terbawa. */
+    private fun keepRaw(line: String, local: Boolean): Boolean {
+        val parsed = parse(line, true, local) ?: return false
+        val mention = APP_PACKAGE in line
+        return if (local) {
+            isProblem(parsed) || mention
+        } else {
+            mention && (isProblem(parsed) || RAW_SYSTEM.any { it in line })
+        }
     }
 
     private fun readLocal(): List<String> {
@@ -144,9 +160,9 @@ object LogCollector {
 
     private fun redact(line: String): String = PRIVATE_PATH.replace(line, "<berkas>")
 
-    private fun parse(line: String, own: Boolean): LogLine? =
+    private fun parse(line: String, own: Boolean, local: Boolean): LogLine? =
         LINE.find(line)?.destructured?.let { (time, pid, tid, level, tag, message) ->
-            LogLine(time, "$pid:$tid", level.first(), tag, message, own)
+            LogLine(time, "$pid:$tid", level.first(), tag, message, own, local)
         }
 
     private fun isProblem(line: LogLine): Boolean =
@@ -179,6 +195,8 @@ object LogCollector {
         val frame = latest.firstOrNull { it.message.contains("at $APP_PACKAGE") }?.message?.trim()
         val system = head.tag in NOISE_TAGS || NOISE_TEXT.any { it in text }
         val foreign = !head.own
+        // Obrolan sistem yang hanya menyebut Snaply bukan masalah aplikasi.
+        val external = events.none { event -> event.any { it.local } } && SYSTEM_ALERTS.none { it in text }
         return LogIssue(
             severity = when {
                 fatal -> LogSeverity.FATAL
@@ -193,7 +211,7 @@ object LogCollector {
             hint = HINTS.firstOrNull { text.contains(it.first) }?.second,
             detail = latest.take(DETAIL_LINES).joinToString("\n") { it.message },
             // Log sistem penuh memuat aplikasi lain; itu selalu masuk saringan Sistem.
-            noise = foreign || (!fatal && frame == null && system),
+            noise = foreign || (!fatal && frame == null && (system || external)),
             stale = head.time < installed,
             foreign = foreign
         )
