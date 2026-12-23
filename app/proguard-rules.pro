@@ -94,7 +94,23 @@
 # sandbox to re-verify that removing the rule is safe, the conservative
 # choice is to leave a working safety net in place rather than strip it on
 # an unverified assumption (Anti-Breaking / Regression-Check guard).
--keep class androidx.compose.material.icons.filled.** { *; }
+# Batch162: keep dipersempit ke ikon yang dipakai. Keep satu paket penuh memaksa R8
+# memproses ribuan ikon di tiap build. Ikon Filled baru: tambahkan barisnya di sini.
+-keep class androidx.compose.material.icons.filled.CheckKt { *; }
+-keep class androidx.compose.material.icons.filled.CloseKt { *; }
+-keep class androidx.compose.material.icons.filled.EditKt { *; }
+-keep class androidx.compose.material.icons.filled.Forward10Kt { *; }
+-keep class androidx.compose.material.icons.filled.InfoKt { *; }
+-keep class androidx.compose.material.icons.filled.LockKt { *; }
+-keep class androidx.compose.material.icons.filled.PauseKt { *; }
+-keep class androidx.compose.material.icons.filled.PlayArrowKt { *; }
+-keep class androidx.compose.material.icons.filled.RefreshKt { *; }
+-keep class androidx.compose.material.icons.filled.Replay10Kt { *; }
+-keep class androidx.compose.material.icons.filled.ScreenLockRotationKt { *; }
+-keep class androidx.compose.material.icons.filled.ScreenRotationKt { *; }
+-keep class androidx.compose.material.icons.filled.SearchKt { *; }
+-keep class androidx.compose.material.icons.filled.SettingsKt { *; }
+-keep class androidx.compose.material.icons.filled.ShareKt { *; }
 -dontwarn androidx.compose.material.icons.**
 
 # 6) [Batch122] Media3 ExoPlayer (media3-exoplayer/media3-ui, Batch121) —

@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch162 — 2026-12-23 · R8 tidak lagi memproses seluruh ikon</b></summary>
+
+- Aturan R8 hanya mempertahankan ikon Filled yang dipakai, bukan seluruh paket `material-icons-extended`.
+
+</details>
+
+<details>
 <summary><b>Batch161 — 2026-12-23 · Sisa temuan SpotBugs dan build lebih cepat</b></summary>
 
 - Hasil `delete`/`mkdirs` kini diperiksa; positif palsu `NP_*` disaring per kelas.

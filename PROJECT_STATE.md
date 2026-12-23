@@ -38,6 +38,6 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch161, sisa 17 temuan SpotBugs dan durasi build APK. Lebih dari 2 berkas kode karena mencakup dua permintaan.
-- **STATUS:** `NOT_VERIFIED`. Run 8 (Batch160): semua alat LULUS kecuali SpotBugs (17).
-- **BERIKUTNYA:** pastikan SpotBugs 0; bandingkan durasi Build APK pada run kedua setelah Batch161 (run pertama mengisi cache).
+- **FITUR/BUG:** Batch162, durasi compile Build APK.
+- **STATUS:** `NOT_VERIFIED`. Run 9 (Batch161): Gerbang Validasi 7/7 LULUS. Durasi build belum pernah tercatat di laporan.
+- **BERIKUTNYA:** periksa ikon (putar, jeda, maju/mundur 10, rotasi layar) di APK rilis; minta durasi per langkah job Bangun APK sebelum memangkas lagi.
