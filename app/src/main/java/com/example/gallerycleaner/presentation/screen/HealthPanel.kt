@@ -36,8 +36,12 @@ import com.example.gallerycleaner.ui.components.GlassCard
 import com.example.gallerycleaner.ui.components.ReliefChip
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import rikka.shizuku.Shizuku
 
 private enum class DiagTab(val label: String) { LOG("Log"), PERMISSION("Izin"), SELF_TEST("Uji mandiri") }
+
+private const val SHIZUKU_ACTION = "shizuku"
+private const val SHIZUKU_REQUEST = 1
 
 private data class HealthRow(val title: String, val ok: Boolean, val detail: String, val action: String? = null)
 
@@ -70,24 +74,61 @@ private fun PermissionPanel(modifier: Modifier) {
     val context = LocalContext.current
     val owner = LocalLifecycleOwner.current
     var rows by remember { mutableStateOf(permissionRows(context)) }
-    // Dibaca ulang setelah kembali dari Pengaturan sistem.
+    // Dibaca ulang setelah kembali dari Pengaturan sistem atau saat status Shizuku berubah.
     DisposableEffect(owner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) rows = permissionRows(context)
         }
         owner.lifecycle.addObserver(observer)
-        onDispose { owner.lifecycle.removeObserver(observer) }
+        val stopWatching = watchShizuku { rows = permissionRows(context) }
+        onDispose {
+            owner.lifecycle.removeObserver(observer)
+            stopWatching()
+        }
     }
     HealthList(modifier, rows) { row ->
-        row.action?.let { action ->
-            val intent = Intent(action)
-            if (action == Settings.ACTION_APP_NOTIFICATION_SETTINGS) {
-                intent.putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
-            } else {
-                intent.data = Uri.fromParts("package", context.packageName, null)
-            }
-            context.startActivity(intent)
+        when (val action = row.action) {
+            null -> Unit
+            SHIZUKU_ACTION -> if (Shizuku.pingBinder()) Shizuku.requestPermission(SHIZUKU_REQUEST)
+            else -> openSystemSettings(context, action)
         }
+    }
+}
+
+private fun openSystemSettings(context: Context, action: String) {
+    val intent = Intent(action)
+    if (action == Settings.ACTION_APP_NOTIFICATION_SETTINGS) {
+        intent.putExtra(Settings.EXTRA_APP_PACKAGE, context.packageName)
+    } else {
+        intent.data = Uri.fromParts("package", context.packageName, null)
+    }
+    context.startActivity(intent)
+}
+
+/** Pasang pendengar status Shizuku; hasilnya fungsi untuk melepasnya. */
+private fun watchShizuku(onChange: () -> Unit): () -> Unit {
+    val received = Shizuku.OnBinderReceivedListener { onChange() }
+    val dead = Shizuku.OnBinderDeadListener { onChange() }
+    val result = Shizuku.OnRequestPermissionResultListener { _, _ -> onChange() }
+    Shizuku.addBinderReceivedListenerSticky(received)
+    Shizuku.addBinderDeadListener(dead)
+    Shizuku.addRequestPermissionResultListener(result)
+    return {
+        Shizuku.removeBinderReceivedListener(received)
+        Shizuku.removeBinderDeadListener(dead)
+        Shizuku.removeRequestPermissionResultListener(result)
+    }
+}
+
+private fun shizukuRow(): HealthRow {
+    fun row(detail: String, ok: Boolean = false, action: String? = null) =
+        HealthRow("Shizuku (opsional)", ok, detail, action)
+    return when {
+        !Shizuku.pingBinder() -> row("Belum berjalan. Jalankan lewat aplikasi Shizuku bila ingin dipakai")
+        Shizuku.isPreV11() -> row("Versi Shizuku terlalu lama")
+        Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED -> row("Diizinkan", ok = true)
+        Shizuku.shouldShowRequestPermissionRationale() -> row("Ditolak. Izinkan lewat aplikasi Shizuku")
+        else -> row("Belum diizinkan. Ketuk untuk meminta", action = SHIZUKU_ACTION)
     }
 }
 
@@ -118,7 +159,8 @@ private fun permissionRows(context: Context): List<HealthRow> {
             context.packageManager.canRequestPackageInstalls(),
             Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES
         ),
-        HealthRow("Kunci layar ponsel", lockReady, if (lockReady) "Tersedia" else "Belum dipasang")
+        HealthRow("Kunci layar ponsel", lockReady, if (lockReady) "Tersedia" else "Belum dipasang"),
+        shizukuRow()
     )
 }
 

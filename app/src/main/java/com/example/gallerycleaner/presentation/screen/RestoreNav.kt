@@ -6,15 +6,16 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.platform.LocalContext
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
  * Posisi terakhir semua layar dan tab. Dimuat sekali sebelum layar pertama digambar,
  * supaya tiap layar langsung mulai di posisi itu tanpa menampilkan bawaan dulu.
  */
-internal class NavMemory {
+internal object NavCache {
     private val values = mutableMapOf<String, String>()
-    var loaded = false
-        private set
+    private val filled = AtomicBoolean()
+    val loaded: Boolean get() = filled.get()
 
     operator fun get(name: String): String = values[name].orEmpty()
 
@@ -24,12 +25,9 @@ internal class NavMemory {
 
     fun fill(saved: Map<String, String>) {
         values.putAll(saved)
-        loaded = true
+        filled.set(true)
     }
 }
-
-/** Satu memori untuk seluruh proses. */
-internal val NavCache = NavMemory()
 
 /** Simpan setiap perubahan posisi. */
 @Composable

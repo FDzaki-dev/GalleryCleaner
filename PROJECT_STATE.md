@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch200, `HealthPanel.kt` (tab Izin dan Uji mandiri) dan temuan SpotBugs `RestoreNav.kt`.
-- **STATUS:** `NOT_VERIFIED`. Run 45 (Batch199): 6/7; urutan pemulihan dikonfirmasi pengguna benar.
-- **BERIKUTNYA:** tahap 4, Shizuku (butuh izin ubah Gradle dan manifest). Uji silent install pada rilis berikutnya.
+- **FITUR/BUG:** Batch201, Shizuku tahap koneksi dan izin (`HealthPanel.kt`, Gradle, manifest) dan temuan SpotBugs `RestoreNav.kt`.
+- **STATUS:** `NOT_VERIFIED`. Run 46 (Batch200): 6/7. Empat berkas kode karena dependensi dan provider baru (perubahan kontrak).
+- **BERIKUTNYA:** tentukan fitur yang memakai Shizuku (hapus permanen tanpa dialog, pasang pembaruan, atau log sistem penuh); tujuannya belum tercatat. Uji silent install.
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.

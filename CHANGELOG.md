@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch201 — 2026-12-23 · Koneksi Shizuku</b></summary>
+
+- Tab Izin menampilkan status Shizuku dan bisa meminta izinnya; belum ada fitur yang memakainya.
+- Temuan SpotBugs pada pemulihan posisi diperbaiki.
+
+</details>
+
+<details>
 <summary><b>Batch200 — 2026-12-23 · Izin dan uji mandiri</b></summary>
 
 - Diagnostik kini punya tab Izin dan Uji mandiri.
