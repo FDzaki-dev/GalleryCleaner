@@ -51,6 +51,7 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.gallerycleaner.ui.components.GlassCard
 import com.example.gallerycleaner.ui.theme.DustyRoseDelete
 import com.example.gallerycleaner.ui.theme.IndigoBg
@@ -77,30 +78,26 @@ fun SettingsScreen(
     val scope = rememberCoroutineScope()
     var section by rememberSaveable { mutableStateOf<SettingsSection?>(null) }
 
-    val themeMode by settingsStore.themeModeFlow.collectAsStateWithLifecycle(initialValue = ThemeMode.DARK)
-    val appTheme by settingsStore.appThemeFlow.collectAsStateWithLifecycle(initialValue = AppTheme.SIGNATURE)
-    val retentionDays by settingsStore.trashRetentionDaysFlow.collectAsStateWithLifecycle(
-        initialValue = SettingsStore.DEFAULT_TRASH_RETENTION_DAYS
-    )
-    val reminderEnabled by settingsStore.cleaningReminderEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
-    val inProgressReminderEnabled by settingsStore.inProgressReminderEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
-    val hapticsEnabled by settingsStore.hapticFeedbackEnabledFlow.collectAsStateWithLifecycle(initialValue = true)
-    val randomModeEnabled by settingsStore.randomModeEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
-    val randomCount by settingsStore.randomCountFlow.collectAsStateWithLifecycle(initialValue = DEFAULT_RANDOM_COUNT)
-    // [Batch132] initial=true, not false — matches the corrected default
-    // in SettingsStore.kt (see its doc comment). Using false here would
-    // flash an unchecked switch for one frame even for users who have
-    // sound ON (the real, post-fix default).
-    val videoSoundEnabled by settingsStore.videoSoundEnabledFlow.collectAsStateWithLifecycle(initialValue = true)
-    val shareTextEnabled by settingsStore.shareTextEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
-    val animateButtonsEnabled by settingsStore.animateButtonsEnabledFlow.collectAsStateWithLifecycle(initialValue = true)
-    // [Batch146] 4 toggle "Tampilan layar bersih-bersih" (default sama dgn SettingsStore)
-    val showTopMediaStrip by settingsStore.showTopMediaStripFlow.collectAsStateWithLifecycle(initialValue = true)
-    val showFileDetails by settingsStore.showFileDetailsFlow.collectAsStateWithLifecycle(initialValue = true)
-    val showMoveFolders by settingsStore.showMoveFoldersFlow.collectAsStateWithLifecycle(initialValue = true)
-    val proceedButtonOnTop by settingsStore.proceedButtonOnTopFlow.collectAsStateWithLifecycle(initialValue = false)
-    val appLockEnabled by settingsStore.appLockEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
-    val backupBeforeDeleteEnabled by settingsStore.backupBeforeDeleteEnabledFlow.collectAsStateWithLifecycle(initialValue = false)
+    val appContext = context.applicationContext
+    val viewModel: SettingsViewModel = viewModel { SettingsViewModel(SettingsStore(appContext)) }
+    val ui by viewModel.uiState.collectAsStateWithLifecycle()
+    val themeMode = ui.themeMode
+    val appTheme = ui.appTheme
+    val retentionDays = ui.retentionDays
+    val reminderEnabled = ui.reminderEnabled
+    val inProgressReminderEnabled = ui.inProgressReminderEnabled
+    val hapticsEnabled = ui.hapticsEnabled
+    val randomModeEnabled = ui.randomModeEnabled
+    val randomCount = ui.randomCount
+    val videoSoundEnabled = ui.videoSoundEnabled
+    val shareTextEnabled = ui.shareTextEnabled
+    val animateButtonsEnabled = ui.animateButtonsEnabled
+    val showTopMediaStrip = ui.showTopMediaStrip
+    val showFileDetails = ui.showFileDetails
+    val showMoveFolders = ui.showMoveFolders
+    val proceedButtonOnTop = ui.proceedButtonOnTop
+    val appLockEnabled = ui.appLockEnabled
+    val backupBeforeDeleteEnabled = ui.backupBeforeDeleteEnabled
     val isDeviceSecure = remember {
         (context.getSystemService(Context.KEYGUARD_SERVICE) as? android.app.KeyguardManager)?.isDeviceSecure == true
     }

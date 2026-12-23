@@ -38,7 +38,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch169, tahap 3a: target sentuh 48dp di `SwipeScreenCard` (tutup) dan `SwipeScreenGrid` (perbesar).
-- **FAKTA (audit kode):** `verticalScroll` di `SwipeScreenControls`/`MainActivity` berada di dalam dialog, dibiarkan; pencarian `.blur(`/`RenderEffect` hanya menemukan komentar.
-- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; cek posisi kedua tombol).
-- **BERIKUTNYA:** tahap 3b = state ke ViewModel (mulai dari `SettingsScreen`; mengubah kontrak data, rencanakan dulu).
+- **FITUR/BUG:** Batch170, tahap 3b-1: `SettingsUiState` + `SettingsViewModel` (sisi baca).
+- **ALASAN >2 berkas:** kontrak data berubah; perlu dependensi `lifecycle-viewmodel-compose` 2.8.2.
+- **STATUS:** `NOT_VERIFIED` (belum dikompilasi; cek semua sakelar Pengaturan tersimpan dan tampil benar).
+- **BERIKUTNYA:** tahap 3b-2 = pindahkan penulisan (event) ke `SettingsViewModel`.
