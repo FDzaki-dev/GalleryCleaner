@@ -187,4 +187,6 @@
         <item quantity="other">%1$d foto dalam %2$d grup — ketuk untuk memeriksa</item>
     </plurals>
     <string name="settings_update_installed">Terpasang %1$s</string>
+    <string name="settings_theme_burgundy_label">Old Money Burgundy</string>
+    <string name="settings_theme_burgundy_desc">Burgundy tua, emas sampanye, dan bingkai ganda klasik.</string>
 </resources>

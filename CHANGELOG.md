@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch193 — 2026-12-23 · Tema Old Money Burgundy</b></summary>
+
+- Tema baru Old Money Burgundy menjadi bawaan; pilihan tema yang tersimpan tidak diubah.
+- Emas untuk Simpan, burgundy untuk Hapus; kartu berbingkai emas ganda.
+
+</details>
+
+<details>
 <summary><b>Batch192 — 2026-12-23 · Baris folder lebih jelas</b></summary>
 
 - Ikon pensil dan lingkaran diganti tombol "Ubah nama" dan status pemeriksaan dalam teks.

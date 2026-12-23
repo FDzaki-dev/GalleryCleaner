@@ -22,7 +22,7 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
  *  Batch119: SAGE_WASH added — 4th color style, Material 3 foundation
  *  with a calm moss/terracotta palette and a painted/watercolor material
  *  language (see MaterialStyle.PAINTED, PaintedTokens.kt). */
-enum class AppTheme { SIGNATURE, AMBER_RESERVE, INDIGO_NOIR, SAGE_WASH }
+enum class AppTheme { SIGNATURE, AMBER_RESERVE, INDIGO_NOIR, SAGE_WASH, BURGUNDY }
 
 private val THEME_MODE_KEY = stringPreferencesKey("theme_mode")
 private val APP_THEME_KEY = stringPreferencesKey("app_theme")
@@ -89,13 +89,11 @@ class SettingsStore(private val context: Context) {
         context.settingsDataStore.edit { prefs -> prefs[THEME_MODE_KEY] = mode.name }
     }
 
-    /** Defaults to SIGNATURE — the app's original sage/coral look — so
-     *  nothing changes visually for anyone until they deliberately opt into
-     *  one of the other styles in Settings. */
+    /** Bawaan BURGUNDY; pilihan yang sudah tersimpan tetap dipakai. */
     val appThemeFlow: Flow<AppTheme> = context.settingsDataStore.data.map { prefs ->
         prefs[APP_THEME_KEY]?.let { raw ->
             runCatching { AppTheme.valueOf(raw) }.getOrNull()
-        } ?: AppTheme.SIGNATURE
+        } ?: AppTheme.BURGUNDY
     }
 
     suspend fun setAppTheme(theme: AppTheme) {

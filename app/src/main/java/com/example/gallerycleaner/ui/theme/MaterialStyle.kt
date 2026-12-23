@@ -86,7 +86,10 @@ enum class MaterialStyle {
      *  `PaintedSurface.kt`'s doc comment for the full comparison table.
      *  New for Batch119, used exclusively by
      *  [com.example.gallerycleaner.AppTheme.SAGE_WASH]. */
-    PAINTED
+    PAINTED,
+
+    /** Old Money Burgundy: relief dengan bingkai emas ganda. */
+    HERITAGE
 }
 
 /** [AppTheme] → [MaterialStyle]. Signature keeps the original glass
@@ -104,6 +107,7 @@ fun materialStyleFor(appTheme: AppTheme): MaterialStyle = when (appTheme) {
     AppTheme.AMBER_RESERVE -> MaterialStyle.NEUMORPH
     AppTheme.INDIGO_NOIR -> MaterialStyle.CUPERTINO
     AppTheme.SAGE_WASH -> MaterialStyle.PAINTED
+    AppTheme.BURGUNDY -> MaterialStyle.HERITAGE
 }
 
 /** Defaults to GLASS so any Composable that reads this without a provider

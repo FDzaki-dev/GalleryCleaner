@@ -198,6 +198,7 @@ private fun colorSchemeFor(appTheme: AppTheme, darkTheme: Boolean): ColorScheme 
     AppTheme.AMBER_RESERVE -> if (darkTheme) AmberReserveDark else AmberReserveLight
     AppTheme.INDIGO_NOIR -> if (darkTheme) IndigoNoirDark else IndigoNoirLight
     AppTheme.SAGE_WASH -> if (darkTheme) SageWashDark else SageWashLight
+    AppTheme.BURGUNDY -> if (darkTheme) DarkBurgundyScheme else LightBurgundyScheme
 }
 
 /** [appTheme] → [Typography]. Batch80: Amber Reserve now reads its own
@@ -215,6 +216,7 @@ private fun colorSchemeFor(appTheme: AppTheme, darkTheme: Boolean): ColorScheme 
 private fun typographyFor(appTheme: AppTheme) = when (appTheme) {
     AppTheme.AMBER_RESERVE -> NeumorphTypography
     AppTheme.SAGE_WASH -> PaintedTypography
+    AppTheme.BURGUNDY -> OldMoneyTypography
     else -> GalleryTypography
 }
 
@@ -247,10 +249,14 @@ fun GalleryCleanerTheme(
     // LocalMaterialStyle in future) pick this up automatically; no other
     // call site in the app needed to change for Amber Reserve to switch
     // material language.
-    CompositionLocalProvider(LocalMaterialStyle provides materialStyleFor(appTheme)) {
+    CompositionLocalProvider(
+        LocalMaterialStyle provides materialStyleFor(appTheme),
+        LocalExtendedColors provides if (darkTheme) DarkExtendedColors else LightExtendedColors
+    ) {
         MaterialTheme(
             colorScheme = colorSchemeFor(appTheme, darkTheme),
             typography = typographyFor(appTheme),
+            shapes = if (appTheme == AppTheme.BURGUNDY) OldMoneyShapes else MaterialTheme.shapes,
             content = content
         )
     }

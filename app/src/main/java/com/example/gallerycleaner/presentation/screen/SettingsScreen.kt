@@ -8,6 +8,7 @@ import com.example.gallerycleaner.ui.components.AdaptiveTopBar
 import com.example.gallerycleaner.ui.components.IosPage
 import com.example.gallerycleaner.ui.components.iosTransition
 import androidx.compose.animation.AnimatedContent
+import com.example.gallerycleaner.ui.theme.Burgundy
 import com.example.gallerycleaner.ui.theme.materialStyleFor
 import com.example.gallerycleaner.ui.components.withAccent
 import com.example.gallerycleaner.ui.components.extrudedShadow
@@ -926,6 +927,13 @@ private class ThemeStyle(
 )
 
 private val THEME_STYLES = listOf(
+    ThemeStyle(
+        appTheme = AppTheme.BURGUNDY,
+        labelRes = R.string.settings_theme_burgundy_label,
+        descriptionRes = R.string.settings_theme_burgundy_desc,
+        swatchKeep = Burgundy.ChampagneGold,
+        swatchDelete = Burgundy.BurgundyVelvet
+    ),
     ThemeStyle(
         appTheme = AppTheme.SIGNATURE,
         labelRes = R.string.settings_theme_signature_label,

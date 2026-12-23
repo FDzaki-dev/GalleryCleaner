@@ -20,6 +20,7 @@ import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
@@ -54,7 +55,8 @@ data class ReliefTokens(
     val button: Shape,
     val chip: Shape,
     val depth: Int,
-    val bevelWidth: Float
+    val bevelWidth: Float,
+    val frame: Color = Color.Unspecified
 )
 
 private class Ladder(
@@ -74,7 +76,8 @@ private class ReliefProfile(
     val button: Shape,
     val chip: Shape,
     val depth: Int,
-    val bevelWidth: Float
+    val bevelWidth: Float,
+    val frame: Color = Color.Unspecified
 )
 
 private val Glass = ReliefProfile(
@@ -117,6 +120,17 @@ private val Sage = ReliefProfile(
     bevelWidth = 2f
 )
 
+private val Heritage = ReliefProfile(
+    dark = Ladder(Color(0xFF080304), Color(0xFF1A0D11), Color(0xFF120B0D), Color(0xFF25161A), Color(0xFFC5A059), Color(0xFF5A4326), Color(0xFF210509)),
+    light = Ladder(Color(0xFFC9BCA8), Color(0xFFF2ECE1), Color(0xFFFAF7F2), Color(0xFFFFFFFF), Color(0xFFD6B672), Color(0xFFC5A059), Color(0xFFD8CBB5)),
+    card = RoundedCornerShape(12.dp),
+    button = RoundedCornerShape(4.dp),
+    chip = RoundedCornerShape(4.dp),
+    depth = 3,
+    bevelWidth = 1f,
+    frame = Color(0x59C5A059)
+)
+
 private const val WALL_SHADE = 0.35f
 private const val RIM_TINT = 0.45f
 
@@ -127,7 +141,8 @@ private fun ReliefProfile.tokens(accent: Color, isDark: Boolean): ReliefTokens {
         accent = accent,
         accentWall = lerp(accent, Color.Black, WALL_SHADE),
         accentRim = lerp(accent, Color.White, RIM_TINT),
-        card = card, button = button, chip = chip, depth = depth, bevelWidth = bevelWidth
+        card = card, button = button, chip = chip, depth = depth, bevelWidth = bevelWidth,
+        frame = frame
     )
 }
 
@@ -136,6 +151,7 @@ fun reliefTokensFor(style: MaterialStyle, accent: Color, dark: Boolean): ReliefT
         MaterialStyle.NEUMORPH -> Amber
         MaterialStyle.CUPERTINO -> Indigo
         MaterialStyle.PAINTED -> Sage
+        MaterialStyle.HERITAGE -> Heritage
         MaterialStyle.GLASS, MaterialStyle.SKEUO_LITE -> Glass
     }
     return profile.tokens(accent, dark)
@@ -211,12 +227,20 @@ fun Modifier.reliefRaised(
     val edge = splitLight(light, dark, size)
     val stroke = Stroke((tokens.bevelWidth * 2).dp.toPx())
     val step = 1.dp.toPx()
+    val framed = !accent && tokens.frame != Color.Unspecified && shape == tokens.card
+    val inset = 4.dp.toPx()
+    val frameSize = Size((size.width - inset * 2).coerceAtLeast(0f), (size.height - inset * 2).coerceAtLeast(0f))
+    val frameRadius = CornerRadius(8.dp.toPx())
+    val frameStroke = Stroke(0.75.dp.toPx())
     onDrawBehind {
         for (i in depth downTo 1) {
             translate(i * step, i * step) { drawOutline(outline, if (i == depth) tokens.rim else wall) }
         }
         drawOutline(outline, fill)
         clipPath(clip) { drawOutline(outline, edge, style = stroke) }
+        if (framed) {
+            drawRoundRect(tokens.frame, Offset(inset, inset), frameSize, frameRadius, frameStroke)
+        }
     }
 }
 

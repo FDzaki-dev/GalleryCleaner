@@ -16,7 +16,7 @@ private const val STOP_TIMEOUT_MILLIS = 5_000L
 @Immutable
 data class SettingsUiState(
     val themeMode: ThemeMode = ThemeMode.DARK,
-    val appTheme: AppTheme = AppTheme.SIGNATURE,
+    val appTheme: AppTheme = AppTheme.BURGUNDY,
     val retentionDays: Int = SettingsStore.DEFAULT_TRASH_RETENTION_DAYS,
     val reminderEnabled: Boolean = false,
     val inProgressReminderEnabled: Boolean = false,
