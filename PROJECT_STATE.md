@@ -37,7 +37,7 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch201, Shizuku tahap koneksi dan izin (`HealthPanel.kt`, Gradle, manifest) dan temuan SpotBugs `RestoreNav.kt`.
-- **STATUS:** `NOT_VERIFIED`. Run 46 (Batch200): 6/7. Empat berkas kode karena dependensi dan provider baru (perubahan kontrak).
-- **BERIKUTNYA:** tentukan fitur yang memakai Shizuku (hapus permanen tanpa dialog, pasang pembaruan, atau log sistem penuh); tujuannya belum tercatat. Uji silent install.
+- **FITUR/BUG:** Batch203, laporan log hanya memuat baris Snaply (`LogCollector.kt`). Batch202: `ShizukuShell.kt` (layanan shell), log sistem penuh di `LogCollector.kt`, tab Mesin di `HealthPanel.kt`.
+- **STATUS:** `NOT_VERIFIED`. Batch201 sampai 203 belum ada laporan CI.
+- **BERIKUTNYA:** baca laporan CI; uji di perangkat: izin Shizuku, Percepat muat app, tab Mesin, saringan Sistem. Pasang pembaruan tetap tanpa Shizuku (cadangan pemasang biasa dikonfirmasi pengguna berjalan).
 - **BUG TERBUKA:** `ClassCastException` (`f2.N6` ke `f2.K6`), 23-12 12:51, dari sebelum versi Batch183 terpasang. Belum terbukti hilang.

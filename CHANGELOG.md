@@ -3,6 +3,22 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch203 — 2026-12-23 · Laporan log disaring</b></summary>
+
+- Laporan yang disimpan dan dibagikan hanya berisi baris Snaply.
+- Log aplikasi lain tetap bisa dilihat di saringan Sistem.
+
+</details>
+
+<details>
+<summary><b>Batch202 — 2026-12-23 · Mesin lewat Shizuku</b></summary>
+
+- Tab Mesin baru: percepat muat app serta ukur waktu tampil, frame tersendat, dan memori.
+- Diagnostik membaca log sistem penuh bila Shizuku diizinkan.
+
+</details>
+
+<details>
 <summary><b>Batch201 — 2026-12-23 · Koneksi Shizuku</b></summary>
 
 - Tab Izin menampilkan status Shizuku dan bisa meminta izinnya; belum ada fitur yang memakainya.

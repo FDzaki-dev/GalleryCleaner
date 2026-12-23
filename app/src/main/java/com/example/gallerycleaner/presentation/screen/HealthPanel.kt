@@ -29,19 +29,31 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.ViewModel
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
+import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.work.WorkerParameters
 import coil.imageLoader
 import com.example.gallerycleaner.ui.components.GlassButton
 import com.example.gallerycleaner.ui.components.GlassCard
 import com.example.gallerycleaner.ui.components.ReliefChip
+import kotlinx.collections.immutable.ImmutableList
+import kotlinx.collections.immutable.persistentListOf
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
+import java.io.IOException
 
-private enum class DiagTab(val label: String) { LOG("Log"), PERMISSION("Izin"), SELF_TEST("Uji mandiri") }
+private enum class DiagTab(val label: String) { LOG("Log"), PERMISSION("Izin"), SELF_TEST("Uji mandiri"), ENGINE("Mesin") }
 
 private const val SHIZUKU_ACTION = "shizuku"
 private const val SHIZUKU_REQUEST = 1
+private const val KB_PER_MB = 1024
 
 private data class HealthRow(val title: String, val ok: Boolean, val detail: String, val action: String? = null)
 
@@ -65,6 +77,7 @@ internal fun DiagnosticsScreen(modifier: Modifier = Modifier) {
             DiagTab.LOG -> LogPanel(Modifier.weight(1f))
             DiagTab.PERMISSION -> PermissionPanel(Modifier.weight(1f))
             DiagTab.SELF_TEST -> SelfTestPanel(Modifier.weight(1f))
+            DiagTab.ENGINE -> EnginePanel(Modifier.weight(1f))
         }
     }
 }
@@ -193,6 +206,82 @@ private fun SelfTestPanel(modifier: Modifier) {
     }
 }
 
+@Immutable
+private data class EngineUiState(
+    val status: String = "Mesin aplikasi",
+    val busy: Boolean = false,
+    val rows: ImmutableList<HealthRow> = persistentListOf()
+)
+
+private class EngineViewModel : ViewModel() {
+    private val state = MutableStateFlow(EngineUiState())
+    val uiState = state.asStateFlow()
+
+    fun measure(context: Context) = work(context, "Mengukur…") { "Pengukuran selesai" }
+
+    fun compile(context: Context) = work(context, "Mengompilasi, bisa beberapa menit…") {
+        val result = ShizukuShell.run(context, ShellTask.COMPILE).trim()
+        if (result.startsWith("Success")) "Selesai. Tutup lalu buka lagi app" else "Gagal: $result"
+    }
+
+    private fun work(context: Context, progress: String, task: suspend () -> String) {
+        if (state.value.busy) return
+        if (!ShizukuShell.ready()) {
+            state.update { it.copy(status = "Shizuku belum siap. Cek tab Izin") }
+            return
+        }
+        state.update { it.copy(status = progress, busy = true) }
+        viewModelScope.launch {
+            try {
+                val (status, rows) = withContext(Dispatchers.IO) { task() to engineRows(context) }
+                state.update { it.copy(status = status, busy = false, rows = rows) }
+            } catch (e: IOException) {
+                state.update { it.copy(status = e.message.orEmpty(), busy = false) }
+            }
+        }
+    }
+}
+
+private suspend fun engineRows(context: Context): ImmutableList<HealthRow> {
+    suspend fun output(task: ShellTask) = ShizukuShell.run(context, task)
+    fun field(text: String, name: String) = text.lineSequence().map { it.trim() }
+        .firstOrNull { it.startsWith("$name:") }?.substringAfter(':')?.trim()
+    fun row(title: String, value: String?) = HealthRow(title, value != null, value ?: "Tidak terbaca")
+    val compiled = Regex("""status=([^]]+)]""").find(output(ShellTask.DEXOPT))?.groupValues?.get(1)
+    val launch = output(ShellTask.STARTUP).lineSequence()
+        .lastOrNull { "Displayed ${context.packageName}/" in it }?.substringAfterLast(": ")
+    val frames = output(ShellTask.FRAMES)
+    val memory = field(output(ShellTask.MEMORY), "TOTAL PSS")?.substringBefore(' ')?.toIntOrNull()
+    return persistentListOf(
+        row("Mode kompilasi", compiled),
+        row("Waktu tampil terakhir", launch),
+        row("Frame digambar", field(frames, "Total frames rendered")),
+        row("Frame tersendat", field(frames, "Janky frames")),
+        row("Persentil 90", field(frames, "90th percentile")),
+        row("Persentil 99", field(frames, "99th percentile")),
+        row("Memori (PSS)", memory?.let { "${it / KB_PER_MB} MB" })
+    )
+}
+
+@Composable
+private fun EnginePanel(modifier: Modifier) {
+    val context = LocalContext.current.applicationContext
+    val viewModel: EngineViewModel = viewModel { EngineViewModel() }
+    val ui by viewModel.uiState.collectAsStateWithLifecycle()
+    val buttonModifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp)
+    LaunchedEffect(Unit) { viewModel.measure(context) }
+    Column(modifier) {
+        Text(
+            ui.status,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+        )
+        GlassButton(text = "Percepat muat app", modifier = buttonModifier) { viewModel.compile(context) }
+        GlassButton(text = "Ukur ulang", modifier = buttonModifier) { viewModel.measure(context) }
+        HealthList(Modifier.weight(1f), ui.rows)
+    }
+}
+
 /** Menguji bagian yang rawan hilang karena R8 pada APK yang sedang terpasang. */
 private fun selfTest(context: Context): List<HealthRow> {
     fun check(title: String, test: () -> Boolean): HealthRow {
@@ -228,6 +317,7 @@ private fun selfTest(context: Context): List<HealthRow> {
             listOf("androidx.media3.extractor.DefaultExtractorsFactory", "androidx.media3.extractor.mp4.Mp4Extractor")
                 .all { Class.forName(it).name == it }
         },
+        check("Layanan Shizuku") { ShellService::class.java.getConstructor().parameterCount == 0 },
         check("Penerima hasil pemasangan") {
             val receiver = ComponentName(context, InstallResultReceiver::class.java)
             context.packageManager.getComponentEnabledSetting(receiver) !=

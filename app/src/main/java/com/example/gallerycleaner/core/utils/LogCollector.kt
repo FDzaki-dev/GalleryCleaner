@@ -6,6 +6,7 @@ import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
+import android.util.Log
 import androidx.compose.runtime.Immutable
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.toPersistentList
@@ -28,6 +29,8 @@ data class LogIssue(
     val detail: String,
     val noise: Boolean,
     val stale: Boolean,
+    // Milik aplikasi lain: hanya tampil di layar, tidak masuk laporan.
+    val foreign: Boolean,
     val id: Int = 0
 ) {
     val relevant: Boolean get() = !noise && !stale
@@ -42,11 +45,19 @@ data class LogSnapshot(
     val raw: String
 )
 
-private class LogLine(val time: String, val thread: String, val level: Char, val tag: String, val message: String)
+private class LogLine(
+    val time: String,
+    val thread: String,
+    val level: Char,
+    val tag: String,
+    val message: String,
+    val own: Boolean
+)
 
 /**
  * Potret logcat sekali ambil (`-d`), bukan aliran. Tanpa izin khusus, Android hanya
  * memberikan baris milik UID aplikasi ini, termasuk dari proses sebelum crash.
+ * Dengan izin Shizuku, seluruh log sistem ikut dibaca.
  */
 object LogCollector {
 
@@ -83,49 +94,75 @@ object LogCollector {
 
     /** Panggil dari Dispatchers.IO. */
     @Throws(IOException::class)
-    fun collect(context: Context): LogSnapshot {
-        val process = ProcessBuilder(
-            "logcat", "-d", "-v", "threadtime", "-b", "main,system,crash", "-t", MAX_LINES
-        ).redirectErrorStream(true).start()
-        val lines = try {
-            process.inputStream.bufferedReader(Charsets.UTF_8).useLines { seq ->
-                seq.map { PRIVATE_PATH.replace(it, "<berkas>") }.toList()
-            }
-        } finally {
-            process.destroy()
-        }
+    suspend fun collect(context: Context): LogSnapshot {
+        val local = readLocal()
+        val system = systemLog(context)
+        val ownLines = local.toHashSet()
+        // Baris aplikasi yang lebih tua dari jendela log sistem tetap disertakan di depan.
+        val lines = system?.let { full -> full.toHashSet().let { seen -> local.filterNot { it in seen } + full } }
+            ?: local
+        fun isOwn(line: String) = system == null || line in ownLines || APP_PACKAGE in line
+        val parsed = lines.mapNotNull { parse(it, isOwn(it)) }
+        val source = if (system == null) "log app saja" else "log sistem penuh"
         val installed = SimpleDateFormat("MM-dd HH:mm:ss.SSS", Locale.US)
             .format(Date(context.packageManager.getPackageInfo(context.packageName, 0).lastUpdateTime))
         return LogSnapshot(
             collectedAt = stamp("yyyy-MM-dd HH:mm:ss"),
             lineCount = lines.size,
             device = "Batch ${context.getString(R.string.build_batch)} · Android ${Build.VERSION.RELEASE} · " +
-                "${Build.MANUFACTURER} ${Build.MODEL}",
-            issues = group(lines, installed).toPersistentList(),
+                "${Build.MANUFACTURER} ${Build.MODEL} · $source",
+            issues = group(parsed, installed).toPersistentList(),
             // Baris info sistem membanjiri ekor log; simpan hanya masalah dan baris milik aplikasi.
-            raw = lines.filter { line -> parse(line)?.let { isProblem(it) || APP_PACKAGE in line } == true }
+            raw = lines.filter(::isOwn)
+                .filter { line -> parse(line, true)?.let { isProblem(it) || APP_PACKAGE in line } == true }
                 .takeLast(RAW_TAIL)
                 .joinToString("\n")
         )
     }
 
-    private fun parse(line: String): LogLine? = LINE.find(line)?.destructured?.let { (time, pid, tid, level, tag, message) ->
-        LogLine(time, "$pid:$tid", level.first(), tag, message)
+    private fun readLocal(): List<String> {
+        val process = ProcessBuilder(
+            "logcat", "-d", "-v", "threadtime", "-b", "main,system,crash", "-t", MAX_LINES
+        ).redirectErrorStream(true).start()
+        return try {
+            process.inputStream.bufferedReader(Charsets.UTF_8).useLines { seq -> seq.map(::redact).toList() }
+        } finally {
+            process.destroy()
+        }
     }
+
+    /** null = Shizuku belum siap atau gagal; pemanggil memakai log aplikasi saja. */
+    private suspend fun systemLog(context: Context): List<String>? {
+        if (!ShizukuShell.ready()) return null
+        return try {
+            ShizukuShell.run(context, ShellTask.LOGCAT).lineSequence().map(::redact).toList()
+        } catch (e: IOException) {
+            Log.w("LogCollector", "Log sistem gagal diambil", e)
+            null
+        }
+    }
+
+    private fun redact(line: String): String = PRIVATE_PATH.replace(line, "<berkas>")
+
+    private fun parse(line: String, own: Boolean): LogLine? =
+        LINE.find(line)?.destructured?.let { (time, pid, tid, level, tag, message) ->
+            LogLine(time, "$pid:$tid", level.first(), tag, message, own)
+        }
 
     private fun isProblem(line: LogLine): Boolean =
         line.level == 'W' || line.level == 'E' || line.level == 'F' || line.message.startsWith("Skipped ")
 
     /** Baris berurutan dari utas, tag, dan level yang sama dianggap satu kejadian (mis. stack trace). */
-    private fun group(lines: List<String>, installed: String): List<LogIssue> {
+    private fun group(lines: List<LogLine>, installed: String): List<LogIssue> {
         val events = mutableListOf<MutableList<LogLine>>()
-        lines.mapNotNull(::parse).filter(::isProblem).forEach { line ->
+        lines.filter(::isProblem).forEach { line ->
             val last = events.lastOrNull()?.last()
-            val same = last != null && last.thread == line.thread && last.tag == line.tag && last.level == line.level
+            val same = last != null && last.own == line.own && last.thread == line.thread &&
+                last.tag == line.tag && last.level == line.level
             if (same) events.last().add(line) else events.add(mutableListOf(line))
         }
         return events
-            .groupBy { event -> "${event[0].tag}|${DIGITS.replace(event[0].message, "#")}" }
+            .groupBy { event -> "${event[0].own}|${event[0].tag}|${DIGITS.replace(event[0].message, "#")}" }
             .values
             .map { toIssue(it, installed) }
             .sortedWith(compareBy<LogIssue> { !it.relevant }.thenBy { it.severity }.thenBy { it.appFrame == null }.thenByDescending { it.count })
@@ -141,6 +178,7 @@ object LogCollector {
             ?: latest.firstOrNull { it.message.contains("Exception") || it.message.contains("Error:") }
         val frame = latest.firstOrNull { it.message.contains("at $APP_PACKAGE") }?.message?.trim()
         val system = head.tag in NOISE_TAGS || NOISE_TEXT.any { it in text }
+        val foreign = !head.own
         return LogIssue(
             severity = when {
                 fatal -> LogSeverity.FATAL
@@ -154,8 +192,10 @@ object LogCollector {
             appFrame = frame,
             hint = HINTS.firstOrNull { text.contains(it.first) }?.second,
             detail = latest.take(DETAIL_LINES).joinToString("\n") { it.message },
-            noise = !fatal && frame == null && system,
-            stale = head.time < installed
+            // Log sistem penuh memuat aplikasi lain; itu selalu masuk saringan Sistem.
+            noise = foreign || (!fatal && frame == null && system),
+            stale = head.time < installed,
+            foreign = foreign
         )
     }
 
@@ -183,7 +223,7 @@ object LogCollector {
         stream.bufferedWriter(Charsets.UTF_8).use { out ->
             out.appendLine("=== SNAPLY LOG REPORT ===")
             out.appendLine("${snapshot.device}\nDiambil: ${snapshot.collectedAt} · ${snapshot.lineCount} baris")
-            val (system, own) = snapshot.issues.partition { it.noise }
+            val (system, own) = snapshot.issues.filterNot { it.foreign }.partition { it.noise }
             out.appendLine("\n--- Masalah (${own.size}) ---")
             own.forEach { out.appendLine(describe(it)) }
             out.appendLine("--- Sistem/vendor (${system.size}) ---")
