@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch221 — 2026-12-24 · Salinan 1080p diproses paralel</b></summary>
+
+- Video 8 detik ke atas dibagi dua dan disalin bersamaan; bila gagal, otomatis diulang satu jalur.
+- Persen dihitung dari bingkai yang sudah diolah; tahap akhir tertulis "Menyelesaikan salinan".
+
+</details>
+
+<details>
 <summary><b>Batch220 — 2026-12-24 · Perbaikan salinan 1080p gagal</b></summary>
 
 - Salinan 1080p memakai decoder cadangan saat decoder chip menolak video.

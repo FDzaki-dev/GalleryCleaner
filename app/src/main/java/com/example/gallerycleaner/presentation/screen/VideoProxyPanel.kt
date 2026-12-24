@@ -115,7 +115,10 @@ internal fun VideoProxyPanel(
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         if (running) {
-            ProxyText("Membuat salinan 1080p… ${percent?.let { "$it%" }.orEmpty()}")
+            val done99 = (percent ?: 0) >= 99
+            ProxyText(
+                if (done99) "Menyelesaikan salinan…" else "Membuat salinan 1080p… ${percent?.let { "$it%" }.orEmpty()}"
+            )
             ProxyText("Biarkan layar ini terbuka. Video panjang butuh beberapa menit.")
             ProxyButton("Batal") { stop() }
         } else if (offerVisible && !done && source?.needsCopy == true) {
