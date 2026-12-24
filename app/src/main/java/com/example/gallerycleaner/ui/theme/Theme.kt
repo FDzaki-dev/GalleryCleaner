@@ -258,7 +258,7 @@ fun GalleryCleanerTheme(
         LocalMangroveColors provides if (darkTheme) MangroveDarkColors else MangroveLightColors
     ) {
         MaterialTheme(
-            colorScheme = colorSchemeFor(appTheme, darkTheme),
+            colorScheme = colorSchemeFor(appTheme, darkTheme).let { if (darkTheme) it else it.softened() },
             typography = typographyFor(appTheme),
             shapes = if (appTheme == AppTheme.BURGUNDY) OldMoneyShapes else MaterialTheme.shapes,
             content = content

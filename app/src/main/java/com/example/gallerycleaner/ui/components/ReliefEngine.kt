@@ -13,6 +13,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.gallerycleaner.ui.theme.LocalMaterialStyle
 import com.example.gallerycleaner.ui.theme.MaterialStyle
 import com.example.gallerycleaner.ui.theme.MangroveEdge
+import com.example.gallerycleaner.ui.theme.softened
 import com.example.gallerycleaner.ui.theme.NeumorphShape
 import com.example.gallerycleaner.ui.theme.PaintedShape
 import androidx.compose.material3.MaterialTheme
@@ -176,8 +177,10 @@ private const val RIM_TINT = 0.45f
 
 private fun ReliefProfile.tokens(accent: Color, isDark: Boolean): ReliefTokens {
     val l = if (isDark) dark else light
+    // Tangga Terang diredam di satu tempat untuk semua tema.
+    fun tone(color: Color) = if (isDark) color else color.softened()
     return ReliefTokens(
-        l.cavity, l.recessed, l.canvas, l.raised, l.bevel, l.rim, l.wall,
+        tone(l.cavity), tone(l.recessed), tone(l.canvas), tone(l.raised), tone(l.bevel), tone(l.rim), l.wall,
         accent = accent,
         accentWall = lerp(accent, Color.Black, WALL_SHADE),
         accentRim = lerp(accent, Color.White, RIM_TINT),

@@ -30,10 +30,12 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import com.example.gallerycleaner.ui.theme.readableOn
 
 private const val DISABLED_ALPHA = 0.4f
 
@@ -162,6 +164,10 @@ fun ReliefTextButton(
     } else {
         Modifier.reliefRaised(tokens.chip, tokens, depth = 2)
     }
+    val ink = MaterialTheme.colorScheme.onSurface
+    val readable = remember(contentColor, tokens.raised, ink) {
+        readableOn(contentColor, tokens.raised.compositeOver(tokens.canvas), ink)
+    }
     Row(
         modifier = modifier
             .alpha(if (enabled) 1f else DISABLED_ALPHA)
@@ -173,7 +179,7 @@ fun ReliefTextButton(
         horizontalArrangement = Arrangement.Center,
         verticalAlignment = Alignment.CenterVertically
     ) {
-        CompositionLocalProvider(LocalContentColor provides contentColor) {
+        CompositionLocalProvider(LocalContentColor provides readable) {
             ProvideTextStyle(MaterialTheme.typography.labelLarge) { content() }
         }
     }

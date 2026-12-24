@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch236 — 2026-12-25 · Mode Terang diredam, teks aksen terbaca</b></summary>
+
+- Permukaan mode Terang di semua tema diredam agar tidak menyilaukan.
+- Warna teks tombol teks digeser secukupnya bila kontrasnya kurang.
+
+</details>
+
+<details>
 <summary><b>Batch235 — 2026-12-25 · Tombol dan ubin tidak lagi terperas</b></summary>
 
 - Bilah aksi (Kompres, Pindahkan, Hapus), Sampah, perkenalan, ubin Beranda, Pengaturan, dan info berkas turun baris sebelum ada kata terbelah.

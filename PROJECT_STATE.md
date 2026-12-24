@@ -37,8 +37,8 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch235, tangkapan layar 25-12: "Hapus 1 yang dipilih" terpecah per suku kata. `AdaptiveRow.kt` baru dipakai `SwipeScreenGrid`, `TrashScreen`, `OnboardingScreen`, `SwipeScreenControls`, `HomeScreenHub`, `SettingsScreen`, `VideoInfoDialog`; dialog ganti nama folder memakai `FlowRow`. Penjaga: `LayoutWrapGuardTest.kt`. Banyak berkas karena permintaan mencakup seluruh ubin.
-- **STATUS:** `NOT_VERIFIED`. Batch235 tidak dikompilasi, unit test belum dijalankan.
-- **BERIKUTNYA:** baca laporan CI Batch235 (termasuk unit test). Di perangkat pada skala fon 1.15 atau lebih, tema Synthwave: bilah aksi, Sampah, perkenalan, ubin Beranda, Pengaturan, info berkas.
+- **FITUR/BUG:** Batch236, rekaman 25-12: mode Terang menyilaukan di semua tema. Peredaman terpusat di `Comfort.kt` baru (skema di `Theme.kt`, tangga di `ReliefEngine.kt`, latar di `MangroveTheme.kt`); teks `ReliefTextButton` dijaga kontrasnya 4,5 (`ReliefControls.kt`). Uji: `ComfortColorTest.kt`. 5 berkas sumber karena warna Terang punya tiga sumber.
+- **STATUS:** `NOT_VERIFIED`. Batch236 tidak dikompilasi, unit test belum dijalankan. Batch235 terpasang (v1.0.346), log 24-12 17:18 tanpa FATAL.
+- **BERIKUTNYA (pelengkapan tema bertahap):** (1) selesai di Batch236: kontras teks aksen. (2) Synthwave: wadah cekung kisi cakrawala dengan matahari terbelah. (3) judul huruf besar. Fon dilewati atas permintaan pengguna. Di perangkat: mode Terang semua tema.
 - **BUG TERBUKA:** `getFrameAtTime: videoFrame is a NULL pointer` (thumbnail video). Video tersendat (penyebab belum diketahui).
 - Riwayat titik lanjut: [arsip](docs/arsip/STATUS_RESUME_SD_BATCH229.md).

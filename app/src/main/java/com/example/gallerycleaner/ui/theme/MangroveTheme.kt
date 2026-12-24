@@ -79,9 +79,9 @@ internal val MangroveDarkColors = MangroveColors(
 )
 
 internal val MangroveLightColors = MangroveColors(
-    waterTop = Color(0xFFE9F3F1),
-    waterBottom = Color(0xFFD6E7E4),
-    rootSilhouette = Color(0xFFC3DAD5)
+    waterTop = Color(0xFFE9F3F1).softened(),
+    waterBottom = Color(0xFFD6E7E4).softened(),
+    rootSilhouette = Color(0xFFC3DAD5).softened()
 )
 
 val LocalMangroveColors = staticCompositionLocalOf { MangroveDarkColors }
