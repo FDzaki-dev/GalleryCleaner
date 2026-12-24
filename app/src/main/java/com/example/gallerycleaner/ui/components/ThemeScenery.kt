@@ -16,6 +16,8 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.clipRect
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.gallerycleaner.ui.theme.MangroveColors
@@ -58,6 +60,7 @@ private fun CacheDrawScope.bake(key: SceneryKey, height: Int): ImageBitmap {
         drawRect(key.tokens.canvas)
         when (key.style) {
             MaterialStyle.MANGROVE -> mangroveScene(key.tokens, key.mangrove)
+            MaterialStyle.SYNTHWAVE -> horizonScene(key.tokens)
             MaterialStyle.HERITAGE -> arcadeScene(key.tokens)
             MaterialStyle.NEUMORPH -> facetScene(key.tokens)
             MaterialStyle.CUPERTINO -> orbitScene(key.tokens)
@@ -258,4 +261,37 @@ private fun DrawScope.nightScene(tokens: ReliefTokens) {
     drawPath(back, tokens.raised.copy(alpha = 0.55f))
     drawPath(back, tokens.bevel.copy(alpha = 0.30f), style = stroke)
     drawPath(front, tokens.rim.copy(alpha = 0.32f))
+}
+
+/** Synthwave Noir: matahari terbelah di atas kisi perspektif yang dipahat. */
+private fun DrawScope.horizonScene(tokens: ReliefTokens) {
+    val w = size.width
+    val h = size.height
+    val horizon = h * 0.68f
+    val radius = w * 0.24f
+    val sun = Offset(w * 0.5f, horizon - radius * 0.75f)
+    drawRect(glow(tokens.accent.copy(alpha = 0.18f), 0.5f, 0.68f, 0.8f))
+    // Cakram utuh di atas, lalu irisan yang makin tipis ke bawah.
+    var top = sun.y - radius
+    var band = radius * 1.05f
+    val gap = 4.dp.toPx()
+    while (top < horizon && band > 1f) {
+        val bottom = minOf(top + band, horizon)
+        clipRect(top = top, bottom = bottom) { drawCircle(tokens.accent.copy(alpha = 0.38f), radius, sun) }
+        top = bottom + gap
+        band = if (band > radius * 0.5f) radius * 0.2f else band * 0.82f
+    }
+    val grid = Path()
+    for (k in -8..8) {
+        grid.moveTo(w * 0.5f + w * 0.03f * k, horizon)
+        grid.lineTo(w * 0.5f + w * 0.22f * k, h)
+    }
+    for (k in 0..9) {
+        val y = horizon + (h - horizon) * (k * k) / 81f
+        grid.moveTo(0f, y)
+        grid.lineTo(w, y)
+    }
+    val line = Stroke(1.dp.toPx())
+    drawPath(grid, tokens.cavity.copy(alpha = 0.9f), style = line)
+    translate(top = 1.dp.toPx()) { drawPath(grid, tokens.bevel.copy(alpha = 0.55f), style = line) }
 }

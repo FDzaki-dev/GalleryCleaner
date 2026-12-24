@@ -196,4 +196,6 @@
     <string name="update_installing">Memasang pembaruan. Snaply akan tertutup setelah selesai.</string>
     <string name="settings_theme_mangrove_label">Nocturnal Mangrove</string>
     <string name="settings_theme_mangrove_desc">Biru laut dalam dan hijau bakau, dengan siluet akar dan riak air.</string>
+    <string name="settings_theme_synthwave_label">Synthwave Noir</string>
+    <string name="settings_theme_synthwave_desc">Aspal tengah malam, magenta redup, dan kisi cakrawala terpahat.</string>
 </resources>

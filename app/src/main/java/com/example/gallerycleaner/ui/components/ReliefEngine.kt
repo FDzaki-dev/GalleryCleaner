@@ -155,6 +155,22 @@ private val Mangrove = ReliefProfile(
     edge = MangroveEdge
 )
 
+private val Synthwave = ReliefProfile(
+    dark = Ladder(
+        Color(0xFF05060A), Color(0xFF08090E), Color(0xFF0F1119), Color(0xFF181C2A),
+        Color(0xFF353D59), Color(0xFF353D59), Color(0xFF131622)
+    ),
+    light = Ladder(
+        Color(0xFFB9BCCF), Color(0xFFDDDFEC), Color(0xFFECEDF5), Color(0xFFFBFBFF),
+        Color(0xFFFFFFFF), Color(0xFFB7BBD3), Color(0xFF9CA0BC)
+    ),
+    card = RoundedCornerShape(2.dp),
+    button = RoundedCornerShape(2.dp),
+    chip = RoundedCornerShape(2.dp),
+    depth = 3,
+    bevelWidth = 1f
+)
+
 private const val WALL_SHADE = 0.35f
 private const val RIM_TINT = 0.45f
 
@@ -178,6 +194,7 @@ fun reliefTokensFor(style: MaterialStyle, accent: Color, dark: Boolean): ReliefT
         MaterialStyle.PAINTED -> Sage
         MaterialStyle.HERITAGE -> Heritage
         MaterialStyle.MANGROVE -> Mangrove
+        MaterialStyle.SYNTHWAVE -> Synthwave
         MaterialStyle.GLASS, MaterialStyle.SKEUO_LITE -> Glass
     }
     return profile.tokens(accent, dark).copy(motif = style)

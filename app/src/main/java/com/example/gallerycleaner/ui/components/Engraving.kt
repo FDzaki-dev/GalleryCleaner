@@ -95,6 +95,19 @@ private fun Density.engraving(style: MaterialStyle, size: Size): Path {
                 }
             }
         }
+        MaterialStyle.SYNTHWAVE -> {
+            path.innerFrame(size, i, 2.dp.toPx())
+            // Matahari terbelah di sudut atas, kisi cakrawala di sudut bawah.
+            path.corner(w - i, i, r * 0.8f, 90f)
+            for (k in 1..3) {
+                val y = i + r * 0.16f * k
+                path.moveTo(w - i - r * 0.7f, y)
+                path.lineTo(w - i, y)
+                val x = w - i - r * 0.55f * k
+                path.moveTo(w - i, h - i - r * 0.6f)
+                path.lineTo(x, h - i)
+            }
+        }
         MaterialStyle.MANGROVE -> {
             path.innerFrame(size, i, 12.dp.toPx())
             val tip = Offset(w - i - r * 1.3f, i + r * 0.85f)

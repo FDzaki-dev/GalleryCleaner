@@ -13,6 +13,7 @@ import com.example.gallerycleaner.ui.components.iosTransition
 import androidx.compose.animation.AnimatedContent
 import com.example.gallerycleaner.ui.theme.Burgundy
 import com.example.gallerycleaner.ui.theme.Mangrove
+import com.example.gallerycleaner.ui.theme.Synthwave
 import com.example.gallerycleaner.ui.theme.materialStyleFor
 import com.example.gallerycleaner.ui.components.withAccent
 import com.example.gallerycleaner.ui.components.extrudedShadow
@@ -940,6 +941,13 @@ private class ThemeStyle(
 )
 
 private val THEME_STYLES = listOf(
+    ThemeStyle(
+        appTheme = AppTheme.SYNTHWAVE,
+        labelRes = R.string.settings_theme_synthwave_label,
+        descriptionRes = R.string.settings_theme_synthwave_desc,
+        swatchKeep = Synthwave.Orchid,
+        swatchDelete = Synthwave.Rose
+    ),
     ThemeStyle(
         appTheme = AppTheme.MANGROVE,
         labelRes = R.string.settings_theme_mangrove_label,

@@ -200,6 +200,7 @@ private fun colorSchemeFor(appTheme: AppTheme, darkTheme: Boolean): ColorScheme 
     AppTheme.SAGE_WASH -> if (darkTheme) SageWashDark else SageWashLight
     AppTheme.BURGUNDY -> if (darkTheme) DarkBurgundyScheme else LightBurgundyScheme
     AppTheme.MANGROVE -> if (darkTheme) MangroveDarkScheme else MangroveLightScheme
+    AppTheme.SYNTHWAVE -> if (darkTheme) SynthwaveDarkScheme else SynthwaveLightScheme
 }
 
 /** [appTheme] → [Typography]. Batch80: Amber Reserve now reads its own
@@ -218,6 +219,7 @@ private fun typographyFor(appTheme: AppTheme) = when (appTheme) {
     AppTheme.AMBER_RESERVE -> NeumorphTypography
     AppTheme.SAGE_WASH -> PaintedTypography
     AppTheme.BURGUNDY -> OldMoneyTypography
+    AppTheme.SYNTHWAVE -> SynthwaveTypography
     else -> GalleryTypography
 }
 

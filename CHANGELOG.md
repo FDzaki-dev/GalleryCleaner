@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch234 — 2026-12-24 · Tema Synthwave Noir</b></summary>
+
+- Tema baru Synthwave Noir di Pengaturan: warna, sudut 2dp, ekstrusi tiga lapis, latar matahari terbelah dan kisi, ukiran kartu, judul renggang dan data monospace.
+
+</details>
+
+<details>
 <summary><b>Batch233 — 2026-12-24 · Cross-dissolve dan latar dipanggang</b></summary>
 
 - Info berkas, penampil foto/video, serta layar izin dan perkenalan kini berganti dengan cross-dissolve.

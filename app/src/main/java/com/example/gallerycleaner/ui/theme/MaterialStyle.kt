@@ -92,7 +92,10 @@ enum class MaterialStyle {
     HERITAGE,
 
     /** Nocturnal Mangrove: kartu datar berbingkai gradasi di atas latar laut statis. */
-    MANGROVE
+    MANGROVE,
+
+    /** Synthwave Noir: sudut 2dp, ekstrusi tiga lapis, kisi cakrawala. */
+    SYNTHWAVE
 }
 
 /** [AppTheme] → [MaterialStyle]. Signature keeps the original glass
@@ -112,6 +115,7 @@ fun materialStyleFor(appTheme: AppTheme): MaterialStyle = when (appTheme) {
     AppTheme.SAGE_WASH -> MaterialStyle.PAINTED
     AppTheme.BURGUNDY -> MaterialStyle.HERITAGE
     AppTheme.MANGROVE -> MaterialStyle.MANGROVE
+    AppTheme.SYNTHWAVE -> MaterialStyle.SYNTHWAVE
 }
 
 /** Defaults to GLASS so any Composable that reads this without a provider

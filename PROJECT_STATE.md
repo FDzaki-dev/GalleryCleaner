@@ -37,8 +37,8 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch233, permintaan pengguna: tujuan tanpa urutan memakai cross-dissolve (`DissolveModal`, `dissolveTransition` di `IosTransition.kt`; `MainActivity.kt`, `VideoInfoDialog.kt`, `SwipeScreenCard.kt`); navigasi bertingkat tetap geser iOS. Latar tema dipanggang ke `ImageBitmap` (`ThemeScenery.kt`), komposabelnya terisolasi (`AppCanvas.kt`), jalur ukiran disimpan (`Engraving.kt`). 6 berkas karena kontrak modal berganti nama.
-- **STATUS:** `NOT_VERIFIED`. Batch233 tidak dikompilasi; kelancaran belum diukur.
-- **BERIKUTNYA:** baca laporan CI Batch233. Di perangkat: dissolve info dan penampil (permukaan video mungkin tidak ikut memudar), ganti tema dan putar layar (latar dipanggang ulang sekali), bandingkan waktu bingkai: log Batch231 90th 27 ms, 99th 57 ms; log Batch232 (v1.0.343) 90th 48 ms, 99th 97 ms (sampel lebih kecil, penyebab belum terbukti).
+- **FITUR/BUG:** Batch234, tema `SYNTHWAVE` (`SynthwaveTheme.kt` baru, `ReliefEngine.kt`, `ThemeScenery.kt`, `Engraving.kt`, `MaterialStyle.kt`, `Theme.kt`, `SettingsScreen.kt`, `SettingsStore.kt`, `strings.xml`); banyak berkas karena enum tema bertambah. Penyimpangan dari spesifikasi: Inter/JetBrains Mono tidak dibundel (fon bawaan), judul tidak dipaksa huruf besar, varian Terang diturunkan sendiri. Aksen #9E2A6B sebagai teks di kanvas gelap berkontras rendah.
+- **STATUS:** `NOT_VERIFIED`. Batch234 tidak dikompilasi. Batch233 terpasang (v1.0.344); log 24-12 15:19 tanpa FATAL, bagian kelancaran tidak ditemukan.
+- **BERIKUTNYA:** baca laporan CI Batch234. Di perangkat: tema Synthwave Gelap dan Terang, keterbacaan teks aksen, dissolve Batch233.
 - **BUG TERBUKA:** `getFrameAtTime: videoFrame is a NULL pointer` (thumbnail video). Video tersendat (penyebab belum diketahui).
 - Riwayat titik lanjut: [arsip](docs/arsip/STATUS_RESUME_SD_BATCH229.md).
