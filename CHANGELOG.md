@@ -3,6 +3,21 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch223 — 2026-12-24 · Percobaan salinan 30 fps</b></summary>
+
+- Salinan 1080p dibuat 30 fps; durasi pembuatannya tercatat di laporan log.
+
+</details>
+
+<details>
+<summary><b>Batch222 — 2026-12-24 · Salinan 1080p kembali satu jalur</b></summary>
+
+- Proses paralel dicabut: hampir tidak lebih cepat dan diduga membuat perekam layar berhenti.
+- Persen akurat dan label "Menyelesaikan salinan" tetap ada.
+
+</details>
+
+<details>
 <summary><b>Batch221 — 2026-12-24 · Salinan 1080p diproses paralel</b></summary>
 
 - Video 8 detik ke atas dibagi dua dan disalin bersamaan; bila gagal, otomatis diulang satu jalur.
