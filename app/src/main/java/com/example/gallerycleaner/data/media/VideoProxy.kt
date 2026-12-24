@@ -1,10 +1,16 @@
 package com.example.gallerycleaner
 
+import android.content.ContentValues
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.Environment
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.os.storage.StorageManager
+import android.provider.MediaStore
+import android.provider.OpenableColumns
 import android.util.Log
 import androidx.media3.common.MediaItem as Media3MediaItem
 import androidx.media3.common.MimeTypes
@@ -24,27 +30,28 @@ import androidx.media3.transformer.ExportResult
 import androidx.media3.transformer.Transformer
 import androidx.media3.transformer.VideoEncoderSettings
 import java.io.File
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 
 private const val TAG = "VideoProxy"
 private const val DIR = "video_proxy"
 private const val MB = 1024L * 1024L
-private const val CACHE_LIMIT_BYTES = 500 * MB
 private const val SPARE_BYTES = 500 * MB
-private const val VIDEO_BITRATE = 8_000_000
+private const val VIDEO_BITRATE = 6_000_000
 private const val AUDIO_BYTES_PER_SECOND = 32_000L
 private const val SHORT_SIDE = 1080
+private val GALLERY_PATH = "${Environment.DIRECTORY_MOVIES}/Snaply/"
+private const val COPY_BUFFER_BYTES = 1024 * 1024
 private val IDENTITY = floatArrayOf(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)
 
-/**
- * Salinan putar 1080p untuk video di atas kemampuan chip. Hanya disimpan di cache
- * app (tidak masuk galeri), dibatasi [CACHE_LIMIT_BYTES], dan yang paling lama
- * tidak dipakai dihapus lebih dulu.
- */
 private fun File.discard() {
     if (exists() && !delete()) Log.w(TAG, "Berkas cache tidak terhapus: $name")
 }
 
+/**
+ * Konversi permanen ke 1080p HEVC untuk video di atas kemampuan chip. Hasilnya
+ * disimpan di Galeri (Movies/Snaply); video asli tidak diubah.
+ */
 @androidx.annotation.OptIn(UnstableApi::class)
 object VideoProxy {
 
@@ -53,7 +60,9 @@ object VideoProxy {
         val height: Int,
         val durationMs: Long,
         val target: File,
-        val ready: Boolean,
+        val outputName: String,
+        /** Hasil konversi video ini yang sudah ada di Galeri. */
+        val existing: Uri?,
         val freeBytes: Long
     ) {
         val needsCopy: Boolean get() = minOf(width, height) > SHORT_SIDE
@@ -68,6 +77,7 @@ object VideoProxy {
         private val durationUs: Long
     ) {
         internal var finished = false
+        internal val cancelled = AtomicBoolean(false)
 
         /** Dihitung dari bingkai yang sudah diolah, bukan dari bagian berkas yang sudah dibaca. */
         fun percent(): Int? {
@@ -76,6 +86,7 @@ object VideoProxy {
         }
 
         fun cancel() {
+            cancelled.set(true)
             if (finished) return
             finished = true
             transformer.cancel()
@@ -86,7 +97,10 @@ object VideoProxy {
     /** Panggil dari Dispatchers.IO. Null bila berkas tidak terbaca. */
     fun inspect(context: Context, uri: Uri): Source? = runCatching {
         val size = context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: 0L
-        val target = File(File(context.cacheDir, DIR), "${uri.lastPathSegment}_${size}.mp4")
+        val target = File(File(context.cacheDir, DIR), "${uri.lastPathSegment}_$size.mp4")
+        val title = context.contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            ?.use { if (it.moveToFirst()) it.getString(0) else null }
+        val outputName = "${title?.substringBeforeLast('.') ?: "video"}_1080p_${uri.lastPathSegment}.mp4"
         val retriever = MediaMetadataRetriever()
         try {
             retriever.setDataSource(context, uri)
@@ -94,10 +108,6 @@ object VideoProxy {
             val rotated = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_ROTATION) % 180L != 0L
             val w = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH).toInt()
             val h = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT).toInt()
-            val ready = target.isFile
-            if (ready && !target.setLastModified(System.currentTimeMillis())) {
-                Log.w(TAG, "Waktu pakai salinan tidak tercatat")
-            }
             val storage = context.getSystemService(StorageManager::class.java)
             val free = runCatching { storage.getAllocatableBytes(storage.getUuidForPath(context.cacheDir)) }
                 .getOrDefault(Long.MAX_VALUE)
@@ -106,7 +116,8 @@ object VideoProxy {
                 height = if (rotated) w else h,
                 durationMs = number(MediaMetadataRetriever.METADATA_KEY_DURATION),
                 target = target,
-                ready = ready,
+                outputName = outputName,
+                existing = findSaved(context, outputName),
                 freeBytes = free
             )
         } finally {
@@ -114,21 +125,13 @@ object VideoProxy {
         }
     }.onFailure { Log.w(TAG, "Video tidak bisa diperiksa", it) }.getOrNull()
 
-    /** Membersihkan cache agar salinan baru muat. Mengembalikan alasan bila tidak bisa. */
+    /** Membuang sisa berkas sementara. Mengembalikan alasan bila tidak bisa mulai. */
     fun prepare(source: Source): String? {
         val dir = source.target.parentFile ?: return "Cache tidak tersedia"
         if (!dir.isDirectory && !dir.mkdirs()) return "Cache tidak tersedia"
-        val needed = source.estimatedBytes
-        if (needed > CACHE_LIMIT_BYTES) return "Video terlalu panjang untuk disalin (batas sekitar 8 menit)"
-        val files = dir.listFiles().orEmpty().sortedBy { it.lastModified() }
-        var total = files.sumOf { it.length() }
-        for (file in files) {
-            val stale = file.name.endsWith(".part")
-            if (!stale && total + needed <= CACHE_LIMIT_BYTES) continue
-            val length = file.length()
-            if (file.delete()) total -= length
-        }
-        return if (source.freeBytes < needed + SPARE_BYTES) "Ruang simpan tidak cukup" else null
+        dir.listFiles().orEmpty().forEach { it.discard() }
+        // Dua kali: berkas sementara dan hasil di Galeri ada bersamaan saat menyimpan.
+        return if (source.freeBytes < source.estimatedBytes * 2 + SPARE_BYTES) "Ruang simpan tidak cukup" else null
     }
 
     /** Harus dipanggil dari utas utama. */
@@ -153,12 +156,23 @@ object VideoProxy {
                 // Level warning supaya ikut tercatat di laporan log.
                 val seconds = (SystemClock.elapsedRealtime() - startedAt) / 1_000
                 Log.w(TAG, "Salinan selesai dalam $seconds dtk (video ${source.durationMs / 1_000} dtk)")
-                if (part.renameTo(source.target)) {
-                    onDone(Uri.fromFile(source.target))
-                } else {
+                val cancelled = handle?.cancelled ?: return
+                val main = Handler(Looper.getMainLooper())
+                Thread {
+                    val saved = runCatching { saveToGallery(context, part, source.outputName, cancelled) }
                     part.discard()
-                    onFailed("Salinan tidak bisa disimpan")
-                }
+                    main.post {
+                        saved.fold(
+                            onSuccess = {
+                                if (cancelled.get()) context.contentResolver.delete(it, null, null) else onDone(it)
+                            },
+                            onFailure = {
+                                Log.w(TAG, "Hasil tidak bisa disimpan", it)
+                                if (!cancelled.get()) onFailed("Hasil tidak bisa disimpan ke Galeri")
+                            }
+                        )
+                    }
+                }.start()
             }
 
             override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
@@ -179,7 +193,7 @@ object VideoProxy {
             .build()
         val transformer = Transformer.Builder(context)
             .setAssetLoaderFactory(DefaultAssetLoaderFactory(context, decoder, Clock.DEFAULT))
-            .setVideoMimeType(MimeTypes.VIDEO_H264)
+            .setVideoMimeType(MimeTypes.VIDEO_H265)
             .setEncoderFactory(encoder)
             .addListener(listener)
             .build()
@@ -199,4 +213,48 @@ object VideoProxy {
         transformer.start(item, part.path)
         return export
     }
+}
+
+private fun findSaved(context: Context, name: String): Uri? {
+    val collection = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+    return context.contentResolver.query(
+        collection,
+        arrayOf(MediaStore.MediaColumns._ID),
+        "${MediaStore.MediaColumns.DISPLAY_NAME} = ? AND ${MediaStore.MediaColumns.RELATIVE_PATH} = ?",
+        arrayOf(name, GALLERY_PATH),
+        null
+    )?.use { if (it.moveToFirst()) Uri.withAppendedPath(collection, it.getLong(0).toString()) else null }
+}
+
+/** Jangan di utas utama. Baris yang setengah jadi dihapus bila gagal atau dibatalkan. */
+private fun saveToGallery(context: Context, file: File, name: String, cancelled: AtomicBoolean): Uri {
+    val resolver = context.contentResolver
+    val values = ContentValues().apply {
+        put(MediaStore.MediaColumns.DISPLAY_NAME, name)
+        put(MediaStore.MediaColumns.MIME_TYPE, MimeTypes.VIDEO_MP4)
+        put(MediaStore.MediaColumns.RELATIVE_PATH, GALLERY_PATH)
+        put(MediaStore.MediaColumns.IS_PENDING, 1)
+    }
+    val collection = MediaStore.Video.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY)
+    val target = checkNotNull(resolver.insert(collection, values)) { "Galeri menolak berkas baru" }
+    var complete = false
+    try {
+        checkNotNull(resolver.openOutputStream(target)) { "Galeri tidak bisa ditulis" }.use { out ->
+            file.inputStream().use { input ->
+                val buffer = ByteArray(COPY_BUFFER_BYTES)
+                var count = input.read(buffer)
+                while (count >= 0) {
+                    check(!cancelled.get()) { "Dibatalkan" }
+                    out.write(buffer, 0, count)
+                    count = input.read(buffer)
+                }
+            }
+        }
+        val published = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }
+        check(resolver.update(target, published, null, null) == 1) { "Berkas tidak terbit di Galeri" }
+        complete = true
+    } finally {
+        if (!complete) resolver.delete(target, null, null)
+    }
+    return target
 }

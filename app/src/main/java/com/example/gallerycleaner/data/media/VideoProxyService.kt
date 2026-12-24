@@ -29,7 +29,7 @@ private const val PROGRESS_ID = 4201
 private const val RESULT_ID = 4202
 private const val ACTION_CANCEL = "com.example.gallerycleaner.action.CANCEL_PROXY"
 private const val REFRESH_MS = 500L
-private const val WAKE_LIMIT_MS = 30 * 60 * 1_000L
+private const val WAKE_LIMIT_MS = 3 * 60 * 60 * 1_000L
 
 sealed interface ProxyState {
     data object Idle : ProxyState
@@ -138,7 +138,7 @@ class VideoProxyService : Service() {
                 context = applicationContext,
                 uri = uri,
                 source = info,
-                onDone = { finish(ProxyState.Done(uri, it), "Salinan 1080p siap") },
+                onDone = { finish(ProxyState.Done(uri, it), "Konversi 1080p tersimpan di Galeri") },
                 onFailed = { finish(ProxyState.Failed(uri, it), it) }
             )
         }.onSuccess {
@@ -173,7 +173,7 @@ class VideoProxyService : Service() {
 
     private fun enterForeground(): Boolean = runCatching {
         getSystemService(NotificationManager::class.java).createNotificationChannel(
-            NotificationChannel(CHANNEL_ID, "Salinan video", NotificationManager.IMPORTANCE_LOW)
+            NotificationChannel(CHANNEL_ID, "Konversi video", NotificationManager.IMPORTANCE_LOW)
         )
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
             ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PROCESSING
@@ -193,7 +193,7 @@ class VideoProxyService : Service() {
         return builder
     }
 
-    private fun progressNotification(percent: Int?): Notification = builder("Membuat salinan 1080p")
+    private fun progressNotification(percent: Int?): Notification = builder("Mengonversi ke 1080p")
         .setContentText(
             when {
                 percent == null -> "Menyiapkan…"

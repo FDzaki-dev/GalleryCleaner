@@ -3,6 +3,22 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch227 — 2026-12-24 · Konversi permanen ke 1080p</b></summary>
+
+- Video di atas 1080p bisa dikonversi ke 1080p HEVC dan disimpan di Galeri (Movies/Snaply); video asli tetap ada.
+- Batas panjang video dihapus; yang dicek hanya ruang simpan.
+
+</details>
+
+<details>
+<summary><b>Batch226 — 2026-12-24 · Video panjang bisa disalin</b></summary>
+
+- Batas salinan naik dari sekitar 8 menit ke sekitar 30 menit (cache maksimal 2 GB).
+- Tombol "Buat salinan 1080p" lebih jelas dan tidak muncul untuk video yang terlalu panjang.
+
+</details>
+
+<details>
 <summary><b>Batch225 — 2026-12-24 · Salinan 1080p di latar belakang</b></summary>
 
 - Salinan tetap dibuat walau layar video ditutup atau HP dikunci.

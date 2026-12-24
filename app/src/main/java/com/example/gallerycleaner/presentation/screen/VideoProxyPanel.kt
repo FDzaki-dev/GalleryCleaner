@@ -40,7 +40,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 /**
- * Tawaran dan kemajuan salinan 1080p di atas pemutar. Ekspor berjalan di
+ * Tawaran dan kemajuan konversi 1080p di atas pemutar. Ekspor berjalan di
  * [VideoProxyService], jadi layar ini boleh ditutup.
  */
 @Composable
@@ -82,13 +82,12 @@ internal fun VideoProxyPanel(
         source = withContext(Dispatchers.IO) { VideoProxy.inspect(context, sourceUri) }
     }
     LaunchedEffect(sourceUri, running != null) { converting(running != null) }
-    LaunchedEffect(sourceUri, result, source?.ready) {
-        val info = source
-        val copy = result ?: info?.takeIf { it.ready }?.let { Uri.fromFile(it.target) }
-        if (copy != null) ready(copy)
+    LaunchedEffect(sourceUri, result, source?.existing) {
+        val saved = result ?: source?.existing
+        if (saved != null) ready(saved)
     }
 
-    val done = result != null || source?.ready == true
+    val done = result != null || source?.existing != null
 
     Column(
         modifier = modifier.padding(horizontal = 24.dp),
@@ -99,21 +98,24 @@ internal fun VideoProxyPanel(
             val percent = running.percent
             ProxyTitle(
                 when {
-                    percent == null -> "Menyiapkan salinan 1080p…"
-                    percent >= 99 -> "Menyelesaikan salinan…"
-                    else -> "Membuat salinan 1080p · $percent%"
+                    percent == null -> "Menyiapkan konversi…"
+                    percent >= 99 -> "Menyimpan ke Galeri…"
+                    else -> "Mengonversi ke 1080p · $percent%"
                 }
             )
             ProxyBar((percent ?: 0) / 100f)
             ProxyText("Boleh ditinggal. Progres ada di notifikasi.")
             ProxyButton("Batal") { ProxyJob.cancel(context) }
-        } else if (offerVisible && !done && source?.needsCopy == true) {
+        } else if (offerVisible && done) {
+            ProxyText("Versi 1080p tersimpan di Galeri (Movies/Snaply)")
+        } else if (offerVisible && source?.needsCopy == true) {
             failure?.let { ProxyText(it) }
             if (busyElsewhere) {
-                ProxyText("Salinan video lain sedang dibuat.")
+                ProxyText("Video lain sedang dikonversi.")
             } else {
-                ProxyButton("Buat salinan 1080p", ::begin)
-                ProxyText("Berjalan di latar belakang")
+                ProxyButton("Konversi ke 1080p", primary = true) { begin() }
+                val megabytes = (source?.estimatedBytes ?: 0L) / (1024 * 1024)
+                ProxyText("Perkiraan $megabytes MB · video asli tetap ada")
             }
         }
     }
@@ -143,17 +145,17 @@ private fun ProxyBar(fraction: Float) {
 }
 
 @Composable
-private fun ProxyText(text: String) {
-    Text(text, color = Color.White, textAlign = TextAlign.Center)
+private fun ProxyText(text: String, color: Color = Color.White) {
+    Text(text, color = color, textAlign = TextAlign.Center)
 }
 
 @Composable
-private fun ProxyButton(label: String, onClick: () -> Unit) {
+private fun ProxyButton(label: String, primary: Boolean = false, onClick: () -> Unit) {
     Box(
         modifier = Modifier
             .heightIn(min = 48.dp)
             .clip(RoundedCornerShape(24.dp))
-            .background(Color.Black.copy(alpha = 0.65f))
+            .background(if (primary) Color.White else Color.White.copy(alpha = 0.2f))
             .clickable(
                 interactionSource = remember { MutableInteractionSource() },
                 indication = null,
@@ -162,6 +164,6 @@ private fun ProxyButton(label: String, onClick: () -> Unit) {
             .padding(horizontal = 20.dp),
         contentAlignment = Alignment.Center
     ) {
-        ProxyText(label)
+        ProxyText(label, if (primary) Color.Black else Color.White)
     }
 }
