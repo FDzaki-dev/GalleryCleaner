@@ -556,7 +556,7 @@ private fun VideoPlayerSurface(
     // separate layer that only ever reacts to the resolved value, never
     // re-reads DataStore itself.
     var manualMuteOverride by remember(uri) { mutableStateOf<Boolean?>(null) }
-    var playbackSpeed by remember(uri) { mutableStateOf(1f) }
+    var playbackSpeed by remember(uri) { mutableFloatStateOf(1f) }
     var speedMenuOpen by remember(uri) { mutableStateOf(false) }
     LaunchedEffect(exoPlayer, playbackSpeed) { exoPlayer.setPlaybackSpeed(playbackSpeed) }
     LaunchedEffect(controlsVisible) { if (!controlsVisible) speedMenuOpen = false }

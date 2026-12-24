@@ -101,15 +101,13 @@ class MainActivity : FragmentActivity() {
 
     /** Refresh tertinggi hanya selama layar disentuh dan sesaat sesudahnya; setelah itu diatur sistem. */
     override fun dispatchTouchEvent(event: MotionEvent): Boolean {
-        when (event.actionMasked) {
-            MotionEvent.ACTION_DOWN -> {
-                window.decorView.removeCallbacks(releaseHighRefresh)
-                preferDisplayMode(fastestDisplayModeId())
-            }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
-                window.decorView.removeCallbacks(releaseHighRefresh)
-                window.decorView.postDelayed(releaseHighRefresh, HIGH_REFRESH_HOLD_MS)
-            }
+        val action = event.actionMasked
+        if (action == MotionEvent.ACTION_DOWN) {
+            window.decorView.removeCallbacks(releaseHighRefresh)
+            preferDisplayMode(fastestDisplayModeId())
+        } else if (action == MotionEvent.ACTION_UP || action == MotionEvent.ACTION_CANCEL) {
+            window.decorView.removeCallbacks(releaseHighRefresh)
+            window.decorView.postDelayed(releaseHighRefresh, HIGH_REFRESH_HOLD_MS)
         }
         return super.dispatchTouchEvent(event)
     }

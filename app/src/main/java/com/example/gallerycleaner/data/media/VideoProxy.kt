@@ -3,13 +3,17 @@ package com.example.gallerycleaner
 import android.content.Context
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.storage.StorageManager
 import android.util.Log
 import androidx.media3.common.MediaItem as Media3MediaItem
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.audio.AudioProcessor
+import androidx.media3.common.util.Clock
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.effect.Presentation
 import androidx.media3.transformer.Composition
+import androidx.media3.transformer.DefaultAssetLoaderFactory
+import androidx.media3.transformer.DefaultDecoderFactory
 import androidx.media3.transformer.DefaultEncoderFactory
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.Effects
@@ -34,6 +38,10 @@ private const val SHORT_SIDE = 1080
  * app (tidak masuk galeri), dibatasi [CACHE_LIMIT_BYTES], dan yang paling lama
  * tidak dipakai dihapus lebih dulu.
  */
+private fun File.discard() {
+    if (exists() && !delete()) Log.w(TAG, "Berkas cache tidak terhapus: $name")
+}
+
 @androidx.annotation.OptIn(UnstableApi::class)
 object VideoProxy {
 
@@ -42,7 +50,8 @@ object VideoProxy {
         val height: Int,
         val durationMs: Long,
         val target: File,
-        val ready: Boolean
+        val ready: Boolean,
+        val freeBytes: Long
     ) {
         val needsCopy: Boolean get() = minOf(width, height) > SHORT_SIDE
         val estimatedBytes: Long get() = durationMs * (VIDEO_BITRATE / 8 + AUDIO_BYTES_PER_SECOND) / 1_000
@@ -62,7 +71,7 @@ object VideoProxy {
             if (finished) return
             finished = true
             transformer.cancel()
-            part.delete()
+            part.discard()
         }
     }
 
@@ -78,13 +87,19 @@ object VideoProxy {
             val w = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_WIDTH).toInt()
             val h = number(MediaMetadataRetriever.METADATA_KEY_VIDEO_HEIGHT).toInt()
             val ready = target.isFile
-            if (ready) target.setLastModified(System.currentTimeMillis())
+            if (ready && !target.setLastModified(System.currentTimeMillis())) {
+                Log.w(TAG, "Waktu pakai salinan tidak tercatat")
+            }
+            val storage = context.getSystemService(StorageManager::class.java)
+            val free = runCatching { storage.getAllocatableBytes(storage.getUuidForPath(context.cacheDir)) }
+                .getOrDefault(Long.MAX_VALUE)
             Source(
                 width = if (rotated) h else w,
                 height = if (rotated) w else h,
                 durationMs = number(MediaMetadataRetriever.METADATA_KEY_DURATION),
                 target = target,
-                ready = ready
+                ready = ready,
+                freeBytes = free
             )
         } finally {
             retriever.release()
@@ -94,7 +109,7 @@ object VideoProxy {
     /** Membersihkan cache agar salinan baru muat. Mengembalikan alasan bila tidak bisa. */
     fun prepare(source: Source): String? {
         val dir = source.target.parentFile ?: return "Cache tidak tersedia"
-        dir.mkdirs()
+        if (!dir.isDirectory && !dir.mkdirs()) return "Cache tidak tersedia"
         val needed = source.estimatedBytes
         if (needed > CACHE_LIMIT_BYTES) return "Video terlalu panjang untuk disalin (batas sekitar 8 menit)"
         val files = dir.listFiles().orEmpty().sortedBy { it.lastModified() }
@@ -105,7 +120,7 @@ object VideoProxy {
             val length = file.length()
             if (file.delete()) total -= length
         }
-        return if (dir.usableSpace < needed + SPARE_BYTES) "Ruang simpan tidak cukup" else null
+        return if (source.freeBytes < needed + SPARE_BYTES) "Ruang simpan tidak cukup" else null
     }
 
     /** Harus dipanggil dari utas utama. */
@@ -129,14 +144,14 @@ object VideoProxy {
                 if (part.renameTo(source.target)) {
                     onDone(Uri.fromFile(source.target))
                 } else {
-                    part.delete()
+                    part.discard()
                     onFailed("Salinan tidak bisa disimpan")
                 }
             }
 
             override fun onError(composition: Composition, exportResult: ExportResult, exportException: ExportException) {
                 handle?.finished = true
-                part.delete()
+                part.discard()
                 Log.w(TAG, "Salinan 1080p gagal: ${exportException.errorCodeName}", exportException)
                 onFailed("Gagal membuat salinan: ${exportException.errorCodeName}")
             }
@@ -144,7 +159,14 @@ object VideoProxy {
         val encoder = DefaultEncoderFactory.Builder(context)
             .setRequestedVideoEncoderSettings(VideoEncoderSettings.Builder().setBitrate(VIDEO_BITRATE).build())
             .build()
+        // Decoder chip menolak sebagian video UHD; tanpa fallback ekspor langsung gagal
+        // padahal decoder software sanggup membacanya.
+        val decoder = DefaultDecoderFactory.Builder(context)
+            .setEnableDecoderFallback(true)
+            .setListener { name, errors -> Log.i(TAG, "Decoder salinan: $name (ditolak sebelumnya: ${errors.size})") }
+            .build()
         val transformer = Transformer.Builder(context)
+            .setAssetLoaderFactory(DefaultAssetLoaderFactory(context, decoder, Clock.DEFAULT))
             .setVideoMimeType(MimeTypes.VIDEO_H264)
             .setEncoderFactory(encoder)
             .addListener(listener)
