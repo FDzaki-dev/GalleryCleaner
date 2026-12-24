@@ -3,6 +3,15 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch239 — 2026-12-25 · Diam saat digulir</b></summary>
+
+- Efek regang di ujung daftar dimatikan di seluruh aplikasi.
+- Thumbnail tampil langsung tanpa memudar.
+- Kartu yang sedang memindai menampilkan teks, bukan lingkaran berputar.
+
+</details>
+
+<details>
 <summary><b>Batch238 — 2026-12-25 · Menu ringkas lagi, posisi gulir dipulihkan</b></summary>
 
 - Ubin dan tombol kembali berjajar; turun baris hanya bila ada kata yang akan terbelah.

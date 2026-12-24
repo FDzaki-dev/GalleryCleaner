@@ -1,7 +1,6 @@
 package com.example.gallerycleaner
 
 import com.example.gallerycleaner.ui.components.ReliefSlider
-import com.example.gallerycleaner.ui.components.ReliefSpinner
 import com.example.gallerycleaner.ui.components.ReliefDialog
 import com.example.gallerycleaner.ui.components.ReliefTextButton
 import com.example.gallerycleaner.ui.components.ReliefChip
@@ -442,7 +441,8 @@ internal fun ScanTriggerRow(title: String, subtitle: String, scanning: Boolean, 
             }
             Spacer(Modifier.width(12.dp))
             if (scanning) {
-                ReliefSpinner(size = 24.dp)
+                // Teks diam: kartu ini berada di daftar yang digulir.
+                Text("Memindai…", color = MaterialTheme.colorScheme.onSurfaceVariant)
             } else {
                 Text("Pindai", color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.SemiBold)
             }

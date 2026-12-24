@@ -37,8 +37,8 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch238. (1) `AdaptiveRow` memakai lebar satu baris sehingga menu jadi satu kolom panjang; kini memakai kata terpanjang. (2) Hanya panel terakhir yang dipulihkan; kini posisi gulir juga disimpan (`RestoreNav.kt`; `HomeScreen`, `HomeScreenHub`, `SettingsScreen`, `TrashScreen`, `SwipeScreen`, `SwipeScreenGrid`). Banyak berkas karena tiap daftar punya keadaan gulir sendiri.
-- **STATUS:** `NOT_VERIFIED`. Batch238 tidak dikompilasi. Risiko: daftar yang masih memuat saat dibuka bisa mentok di posisi lebih atas.
-- **BERIKUTNYA:** baca laporan CI Batch238. Di perangkat: tutup paksa lalu buka dari Beranda, seksi, Pengaturan, kisi folder, Sampah; cek tinggi menu pada skala fon 1.15.
+- **FITUR/BUG:** Batch239, arahan pengguna: statis dan tanpa animasi saat menggulir. Overscroll dimatikan (`Theme.kt`), crossfade thumbnail dihapus (`MediaPreview.kt`), spinner di daftar jadi teks (`HomeScreenSections.kt`). 3 berkas karena sumber animasinya terpisah.
+- **STATUS:** `NOT_VERIFIED`. Batch239 tidak dikompilasi. Log Batch238 (Shizuku) 24-12 17:54: janky 7,54%, 50th 32 ms, 90th 97 ms, 99th 150 ms; dexopt selesai 14 detik sebelumnya, jadi belum mewakili. Belum terbukti perubahan ini memperbaikinya.
+- **BERIKUTNYA:** tutup paksa, buka lagi, gulir 1 menit, ambil log Shizuku. Bila masih tinggi, ukur biaya relief dan ukiran kartu.
 - **BUG TERBUKA:** `getFrameAtTime: videoFrame is a NULL pointer` (thumbnail video). Video tersendat (penyebab belum diketahui).
 - Riwayat titik lanjut: [arsip](docs/arsip/STATUS_RESUME_SD_BATCH229.md).

@@ -1,5 +1,7 @@
 package com.example.gallerycleaner.ui.theme
 
+import androidx.compose.foundation.ExperimentalFoundationApi
+import androidx.compose.foundation.LocalOverscrollConfiguration
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.MaterialTheme
@@ -240,6 +242,7 @@ private fun typographyFor(appTheme: AppTheme) = when (appTheme) {
  *  call site that doesn't pass it explicitly renders exactly as before —
  *  adding the color-style picker in Settings couldn't change anyone's
  *  existing app appearance by accident. */
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun GalleryCleanerTheme(
     darkTheme: Boolean = isSystemInDarkTheme(),
@@ -253,6 +256,8 @@ fun GalleryCleanerTheme(
     // call site in the app needed to change for Amber Reserve to switch
     // material language.
     CompositionLocalProvider(
+        // Tanpa regangan overscroll: isi diam, hanya posisinya yang berpindah.
+        LocalOverscrollConfiguration provides null,
         LocalMaterialStyle provides materialStyleFor(appTheme),
         LocalExtendedColors provides if (darkTheme) DarkExtendedColors else LightExtendedColors,
         LocalMangroveColors provides if (darkTheme) MangroveDarkColors else MangroveLightColors
