@@ -1,13 +1,5 @@
 package com.example.gallerycleaner
 
-import androidx.compose.runtime.mutableLongStateOf
-import com.example.gallerycleaner.ui.components.ReliefDialog
-import com.example.gallerycleaner.ui.components.ReliefButton
-import com.example.gallerycleaner.ui.components.IosPage
-import com.example.gallerycleaner.ui.components.iosTransition
-import com.example.gallerycleaner.ui.components.dissolveTransition
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import androidx.compose.runtime.mutableFloatStateOf
 import android.Manifest
 import android.app.RecoverableSecurityException
 import android.content.Context
@@ -22,14 +14,14 @@ import android.provider.MediaStore
 import android.provider.Settings
 import android.view.MotionEvent
 import androidx.activity.compose.BackHandler
-import androidx.activity.compose.setContent
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.setContent
 import androidx.activity.result.IntentSenderRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
-import androidx.compose.animation.togetherWith
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -38,6 +30,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -50,9 +44,18 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.withResumed
 import com.example.gallerycleaner.ui.components.GlassButton
+import com.example.gallerycleaner.ui.components.IosPage
+import com.example.gallerycleaner.ui.components.ReliefButton
+import com.example.gallerycleaner.ui.components.ReliefDialog
+import com.example.gallerycleaner.ui.components.dissolveTransition
+import com.example.gallerycleaner.ui.components.iosTransition
 import com.example.gallerycleaner.ui.theme.GalleryCleanerTheme
+import com.example.gallerycleaner.ui.theme.themedHeading
+import java.io.PrintWriter
+import java.io.StringWriter
 import kotlinx.collections.immutable.PersistentList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toPersistentList
@@ -62,8 +65,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.PrintWriter
-import java.io.StringWriter
 
 // Matches the <intent android:action="..."> values declared in
 // res/xml/shortcuts.xml — these are what tell MainActivity which screen a
@@ -1442,7 +1443,7 @@ private fun AppLockScreen(onUnlockClick: () -> Unit) {
             tint = MaterialTheme.colorScheme.primary
         )
         Spacer(Modifier.height(16.dp))
-        Text("Snaply dikunci", style = MaterialTheme.typography.headlineSmall)
+        Text(themedHeading("Snaply dikunci"), style = MaterialTheme.typography.headlineSmall)
         Spacer(Modifier.height(8.dp))
         Text(
             "Konfirmasi kunci layar Anda untuk melanjutkan.",

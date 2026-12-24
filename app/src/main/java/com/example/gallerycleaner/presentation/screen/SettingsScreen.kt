@@ -2,29 +2,6 @@
 
 package com.example.gallerycleaner
 
-import android.widget.Toast
-import com.example.gallerycleaner.ui.components.AdaptiveRow
-import com.example.gallerycleaner.ui.components.ReliefIconButton
-import com.example.gallerycleaner.ui.components.ReliefSwitch
-import com.example.gallerycleaner.ui.components.ReliefChip
-import androidx.compose.material.icons.filled.BugReport
-import com.example.gallerycleaner.ui.components.AdaptiveTopBar
-import com.example.gallerycleaner.ui.components.IosPage
-import com.example.gallerycleaner.ui.components.iosTransition
-import androidx.compose.animation.AnimatedContent
-import com.example.gallerycleaner.ui.theme.Burgundy
-import com.example.gallerycleaner.ui.theme.Mangrove
-import com.example.gallerycleaner.ui.theme.Synthwave
-import com.example.gallerycleaner.ui.theme.materialStyleFor
-import com.example.gallerycleaner.ui.components.withAccent
-import com.example.gallerycleaner.ui.components.extrudedShadow
-import com.example.gallerycleaner.ui.components.reliefRecessed
-import com.example.gallerycleaner.ui.components.reliefRaised
-import com.example.gallerycleaner.ui.components.rememberPressAction
-import com.example.gallerycleaner.ui.components.reliefTokensFor
-import com.example.gallerycleaner.ui.components.ReliefTokens
-import androidx.compose.ui.graphics.luminance
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -32,41 +9,45 @@ import android.content.pm.PackageManager
 import android.net.Uri
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.annotation.StringRes
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.material.icons.filled.Check
-import androidx.compose.material.icons.filled.Brightness6
-import androidx.compose.material.icons.filled.Palette
-import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Backup
-import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.filled.Swipe
+import androidx.compose.material.icons.filled.Brightness6
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CleaningServices
-import androidx.compose.material.icons.filled.ViewAgenda
-import androidx.compose.material.icons.filled.Vibration
-import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Info
-import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.Notifications
+import androidx.compose.material.icons.filled.Palette
+import androidx.compose.material.icons.filled.Swipe
+import androidx.compose.material.icons.filled.Vibration
+import androidx.compose.material.icons.filled.ViewAgenda
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -74,19 +55,38 @@ import androidx.core.content.ContextCompat
 import androidx.core.content.FileProvider
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.gallerycleaner.ui.components.AdaptiveRow
+import com.example.gallerycleaner.ui.components.AdaptiveTopBar
 import com.example.gallerycleaner.ui.components.GlassCard
+import com.example.gallerycleaner.ui.components.IosPage
+import com.example.gallerycleaner.ui.components.ReliefChip
+import com.example.gallerycleaner.ui.components.ReliefIconButton
+import com.example.gallerycleaner.ui.components.ReliefSwitch
+import com.example.gallerycleaner.ui.components.ReliefTokens
+import com.example.gallerycleaner.ui.components.extrudedShadow
+import com.example.gallerycleaner.ui.components.iosTransition
+import com.example.gallerycleaner.ui.components.reliefRaised
+import com.example.gallerycleaner.ui.components.reliefRecessed
+import com.example.gallerycleaner.ui.components.reliefTokensFor
+import com.example.gallerycleaner.ui.components.rememberPressAction
+import com.example.gallerycleaner.ui.components.withAccent
+import com.example.gallerycleaner.ui.theme.Burgundy
+import com.example.gallerycleaner.ui.theme.CoralDelete
 import com.example.gallerycleaner.ui.theme.DustyRoseDelete
+import com.example.gallerycleaner.ui.theme.Mangrove
 import com.example.gallerycleaner.ui.theme.Neumorph
 import com.example.gallerycleaner.ui.theme.OxbloodDelete
 import com.example.gallerycleaner.ui.theme.Painted
 import com.example.gallerycleaner.ui.theme.PeriwinkleKeep
 import com.example.gallerycleaner.ui.theme.SageKeep
-import com.example.gallerycleaner.ui.theme.CoralDelete
+import com.example.gallerycleaner.ui.theme.Synthwave
+import com.example.gallerycleaner.ui.theme.materialStyleFor
+import com.example.gallerycleaner.ui.theme.themedHeading
+import java.io.File
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.io.File
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -339,7 +339,7 @@ fun SettingsScreen(
         contentColor = MaterialTheme.colorScheme.onBackground,
         topBar = {
             AdaptiveTopBar(
-                title = { Text(stringResource(section?.titleRes ?: R.string.settings_title)) },
+                title = { Text(themedHeading(stringResource(section?.titleRes ?: R.string.settings_title))) },
                 navigationIcon = {
                     ReliefIconButton(
                         enabled = !isDownloading,
@@ -368,6 +368,7 @@ fun SettingsScreen(
             )
         } else {
             LazyColumn(
+                state = rememberSavedLazyListState("pos_settings_$openSection"),
                 modifier = Modifier
                     .padding(padding)
                     .fillMaxSize(),
@@ -903,7 +904,7 @@ private fun SettingsMenu(onSelect: (SettingsSection) -> Unit, modifier: Modifier
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberSavedScrollState("pos_settings_menu"))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {

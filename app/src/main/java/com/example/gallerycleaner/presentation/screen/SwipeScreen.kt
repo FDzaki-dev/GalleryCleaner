@@ -1,20 +1,12 @@
 package com.example.gallerycleaner
 
-import com.example.gallerycleaner.ui.components.ReliefChip
-import com.example.gallerycleaner.ui.components.ReliefDialog
-import com.example.gallerycleaner.ui.components.ReliefTextButton
-import com.example.gallerycleaner.ui.components.ReliefIconButton
-import com.example.gallerycleaner.ui.components.ReliefSpinner
-import com.example.gallerycleaner.ui.components.reliefRaised
-import com.example.gallerycleaner.ui.components.rememberReliefTokens
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import android.content.Intent
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.core.animate
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Check
@@ -29,12 +21,21 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil.imageLoader
 import coil.request.ImageRequest
+import com.example.gallerycleaner.ui.components.AdaptiveTopBar
 import com.example.gallerycleaner.ui.components.GlassCard
+import com.example.gallerycleaner.ui.components.ReliefChip
+import com.example.gallerycleaner.ui.components.ReliefDialog
+import com.example.gallerycleaner.ui.components.ReliefIconButton
+import com.example.gallerycleaner.ui.components.ReliefSpinner
+import com.example.gallerycleaner.ui.components.ReliefTextButton
+import com.example.gallerycleaner.ui.components.reliefRaised
+import com.example.gallerycleaner.ui.components.rememberReliefTokens
+import com.example.gallerycleaner.ui.theme.themedHeading
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
-import com.example.gallerycleaner.ui.components.AdaptiveTopBar
 
 // Shared between the prefetch pass above and SwipeCard's own MediaPreview
 // call below — both MUST request the same decode size, since Coil's cache
@@ -243,7 +244,7 @@ fun SwipeScreen(
     Scaffold(
         topBar = {
             AdaptiveTopBar(
-                title = { Text(displayName) },
+                title = { Text(themedHeading(displayName)) },
                 navigationIcon = {
                     ReliefIconButton(onClick = { finishAndExit() }) {
                         Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = "Kembali")
@@ -432,6 +433,7 @@ fun SwipeScreen(
 
             if (viewMode == SwipeViewMode.Grid) {
                 GridSelectContent(
+                    positionKey = group.key,
                     items = sortedItems,
                     pendingDeleteIds = pendingDeleteIds,
                     selected = gridSelected,

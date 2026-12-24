@@ -37,8 +37,8 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch236, rekaman 25-12: mode Terang menyilaukan di semua tema. Peredaman terpusat di `Comfort.kt` baru (skema di `Theme.kt`, tangga di `ReliefEngine.kt`, latar di `MangroveTheme.kt`); teks `ReliefTextButton` dijaga kontrasnya 4,5 (`ReliefControls.kt`). Uji: `ComfortColorTest.kt`. 5 berkas sumber karena warna Terang punya tiga sumber.
-- **STATUS:** `NOT_VERIFIED`. Batch236 tidak dikompilasi, unit test belum dijalankan. Batch235 terpasang (v1.0.346), log 24-12 17:18 tanpa FATAL.
-- **BERIKUTNYA (pelengkapan tema bertahap):** (1) selesai di Batch236: kontras teks aksen. (2) Synthwave: wadah cekung kisi cakrawala dengan matahari terbelah. (3) judul huruf besar. Fon dilewati atas permintaan pengguna. Di perangkat: mode Terang semua tema.
+- **FITUR/BUG:** Batch238. (1) `AdaptiveRow` memakai lebar satu baris sehingga menu jadi satu kolom panjang; kini memakai kata terpanjang. (2) Hanya panel terakhir yang dipulihkan; kini posisi gulir juga disimpan (`RestoreNav.kt`; `HomeScreen`, `HomeScreenHub`, `SettingsScreen`, `TrashScreen`, `SwipeScreen`, `SwipeScreenGrid`). Banyak berkas karena tiap daftar punya keadaan gulir sendiri.
+- **STATUS:** `NOT_VERIFIED`. Batch238 tidak dikompilasi. Risiko: daftar yang masih memuat saat dibuka bisa mentok di posisi lebih atas.
+- **BERIKUTNYA:** baca laporan CI Batch238. Di perangkat: tutup paksa lalu buka dari Beranda, seksi, Pengaturan, kisi folder, Sampah; cek tinggi menu pada skala fon 1.15.
 - **BUG TERBUKA:** `getFrameAtTime: videoFrame is a NULL pointer` (thumbnail video). Video tersendat (penyebab belum diketahui).
 - Riwayat titik lanjut: [arsip](docs/arsip/STATUS_RESUME_SD_BATCH229.md).

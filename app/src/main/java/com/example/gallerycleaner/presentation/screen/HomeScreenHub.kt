@@ -1,8 +1,6 @@
 package com.example.gallerycleaner
 
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.lazy.LazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Delete
@@ -23,6 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
 import com.example.gallerycleaner.ui.components.AdaptiveRow
 import com.example.gallerycleaner.ui.components.GlassCard
+import com.example.gallerycleaner.ui.components.HorizonWell
 
 internal enum class HomeSection(val titleRes: Int) {
     QUICK_CLEAN(R.string.home_section_quick_clean),
@@ -33,7 +32,6 @@ internal enum class HomeSection(val titleRes: Int) {
 /** Bertahan saat Beranda ditinggal ke layar geser, jadi pengguna kembali ke tempat semula. */
 internal class HomeNavViewModel : ViewModel() {
     var section by mutableStateOf(HomeSection.values().firstOrNull { it.name == NavCache["home_section"] })
-    val photosListState = LazyListState()
 }
 
 /** Ringkasan di atas, lalu satu ubin per tujuan. Gulir hanya terpakai bila layar tidak cukup tinggi. */
@@ -47,10 +45,11 @@ internal fun HomeHub(
     Column(
         modifier = modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
+            .verticalScroll(rememberSavedScrollState("pos_hub"))
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
+        HorizonWell()
         header()
         AdaptiveRow(maxColumns = 2) {
             HubTile(

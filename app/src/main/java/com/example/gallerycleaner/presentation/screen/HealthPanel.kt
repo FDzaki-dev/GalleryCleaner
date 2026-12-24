@@ -18,8 +18,8 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Done
 import androidx.compose.material.icons.filled.Forward10
 import androidx.compose.material.icons.filled.Pause
 import androidx.compose.material.icons.filled.PlayArrow
@@ -52,6 +52,8 @@ import com.example.gallerycleaner.ui.components.ReliefTextButton
 import com.example.gallerycleaner.ui.components.reliefRaised
 import com.example.gallerycleaner.ui.components.reliefRecessed
 import com.example.gallerycleaner.ui.components.rememberReliefTokens
+import com.example.gallerycleaner.ui.theme.themedHeading
+import java.io.IOException
 import kotlinx.collections.immutable.ImmutableList
 import kotlinx.collections.immutable.persistentListOf
 import kotlinx.collections.immutable.toImmutableList
@@ -62,7 +64,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import rikka.shizuku.Shizuku
-import java.io.IOException
 
 private enum class DiagTab(val label: String) { LOG("Log"), PERMISSION("Izin"), SELF_TEST("Uji"), ENGINE("Mesin") }
 
@@ -155,7 +156,7 @@ internal fun PageList(modifier: Modifier, content: LazyListScope.() -> Unit) {
 @Composable
 internal fun PageHeader(title: String, caption: String) {
     Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-        Text(title, style = MaterialTheme.typography.titleLarge)
+        Text(themedHeading(title), style = MaterialTheme.typography.titleLarge)
         Text(caption, style = MaterialTheme.typography.bodySmall, color = mutedColor())
     }
 }

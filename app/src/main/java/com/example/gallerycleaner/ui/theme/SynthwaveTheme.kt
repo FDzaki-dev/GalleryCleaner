@@ -3,9 +3,12 @@ package com.example.gallerycleaner.ui.theme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.ReadOnlyComposable
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.em
+import java.util.Locale
 
 /** Palet Synthwave Noir: neon malam yang kalem. */
 object Synthwave {
@@ -66,3 +69,12 @@ internal val SynthwaveTypography: Typography = GalleryTypography.copy(
     labelMedium = GalleryTypography.labelMedium.copy(fontFamily = FontFamily.Monospace),
     labelSmall = GalleryTypography.labelSmall.copy(fontFamily = FontFamily.Monospace)
 )
+
+/** Judul huruf besar khas Synthwave; tema lain tidak diubah. */
+@Composable
+@ReadOnlyComposable
+fun themedHeading(text: String): String = if (LocalMaterialStyle.current == MaterialStyle.SYNTHWAVE) {
+    text.uppercase(Locale.forLanguageTag("id-ID"))
+} else {
+    text
+}

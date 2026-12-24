@@ -8,7 +8,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.constrainHeight
 import androidx.compose.ui.unit.dp
 
-/** Kolom terbanyak yang masih memberi setiap anak selebar [natural] terpanjangnya. Minimal satu. */
+/** Kolom terbanyak yang masih memberi setiap anak selebar [natural] (kata terpanjangnya). Minimal satu. */
 internal fun adaptiveColumns(natural: List<Int>, width: Int, gap: Int, maxColumns: Int): Int {
     val widest = natural.maxOrNull() ?: return 1
     var columns = minOf(natural.size, maxColumns)
@@ -17,7 +17,8 @@ internal fun adaptiveColumns(natural: List<Int>, width: Int, gap: Int, maxColumn
 }
 
 /**
- * Deret tombol atau ubin sama lebar yang turun baris sebelum ada label terperas.
+ * Deret tombol atau ubin sama lebar yang turun baris hanya bila ada kata yang akan terbelah;
+ * label berisi beberapa kata boleh dua baris, supaya menu tidak memanjang ke bawah.
  * Baris terakhir yang tidak penuh dilebarkan; tinggi dalam satu baris disamakan.
  * Anak tidak boleh memakai SubcomposeLayout karena lebarnya diukur lewat intrinsik.
  */
@@ -30,7 +31,7 @@ fun AdaptiveRow(
 ) {
     Layout(content = content, modifier = modifier) { measurables, constraints ->
         val gapPx = gap.roundToPx()
-        val natural = measurables.map { it.maxIntrinsicWidth(Constraints.Infinity) }
+        val natural = measurables.map { it.minIntrinsicWidth(Constraints.Infinity) }
         val width = if (constraints.hasBoundedWidth) {
             constraints.maxWidth
         } else {

@@ -37,6 +37,7 @@ import com.example.gallerycleaner.ui.components.GlassCard
  *  out many photos at once. */
 @Composable
 internal fun GridSelectContent(
+    positionKey: String,
     items: List<MediaItem>,
     pendingDeleteIds: Set<Long>,
     selected: List<Long>,
@@ -94,6 +95,7 @@ internal fun GridSelectContent(
         }
 
         LazyVerticalGrid(
+            state = rememberSavedLazyGridState("pos_grid_$positionKey"),
             columns = GridCells.Fixed(3),
             modifier = Modifier.weight(1f).fillMaxWidth(),
             contentPadding = PaddingValues(4.dp),

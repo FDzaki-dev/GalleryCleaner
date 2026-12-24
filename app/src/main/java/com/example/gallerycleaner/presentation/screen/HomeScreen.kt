@@ -1,18 +1,7 @@
 package com.example.gallerycleaner
 
-import androidx.compose.runtime.LaunchedEffect
-import com.example.gallerycleaner.ui.components.ReliefTextButton
-import com.example.gallerycleaner.ui.components.ReliefIconButton
-import com.example.gallerycleaner.ui.components.ReliefTextField
-import com.example.gallerycleaner.ui.components.ReliefLinearProgress
-import com.example.gallerycleaner.ui.components.ReliefSpinner
-import com.example.gallerycleaner.ui.components.IosPage
-import com.example.gallerycleaner.ui.components.iosTransition
-import androidx.compose.animation.AnimatedContent
-import androidx.lifecycle.viewmodel.compose.viewModel
-import androidx.compose.material.icons.automirrored.filled.ArrowBack
-import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedContent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -21,6 +10,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Refresh
@@ -28,6 +18,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -43,11 +34,20 @@ import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
-import kotlinx.coroutines.delay
-import java.util.Calendar
 import com.example.gallerycleaner.ui.components.AdaptiveTopBar
+import com.example.gallerycleaner.ui.components.IosPage
+import com.example.gallerycleaner.ui.components.ReliefIconButton
+import com.example.gallerycleaner.ui.components.ReliefLinearProgress
+import com.example.gallerycleaner.ui.components.ReliefSpinner
+import com.example.gallerycleaner.ui.components.ReliefTextButton
+import com.example.gallerycleaner.ui.components.ReliefTextField
+import com.example.gallerycleaner.ui.components.iosTransition
+import com.example.gallerycleaner.ui.theme.themedHeading
+import java.util.Calendar
+import kotlinx.coroutines.delay
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -112,7 +112,6 @@ fun HomeScreen(
     val nav: HomeNavViewModel = viewModel { HomeNavViewModel() }
     val section = nav.section
     SaveNav("home_section", nav.section?.name.orEmpty())
-    val sectionListState = rememberLazyListState()
     var isSearchActive by rememberSaveable { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val searchFocusRequester = remember { FocusRequester() }
@@ -195,7 +194,7 @@ fun HomeScreen(
                                 placeholder = { Text(stringResource(R.string.home_search_placeholder)) }
                             )
                         } else {
-                            Text(stringResource(section?.titleRes ?: R.string.app_name), style = MaterialTheme.typography.titleLarge)
+                            Text(themedHeading(stringResource(section?.titleRes ?: R.string.app_name)), style = MaterialTheme.typography.titleLarge)
                         }
                     },
                     navigationIcon = {
@@ -362,7 +361,7 @@ fun HomeScreen(
                     )
             }
             else -> LazyColumn(
-                state = if (current == HomeSection.ALL_PHOTOS) nav.photosListState else sectionListState,
+                state = rememberSavedLazyListState("pos_home_$current"),
                 modifier = Modifier.padding(padding).fillMaxSize(),
                 contentPadding = PaddingValues(16.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp)

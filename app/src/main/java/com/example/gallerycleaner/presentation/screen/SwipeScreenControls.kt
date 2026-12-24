@@ -1,21 +1,12 @@
 package com.example.gallerycleaner
 
-import com.example.gallerycleaner.ui.components.AdaptiveRow
-import com.example.gallerycleaner.ui.components.ReliefDialog
-import com.example.gallerycleaner.ui.components.ReliefTextButton
-import com.example.gallerycleaner.ui.components.ReliefRadio
-import com.example.gallerycleaner.ui.components.ReliefTextField
-import com.example.gallerycleaner.ui.components.withAccent
-import com.example.gallerycleaner.ui.components.reliefRecessed
-import com.example.gallerycleaner.ui.components.rememberPressAction
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material3.*
@@ -24,12 +15,22 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.example.gallerycleaner.ui.components.AdaptiveRow
 import com.example.gallerycleaner.ui.components.GlassButton
 import com.example.gallerycleaner.ui.components.GlassCard
+import com.example.gallerycleaner.ui.components.ReliefDialog
+import com.example.gallerycleaner.ui.components.ReliefRadio
+import com.example.gallerycleaner.ui.components.ReliefTextButton
+import com.example.gallerycleaner.ui.components.ReliefTextField
 import com.example.gallerycleaner.ui.components.reliefRaised
+import com.example.gallerycleaner.ui.components.reliefRecessed
+import com.example.gallerycleaner.ui.components.rememberPressAction
 import com.example.gallerycleaner.ui.components.rememberReliefTokens
+import com.example.gallerycleaner.ui.components.withAccent
+import com.example.gallerycleaner.ui.theme.themedHeading
 
 @Composable
 internal fun InfoBar(item: MediaItem, position: Int, total: Int, showDetails: Boolean = true) {
@@ -168,7 +169,7 @@ internal fun FinishedPanel(deletedCount: Int, reviewedCount: Int, onDone: () -> 
             )
         }
         Spacer(Modifier.height(20.dp))
-        Text("Selesai!", style = extrudedStyle(MaterialTheme.typography.headlineMedium), fontWeight = FontWeight.SemiBold)
+        Text(themedHeading("Selesai!"), style = extrudedStyle(MaterialTheme.typography.headlineMedium), fontWeight = FontWeight.SemiBold)
         Spacer(Modifier.height(20.dp))
         GlassCard(contentPadding = 0.dp) {
             Row(modifier = Modifier.padding(horizontal = 24.dp, vertical = 16.dp)) {

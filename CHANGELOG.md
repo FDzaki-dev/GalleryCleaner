@@ -3,6 +3,22 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch238 — 2026-12-25 · Menu ringkas lagi, posisi gulir dipulihkan</b></summary>
+
+- Ubin dan tombol kembali berjajar; turun baris hanya bila ada kata yang akan terbelah.
+- Posisi gulir Beranda, tiap seksi, Pengaturan, kisi folder, dan Sampah dipulihkan setelah aplikasi dibuka lagi.
+
+</details>
+
+<details>
+<summary><b>Batch237 — 2026-12-25 · Ganti tema lebih ringan, komponen Synthwave lengkap</b></summary>
+
+- Latar tema dipanggang setengah resolusi dan disimpan untuk semua tema, tidak dirender ulang saat bolak-balik.
+- Synthwave: wadah cakrawala dengan matahari terbelah di Beranda, judul halaman huruf besar.
+
+</details>
+
+<details>
 <summary><b>Batch236 — 2026-12-25 · Mode Terang diredam, teks aksen terbaca</b></summary>
 
 - Permukaan mode Terang di semua tema diredam agar tidak menyilaukan.

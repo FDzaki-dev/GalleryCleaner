@@ -1,9 +1,5 @@
 package com.example.gallerycleaner
 
-import com.example.gallerycleaner.ui.components.AdaptiveRow
-import com.example.gallerycleaner.ui.components.ReliefIconButton
-import com.example.gallerycleaner.ui.components.ReliefDialog
-import com.example.gallerycleaner.ui.components.ReliefTextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -31,10 +27,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
 import coil.request.ImageRequest
+import com.example.gallerycleaner.ui.components.AdaptiveRow
+import com.example.gallerycleaner.ui.components.AdaptiveTopBar
 import com.example.gallerycleaner.ui.components.DangerButton
 import com.example.gallerycleaner.ui.components.GlassButton
 import com.example.gallerycleaner.ui.components.GlassCard
-import com.example.gallerycleaner.ui.components.AdaptiveTopBar
+import com.example.gallerycleaner.ui.components.ReliefDialog
+import com.example.gallerycleaner.ui.components.ReliefIconButton
+import com.example.gallerycleaner.ui.components.ReliefTextButton
+import com.example.gallerycleaner.ui.theme.themedHeading
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -92,8 +93,10 @@ fun TrashScreen(
             AdaptiveTopBar(
                 title = {
                     Text(
-                        if (selected.isEmpty()) stringResource(R.string.trash_title_count, items.size)
-                        else stringResource(R.string.trash_title_selected, selected.size)
+                        themedHeading(
+                            if (selected.isEmpty()) stringResource(R.string.trash_title_count, items.size)
+                            else stringResource(R.string.trash_title_selected, selected.size)
+                        )
                     )
                 },
                 navigationIcon = {
@@ -163,6 +166,7 @@ fun TrashScreen(
         } else {
             val gridPadding = mergePadding(padding, 12.dp)
             LazyVerticalGrid(
+                state = rememberSavedLazyGridState("pos_trash"),
                 columns = GridCells.Fixed(3),
                 contentPadding = gridPadding,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),

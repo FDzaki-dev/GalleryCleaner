@@ -18,6 +18,7 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.gallerycleaner.ui.theme.MangroveColors
@@ -31,8 +32,18 @@ private data class SceneryKey(
     val density: Float
 )
 
-/** Dua entri: potret dan lanskap. Hanya diakses dari utas utama saat menggambar. */
-private val baked = LruCache<SceneryKey, ImageBitmap>(2)
+/** Latar berkontras rendah, jadi cukup dipanggang setengah resolusi: seperempat memori dan waktu. */
+private const val BAKE_SCALE = 0.5f
+private const val CACHE_BYTES = 24 * 1024 * 1024
+private const val BYTES_PER_PIXEL = 4
+
+/**
+ * Cukup untuk semua tema dalam satu mode, sehingga ganti tema bolak-balik tidak
+ * memanggang ulang. Hanya diakses dari utas utama saat menggambar.
+ */
+private val baked = object : LruCache<SceneryKey, ImageBitmap>(CACHE_BYTES) {
+    override fun sizeOf(key: SceneryKey, value: ImageBitmap): Int = value.width * value.height * BYTES_PER_PIXEL
+}
 
 /**
  * Latar tiap tema, dirender sekali ke bitmap lalu cukup disalin. Area yang menyusut
@@ -48,15 +59,20 @@ internal fun Modifier.themeScenery(
     val height = size.height.toInt()
     if (width <= 0 || height <= 0) return@drawWithCache onDrawBehind {}
     val key = SceneryKey(style, tokens, mangrove, width, density)
-    val bitmap = baked[key]?.takeIf { it.height >= height } ?: bake(key, height).also { baked.put(key, it) }
+    val needed = (height * BAKE_SCALE).toInt().coerceAtLeast(1)
+    // Dipakai ulang bila tingginya hanya menyusut sedikit; area jauh lebih pendek dipanggang sendiri.
+    val bitmap = baked[key]?.takeIf { it.height >= needed && needed * 2 >= it.height }
+        ?: bake(key, needed).also { baked.put(key, it) }
     val target = IntSize(width, height)
     onDrawBehind { drawImage(bitmap, dstSize = target) }
 }
 
 private fun CacheDrawScope.bake(key: SceneryKey, height: Int): ImageBitmap {
-    val bitmap = ImageBitmap(key.width, height)
-    val area = Size(key.width.toFloat(), height.toFloat())
-    CanvasDrawScope().draw(this, layoutDirection, Canvas(bitmap), area) {
+    val width = (key.width * BAKE_SCALE).toInt().coerceAtLeast(1)
+    val bitmap = ImageBitmap(width, height)
+    val area = Size(width.toFloat(), height.toFloat())
+    val scaled = Density(density * BAKE_SCALE, fontScale)
+    CanvasDrawScope().draw(scaled, layoutDirection, Canvas(bitmap), area) {
         drawRect(key.tokens.canvas)
         when (key.style) {
             MaterialStyle.MANGROVE -> mangroveScene(key.tokens, key.mangrove)
@@ -268,7 +284,7 @@ private fun DrawScope.horizonScene(tokens: ReliefTokens) {
     val w = size.width
     val h = size.height
     val horizon = h * 0.68f
-    val radius = w * 0.24f
+    val radius = minOf(w * 0.24f, h * 0.36f)
     val sun = Offset(w * 0.5f, horizon - radius * 0.75f)
     drawRect(glow(tokens.accent.copy(alpha = 0.18f), 0.5f, 0.68f, 0.8f))
     // Cakram utuh di atas, lalu irisan yang makin tipis ke bawah.
