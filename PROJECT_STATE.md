@@ -37,8 +37,8 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch230. (1) SpotBugs run 69, 4 temuan: `VideoProxy.kt` (salin lewat `forEachBlock`), `MainActivity.kt` (perbandingan `action` tanpa switch), `VideoProxyService.kt` (`request` jadi `AtomicReference`). (2) Info foto/video jadi lembar bawah bersama (`VideoInfoDialog.kt`; `FileInfoDialog` pindah dari `SwipeScreenCard.kt`). (3) Tema `MANGROVE` (`MangroveTheme.kt`, `AppCanvas.kt`, `MaterialStyle.kt`, `Theme.kt`, `ReliefEngine.kt`, `IosTransition.kt`, `SettingsScreen.kt`, `SettingsStore.kt`, `strings.xml`). Lebih dari 2 berkas karena tiga permintaan dan kontrak enum tema berubah. Varian Terang diturunkan sendiri (spesifikasi hanya Gelap). Bawaan tetap Burgundy.
-- **STATUS:** `NOT_VERIFIED`. Tidak dikompilasi dan belum diuji di perangkat.
-- **BERIKUTNYA:** baca laporan CI Batch230. Di perangkat: lembar info (foto dan video, Bagikan/Buka/Edit), tema Mangrove di mode Gelap dan Terang, konversi 1080p sampai tersimpan dan Batal.
+- **FITUR/BUG:** Batch231, rekaman pengguna 24-12: lembar info muncul setengah, melompat saat metadata terbaca, dan terpotong di bawah. Kini halaman penuh di jendela yang sama (`VideoInfoDialog.kt`), metadata dibaca sejak video dibuka (`SwipeScreenCard.kt`). Ruang kosong semua tema: latar statis per gaya (`ThemeScenery.kt` baru, `AppCanvas.kt`, `MangroveTheme.kt`). 5 berkas karena kontrak `VideoInfoDialog` berubah dan permintaan mencakup semua tema.
+- **STATUS:** `NOT_VERIFIED`. Batch230 dan Batch231: laporan CI belum dibaca; Batch231 tidak dikompilasi.
+- **BERIKUTNYA:** baca laporan CI Batch231. Di perangkat: halaman info (foto, video, tombol kembali), keterbacaan teks di atas latar tiap tema mode Gelap dan Terang, kelancaran geser halaman.
 - **BUG TERBUKA:** `getFrameAtTime: videoFrame is a NULL pointer` (thumbnail video). Video tersendat (penyebab belum diketahui).
 - Riwayat titik lanjut: [arsip](docs/arsip/STATUS_RESUME_SD_BATCH229.md).

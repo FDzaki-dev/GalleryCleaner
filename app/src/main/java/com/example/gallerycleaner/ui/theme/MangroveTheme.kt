@@ -69,25 +69,19 @@ internal val MangroveLightScheme = lightColorScheme(
 data class MangroveColors(
     val waterTop: Color,
     val waterBottom: Color,
-    val rootSilhouette: Color,
-    val subtleGlow: Color,
-    val ripple: Color
+    val rootSilhouette: Color
 )
 
 internal val MangroveDarkColors = MangroveColors(
     waterTop = Mangrove.AbyssalOceanDeep,
     waterBottom = Color(0xFF09222E),
-    rootSilhouette = Color(0xFF040B10),
-    subtleGlow = Mangrove.BiolumeTeal.copy(alpha = 0.08f),
-    ripple = Mangrove.MoonlightMist.copy(alpha = 0.35f)
+    rootSilhouette = Color(0xFF040B10)
 )
 
 internal val MangroveLightColors = MangroveColors(
     waterTop = Color(0xFFE9F3F1),
     waterBottom = Color(0xFFD6E7E4),
-    rootSilhouette = Color(0xFFC3DAD5),
-    subtleGlow = Mangrove.BiolumeTeal.copy(alpha = 0.10f),
-    ripple = Color(0xFFA8CBC4)
+    rootSilhouette = Color(0xFFC3DAD5)
 )
 
 val LocalMangroveColors = staticCompositionLocalOf { MangroveDarkColors }

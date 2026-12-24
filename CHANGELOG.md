@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch231 — 2026-12-24 · Info berkas satu halaman dan latar tiap tema</b></summary>
+
+- Info foto/video kini halaman penuh yang tampil sekaligus lengkap; tidak lagi mengembang atau terpotong di bawah.
+- Semua tema punya pemandangan latar sendiri sehingga halaman bermenu sedikit tidak datar.
+
+</details>
+
+<details>
 <summary><b>Batch230 — 2026-12-24 · Lembar info berkas dan tema Nocturnal Mangrove</b></summary>
 
 - Info foto/video jadi lembar bawah: ringkasan dua kolom, Bagikan, Buka dengan, Edit, Salin, dan Putar versi 1080p bila ada.

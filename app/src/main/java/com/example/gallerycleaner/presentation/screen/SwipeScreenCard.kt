@@ -328,7 +328,8 @@ internal fun FullscreenViewer(item: MediaItem, onDismiss: () -> Unit) {
             // out on idle, not just the bottom control bar.
             // Di luar AnimatedVisibility: dialog tidak boleh ikut hilang saat kontrol memudar.
             var showVideoInfo by rememberSaveable(item.uri) { mutableStateOf(false) }
-            if (showVideoInfo) VideoInfoDialog(item = item, onDismiss = { showVideoInfo = false })
+            val videoMeta = rememberVideoMeta(item, playUri)
+            if (showVideoInfo) VideoInfoDialog(item = item, info = videoMeta, onDismiss = { showVideoInfo = false })
             AnimatedVisibility(
                 visible = controlsVisible,
                 enter = fadeIn(animationSpec = tween(200)),

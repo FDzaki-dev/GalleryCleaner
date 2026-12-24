@@ -12,6 +12,7 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import android.widget.Toast
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -21,25 +22,26 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.ContentCopy
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Share
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
@@ -49,7 +51,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.zIndex
+import com.example.gallerycleaner.ui.components.AppCanvas
 import com.example.gallerycleaner.ui.components.ReliefButton
+import com.example.gallerycleaner.ui.components.ReliefIconButton
 import com.example.gallerycleaner.ui.components.reliefRecessed
 import com.example.gallerycleaner.ui.components.rememberReliefTokens
 import kotlinx.coroutines.Dispatchers
@@ -63,7 +68,7 @@ private const val TAG = "VideoInfo"
 /** Nama keluaran VideoProxy: `<judul>_1080p_<id>.mp4`, bisa diberi nomor urut oleh sistem. */
 private val CONVERTED_NAME = Regex("_1080p_\\d+( \\(\\d+\\))?\\.mp4$")
 
-private data class VideoMeta(
+internal data class VideoMeta(
     val resolution: String?,
     val duration: String?,
     val codec: String?,
@@ -72,35 +77,41 @@ private data class VideoMeta(
     val convertedCopy: Uri?
 )
 
+/** Dibaca sejak video dibuka, supaya halaman info langsung lengkap. [refreshKey] memicu baca ulang. */
 @Composable
-internal fun VideoInfoDialog(item: MediaItem, onDismiss: () -> Unit) {
+internal fun rememberVideoMeta(item: MediaItem, refreshKey: Uri = item.uri): VideoMeta? {
     val context = LocalContext.current.applicationContext
-    val converted = item.relativePath.trimEnd('/') == "Movies/Snaply" && CONVERTED_NAME.containsMatchIn(item.displayName)
-    val meta by produceState<VideoMeta?>(initialValue = null, item.uri) {
+    val meta by produceState<VideoMeta?>(initialValue = null, item.uri, refreshKey) {
         value = withContext(Dispatchers.IO) { readMeta(context, item.uri, item.sizeBytes) }
     }
-    val info = meta
+    return meta
+}
+
+/** Baru tampil setelah [info] lengkap, sehingga isinya tidak melompat. */
+@Composable
+internal fun VideoInfoDialog(item: MediaItem, info: VideoMeta?, onDismiss: () -> Unit) {
+    if (info == null) return
+    val converted = item.relativePath.trimEnd('/') == "Movies/Snaply" && CONVERTED_NAME.containsMatchIn(item.displayName)
     val stats = listOfNotNull(
         "Ukuran" to formatBytes(item.sizeBytes),
-        info?.resolution?.let { "Resolusi" to it },
-        info?.duration?.let { "Durasi" to it },
-        info?.codec?.let { "Codec" to it },
-        info?.frameRate?.let { "Frame rate" to it },
-        info?.bitrate?.let { "Bitrate" to it }
+        info.resolution?.let { "Resolusi" to it },
+        info.duration?.let { "Durasi" to it },
+        info.codec?.let { "Codec" to it },
+        info.frameRate?.let { "Frame rate" to it },
+        info.bitrate?.let { "Bitrate" to it }
     )
     val status = when {
-        info == null -> "Membaca metadata…"
         converted -> "Hasil konversi Snaply"
         info.convertedCopy != null -> "Asli, versi 1080p sudah ada"
         else -> "Berkas asli"
     }
-    MediaInfoSheet(item, status, stats, info?.convertedCopy.takeIf { !converted }, onDismiss)
+    MediaInfoSheet(item, status, stats, info.convertedCopy.takeIf { !converted }, onDismiss)
 }
 
 @Composable
 internal fun FileInfoDialog(item: MediaItem, onDismiss: () -> Unit) {
     if (item.mediaType == MediaType.VIDEO) {
-        VideoInfoDialog(item, onDismiss)
+        VideoInfoDialog(item, rememberVideoMeta(item), onDismiss)
         return
     }
     val pixels = item.width.toLong() * item.height
@@ -114,8 +125,10 @@ internal fun FileInfoDialog(item: MediaItem, onDismiss: () -> Unit) {
     MediaInfoSheet(item, "Foto", stats, null, onDismiss)
 }
 
-/** Lembar info bersama: ringkasan, tindakan, lalu rincian yang bisa disalin. */
-@OptIn(ExperimentalMaterial3Api::class)
+/**
+ * Halaman info bersama di jendela yang sama, menutupi seluruh layar: ringkasan,
+ * tindakan, lalu rincian yang bisa disalin.
+ */
 @Composable
 private fun MediaInfoSheet(
     item: MediaItem,
@@ -125,33 +138,34 @@ private fun MediaInfoSheet(
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
-    val tokens = rememberReliefTokens()
     val video = item.mediaType == MediaType.VIDEO
     val mime = if (video) "video/*" else "image/*"
     val date = remember(item.dateTakenMillis, item.dateModifiedMillis) {
         val millis = item.dateTakenMillis.takeIf { it > 0 } ?: item.dateModifiedMillis
         SimpleDateFormat("d MMM yyyy, HH:mm", Locale.forLanguageTag("id-ID")).format(Date(millis))
     }
-    ModalBottomSheet(
-        onDismissRequest = onDismiss,
-        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
-        containerColor = tokens.canvas,
-        contentColor = MaterialTheme.colorScheme.onBackground
-    ) {
+    BackHandler(onBack = onDismiss)
+    AppCanvas(Modifier.zIndex(1f).fillMaxSize()) {
         Column(
             modifier = Modifier
-                .fillMaxWidth()
+                .statusBarsPadding()
+                .navigationBarsPadding()
                 .verticalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
+                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
-            Column {
-                Text(item.displayName, style = MaterialTheme.typography.titleMedium)
-                Text(
-                    "$status, $date",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant
-                )
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                ReliefIconButton(onClick = onDismiss) {
+                    Icon(Icons.Filled.Close, contentDescription = "Tutup info")
+                }
+                Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                    Text(item.displayName, style = MaterialTheme.typography.titleMedium)
+                    Text(
+                        "$status, $date",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant
+                    )
+                }
             }
             stats.chunked(2).forEach { pair ->
                 Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
