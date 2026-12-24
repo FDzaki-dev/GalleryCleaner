@@ -21,6 +21,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.ViewModel
+import com.example.gallerycleaner.ui.components.AdaptiveRow
 import com.example.gallerycleaner.ui.components.GlassCard
 
 internal enum class HomeSection(val titleRes: Int) {
@@ -51,20 +52,17 @@ internal fun HomeHub(
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
         header()
-        Row(
-            modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-            horizontalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
+        AdaptiveRow(maxColumns = 2) {
             HubTile(
                 title = stringResource(HomeSection.QUICK_CLEAN.titleRes),
                 icon = rememberVectorPainter(Icons.Filled.Delete),
-                modifier = Modifier.weight(1f).fillMaxHeight(),
+                modifier = Modifier,
                 onClick = { onSelect(HomeSection.QUICK_CLEAN) }
             )
             HubTile(
                 title = stringResource(HomeSection.SCANS.titleRes),
                 icon = rememberVectorPainter(Icons.Filled.Search),
-                modifier = Modifier.weight(1f).fillMaxHeight(),
+                modifier = Modifier,
                 onClick = { onSelect(HomeSection.SCANS) }
             )
         }

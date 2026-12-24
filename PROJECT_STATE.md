@@ -37,8 +37,8 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch234, tema `SYNTHWAVE` (`SynthwaveTheme.kt` baru, `ReliefEngine.kt`, `ThemeScenery.kt`, `Engraving.kt`, `MaterialStyle.kt`, `Theme.kt`, `SettingsScreen.kt`, `SettingsStore.kt`, `strings.xml`); banyak berkas karena enum tema bertambah. Penyimpangan dari spesifikasi: Inter/JetBrains Mono tidak dibundel (fon bawaan), judul tidak dipaksa huruf besar, varian Terang diturunkan sendiri. Aksen #9E2A6B sebagai teks di kanvas gelap berkontras rendah.
-- **STATUS:** `NOT_VERIFIED`. Batch234 tidak dikompilasi. Batch233 terpasang (v1.0.344); log 24-12 15:19 tanpa FATAL, bagian kelancaran tidak ditemukan.
-- **BERIKUTNYA:** baca laporan CI Batch234. Di perangkat: tema Synthwave Gelap dan Terang, keterbacaan teks aksen, dissolve Batch233.
+- **FITUR/BUG:** Batch235, tangkapan layar 25-12: "Hapus 1 yang dipilih" terpecah per suku kata. `AdaptiveRow.kt` baru dipakai `SwipeScreenGrid`, `TrashScreen`, `OnboardingScreen`, `SwipeScreenControls`, `HomeScreenHub`, `SettingsScreen`, `VideoInfoDialog`; dialog ganti nama folder memakai `FlowRow`. Penjaga: `LayoutWrapGuardTest.kt`. Banyak berkas karena permintaan mencakup seluruh ubin.
+- **STATUS:** `NOT_VERIFIED`. Batch235 tidak dikompilasi, unit test belum dijalankan.
+- **BERIKUTNYA:** baca laporan CI Batch235 (termasuk unit test). Di perangkat pada skala fon 1.15 atau lebih, tema Synthwave: bilah aksi, Sampah, perkenalan, ubin Beranda, Pengaturan, info berkas.
 - **BUG TERBUKA:** `getFrameAtTime: videoFrame is a NULL pointer` (thumbnail video). Video tersendat (penyebab belum diketahui).
 - Riwayat titik lanjut: [arsip](docs/arsip/STATUS_RESUME_SD_BATCH229.md).

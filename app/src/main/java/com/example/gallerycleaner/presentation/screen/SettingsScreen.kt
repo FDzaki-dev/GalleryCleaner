@@ -3,6 +3,7 @@
 package com.example.gallerycleaner
 
 import android.widget.Toast
+import com.example.gallerycleaner.ui.components.AdaptiveRow
 import com.example.gallerycleaner.ui.components.ReliefIconButton
 import com.example.gallerycleaner.ui.components.ReliefSwitch
 import com.example.gallerycleaner.ui.components.ReliefChip
@@ -906,20 +907,12 @@ private fun SettingsMenu(onSelect: (SettingsSection) -> Unit, modifier: Modifier
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
-        SettingsSection.entries.chunked(2).forEach { pair ->
-            Row(
-                modifier = Modifier.fillMaxWidth().height(IntrinsicSize.Min),
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                pair.forEach { item ->
-                    GlassCard(
-                        modifier = Modifier.weight(1f).fillMaxHeight().heightIn(min = 112.dp),
-                        onClick = { onSelect(item) }
-                    ) {
-                        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                            Icon(item.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                            Text(stringResource(item.titleRes), style = MaterialTheme.typography.titleSmall)
-                        }
+        AdaptiveRow(maxColumns = 2) {
+            SettingsSection.entries.forEach { item ->
+                GlassCard(modifier = Modifier.heightIn(min = 112.dp), onClick = { onSelect(item) }) {
+                    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                        Icon(item.icon, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
+                        Text(stringResource(item.titleRes), style = MaterialTheme.typography.titleSmall)
                     }
                 }
             }

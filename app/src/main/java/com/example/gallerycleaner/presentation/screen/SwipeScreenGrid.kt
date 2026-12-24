@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.AdaptiveRow
 import com.example.gallerycleaner.ui.components.ReliefTextButton
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -165,17 +166,12 @@ internal fun GridSelectContent(
 
         if (selected.isNotEmpty()) {
             GlassCard(modifier = Modifier.fillMaxWidth(), contentPadding = 0.dp) {
-                Row(
-                    modifier = Modifier.fillMaxWidth().padding(16.dp),
-                    horizontalArrangement = Arrangement.Center
-                ) {
+                AdaptiveRow(Modifier.fillMaxWidth().padding(16.dp)) {
                     GlassButton(text = "Kompres ${selected.size}", onClick = onCompressSelected)
                     if (onOrganizeSelected != null) {
-                        Spacer(Modifier.width(12.dp))
                         GlassButton(text = "Pindahkan ${selected.size}", onClick = onOrganizeSelected)
                     }
-                    Spacer(Modifier.width(12.dp))
-                    DangerButton(text = "Hapus ${selected.size} yang dipilih", onClick = onDeleteSelected)
+                    DangerButton(text = "Hapus ${selected.size}", onClick = onDeleteSelected)
                 }
             }
         }

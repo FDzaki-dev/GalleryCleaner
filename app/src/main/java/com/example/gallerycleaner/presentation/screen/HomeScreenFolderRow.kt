@@ -1,5 +1,7 @@
 package com.example.gallerycleaner
 
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import com.example.gallerycleaner.ui.components.ReliefTextField
 import com.example.gallerycleaner.ui.components.ReliefDialog
 import com.example.gallerycleaner.ui.components.ReliefTextButton
@@ -199,6 +201,7 @@ private fun folderSummaryText(folders: List<String>): String =
         "${folders.take(2).joinToString(", ")} +${folders.size - 2} lainnya"
     }
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 internal fun RenameFolderDialog(
     currentName: String,
@@ -237,7 +240,7 @@ internal fun RenameFolderDialog(
             ) { Text("Simpan") }
         },
         dismissButton = {
-            Row {
+            FlowRow {
                 if (hasCustomLabel) {
                     ReliefTextButton(onClick = onResetToOriginal) { Text("Setel ulang") }
                 }

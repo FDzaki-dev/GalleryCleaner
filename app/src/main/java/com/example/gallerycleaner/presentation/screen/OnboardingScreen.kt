@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.AdaptiveRow
 import com.example.gallerycleaner.ui.components.ReliefTextButton
 import androidx.annotation.StringRes
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -104,11 +105,7 @@ fun OnboardingScreen(onDone: () -> Unit) {
             Column(modifier = Modifier.fillMaxWidth().padding(24.dp)) {
                 PageIndicator(pagerState = pagerState, pageCount = ONBOARDING_PAGES.size)
                 Spacer(Modifier.height(20.dp))
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
+                AdaptiveRow(Modifier.fillMaxWidth()) {
                     ReliefTextButton(onClick = onDone) {
                         Text(
                             stringResource(R.string.onboarding_skip),

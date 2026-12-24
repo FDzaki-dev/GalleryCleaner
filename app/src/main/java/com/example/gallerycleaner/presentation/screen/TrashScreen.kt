@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.AdaptiveRow
 import com.example.gallerycleaner.ui.components.ReliefIconButton
 import com.example.gallerycleaner.ui.components.ReliefDialog
 import com.example.gallerycleaner.ui.components.ReliefTextButton
@@ -138,18 +139,13 @@ fun TrashScreen(
                     modifier = Modifier.fillMaxWidth(),
                     contentPadding = 0.dp
                 ) {
-                    Row(
-                        modifier = Modifier.fillMaxWidth().padding(16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
+                    AdaptiveRow(Modifier.fillMaxWidth().padding(16.dp)) {
                         GlassButton(
                             text = stringResource(R.string.trash_restore_button),
-                            modifier = Modifier.weight(1f),
                             onClick = { onRestore(selected.toList()); selected.clear() }
                         )
                         DangerButton(
                             text = stringResource(R.string.trash_delete_permanently_button),
-                            modifier = Modifier.weight(1f),
                             onClick = { onDeletePermanently(selected.toList()) }
                         )
                     }

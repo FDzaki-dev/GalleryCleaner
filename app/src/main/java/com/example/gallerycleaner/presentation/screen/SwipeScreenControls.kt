@@ -1,5 +1,6 @@
 package com.example.gallerycleaner
 
+import com.example.gallerycleaner.ui.components.AdaptiveRow
 import com.example.gallerycleaner.ui.components.ReliefDialog
 import com.example.gallerycleaner.ui.components.ReliefTextButton
 import com.example.gallerycleaner.ui.components.ReliefRadio
@@ -299,7 +300,7 @@ internal fun OrganizeFolderDialog(
                                             MaterialTheme.colorScheme.onSurface
                                         }
                                     )
-                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                                    AdaptiveRow(gap = 4.dp) {
                                         ReliefTextButton(onClick = { onTogglePinned(folder) }) {
                                             Text(if (isPinned) "Lepas sematan" else "Sematkan ke atas")
                                         }

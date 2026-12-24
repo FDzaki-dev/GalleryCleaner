@@ -16,10 +16,8 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
@@ -51,6 +49,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.example.gallerycleaner.ui.components.AdaptiveRow
 import com.example.gallerycleaner.ui.components.DissolveModal
 import com.example.gallerycleaner.ui.components.AppCanvas
 import com.example.gallerycleaner.ui.components.ReliefButton
@@ -167,19 +166,16 @@ private fun MediaInfoSheet(
                         )
                     }
                 }
-                stats.chunked(2).forEach { pair ->
-                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        pair.forEach { (label, value) -> StatTile(label, value, Modifier.weight(1f).fillMaxHeight()) }
-                        if (pair.size == 1) Spacer(Modifier.weight(1f))
-                    }
+                AdaptiveRow(gap = 10.dp, maxColumns = 2) {
+                    stats.forEach { (label, value) -> StatTile(label, value, Modifier) }
                 }
                 if (convertedCopy != null) {
                     SheetAction("Putar versi 1080p", Icons.Filled.PlayArrow, Modifier.fillMaxWidth()) {
                         open(context, viewIntent(Intent.ACTION_VIEW, convertedCopy, mime))
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SheetAction("Bagikan", Icons.Filled.Share, Modifier.weight(1f)) {
+                AdaptiveRow(gap = 10.dp, maxColumns = 2) {
+                    SheetAction("Bagikan", Icons.Filled.Share, Modifier) {
                         val send = Intent(Intent.ACTION_SEND)
                             .setType(mime)
                             .putExtra(Intent.EXTRA_STREAM, item.uri)
@@ -187,15 +183,13 @@ private fun MediaInfoSheet(
                         send.clipData = ClipData.newRawUri(item.displayName, item.uri)
                         open(context, send)
                     }
-                    SheetAction("Buka dengan", Icons.AutoMirrored.Filled.OpenInNew, Modifier.weight(1f)) {
+                    SheetAction("Buka dengan", Icons.AutoMirrored.Filled.OpenInNew, Modifier) {
                         open(context, viewIntent(Intent.ACTION_VIEW, item.uri, mime))
                     }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    SheetAction("Edit", Icons.Filled.Edit, Modifier.weight(1f)) {
+                    SheetAction("Edit", Icons.Filled.Edit, Modifier) {
                         open(context, viewIntent(Intent.ACTION_EDIT, item.uri, mime))
                     }
-                    SheetAction("Salin info", Icons.Filled.ContentCopy, Modifier.weight(1f)) {
+                    SheetAction("Salin info", Icons.Filled.ContentCopy, Modifier) {
                         val lines = listOf("Nama" to item.displayName) + stats +
                             listOf("Tanggal" to date, "Lokasi" to item.relativePath)
                         copy(context, lines.joinToString("\n") { "${it.first}: ${it.second}" })

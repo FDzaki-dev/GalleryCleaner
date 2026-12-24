@@ -3,6 +3,15 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch235 — 2026-12-25 · Tombol dan ubin tidak lagi terperas</b></summary>
+
+- Bilah aksi (Kompres, Pindahkan, Hapus), Sampah, perkenalan, ubin Beranda, Pengaturan, dan info berkas turun baris sebelum ada kata terbelah.
+- Label "Hapus N yang dipilih" menjadi "Hapus N".
+- Unit test baru menolak `Row` berisi beberapa tombol teks.
+
+</details>
+
+<details>
 <summary><b>Batch234 — 2026-12-24 · Tema Synthwave Noir</b></summary>
 
 - Tema baru Synthwave Noir di Pengaturan: warna, sudut 2dp, ekstrusi tiga lapis, latar matahari terbelah dan kisi, ukiran kartu, judul renggang dan data monospace.
