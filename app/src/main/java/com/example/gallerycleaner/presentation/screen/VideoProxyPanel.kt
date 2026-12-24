@@ -1,6 +1,17 @@
 package com.example.gallerycleaner
 
 import android.net.Uri
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.material3.MaterialTheme
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -12,7 +23,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -24,18 +34,14 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 
-private const val PROGRESS_REFRESH_MS = 500L
-
 /**
- * Tawaran dan kemajuan salinan 1080p di atas pemutar. Salinan yang sudah ada
- * langsung dipakai. Menutup layar ini membatalkan ekspor.
+ * Tawaran dan kemajuan salinan 1080p di atas pemutar. Ekspor berjalan di
+ * [VideoProxyService], jadi layar ini boleh ditutup.
  */
 @Composable
 internal fun VideoProxyPanel(
@@ -46,89 +52,93 @@ internal fun VideoProxyPanel(
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current.applicationContext
-    val view = LocalView.current
     val ready by rememberUpdatedState(onReady)
     val converting by rememberUpdatedState(onConverting)
     var source by remember(sourceUri) { mutableStateOf<VideoProxy.Source?>(null) }
-    var running by remember(sourceUri) { mutableStateOf(false) }
-    var export by remember(sourceUri) { mutableStateOf<VideoProxy.Export?>(null) }
-    var percent by remember(sourceUri) { mutableStateOf<Int?>(null) }
-    var message by remember(sourceUri) { mutableStateOf<String?>(null) }
-    var done by remember(sourceUri) { mutableStateOf(false) }
+    val job by ProxyJob.state.collectAsStateWithLifecycle()
+    val running = (job as? ProxyState.Running)?.takeIf { it.source == sourceUri }
+    val result = (job as? ProxyState.Done)?.takeIf { it.source == sourceUri }?.result
+    val failure = (job as? ProxyState.Failed)?.takeIf { it.source == sourceUri }?.message
+    val busyElsewhere = job is ProxyState.Running && running == null
 
-    fun stop() {
-        running = false
-        converting(false)
+    // Izin notifikasi hanya untuk menampilkan progres; ditolak pun ekspor tetap jalan.
+    val askNotification = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+        source?.let { ProxyJob.start(context, sourceUri, it) }
+    }
+
+    fun begin() {
+        val info = source ?: return
+        val needsAsk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) !=
+            PackageManager.PERMISSION_GRANTED
+        if (needsAsk) {
+            askNotification.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            ProxyJob.start(context, sourceUri, info)
+        }
     }
 
     LaunchedEffect(sourceUri) {
-        val info = withContext(Dispatchers.IO) { VideoProxy.inspect(context, sourceUri) }
-        source = info
-        if (info != null && info.ready) {
-            done = true
-            ready(Uri.fromFile(info.target))
-        }
+        source = withContext(Dispatchers.IO) { VideoProxy.inspect(context, sourceUri) }
+    }
+    LaunchedEffect(sourceUri, running != null) { converting(running != null) }
+    LaunchedEffect(sourceUri, result, source?.ready) {
+        val info = source
+        val copy = result ?: info?.takeIf { it.ready }?.let { Uri.fromFile(it.target) }
+        if (copy != null) ready(copy)
     }
 
-    if (running) {
-        DisposableEffect(sourceUri) {
-            view.keepScreenOn = true
-            percent = null
-            val info = source
-            val problem = info?.let { VideoProxy.prepare(it) }
-            if (info == null || problem != null) {
-                message = problem
-                stop()
-            } else {
-                export = VideoProxy.export(
-                    context = context,
-                    uri = sourceUri,
-                    source = info,
-                    onDone = {
-                        done = true
-                        ready(it)
-                        stop()
-                    },
-                    onFailed = {
-                        message = it
-                        stop()
-                    }
-                )
-            }
-            onDispose {
-                view.keepScreenOn = false
-                export?.cancel()
-                export = null
-            }
-        }
-        LaunchedEffect(export) {
-            while (export != null) {
-                percent = export?.percent()
-                delay(PROGRESS_REFRESH_MS)
-            }
-        }
-    }
+    val done = result != null || source?.ready == true
 
     Column(
         modifier = modifier.padding(horizontal = 24.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
-        if (running) {
-            val done99 = (percent ?: 0) >= 99
-            ProxyText(
-                if (done99) "Menyelesaikan salinan…" else "Membuat salinan 1080p… ${percent?.let { "$it%" }.orEmpty()}"
+        if (running != null) {
+            val percent = running.percent
+            ProxyTitle(
+                when {
+                    percent == null -> "Menyiapkan salinan 1080p…"
+                    percent >= 99 -> "Menyelesaikan salinan…"
+                    else -> "Membuat salinan 1080p · $percent%"
+                }
             )
-            ProxyText("Biarkan layar ini terbuka. Video panjang butuh beberapa menit.")
-            ProxyButton("Batal") { stop() }
+            ProxyBar((percent ?: 0) / 100f)
+            ProxyText("Boleh ditinggal. Progres ada di notifikasi.")
+            ProxyButton("Batal") { ProxyJob.cancel(context) }
         } else if (offerVisible && !done && source?.needsCopy == true) {
-            message?.let { ProxyText(it) }
-            ProxyButton("Buat salinan 1080p") {
-                message = null
-                running = true
-                converting(true)
+            failure?.let { ProxyText(it) }
+            if (busyElsewhere) {
+                ProxyText("Salinan video lain sedang dibuat.")
+            } else {
+                ProxyButton("Buat salinan 1080p", ::begin)
+                ProxyText("Berjalan di latar belakang")
             }
         }
+    }
+}
+
+@Composable
+private fun ProxyTitle(text: String) {
+    Text(text, color = Color.White, textAlign = TextAlign.Center, style = MaterialTheme.typography.titleMedium)
+}
+
+@Composable
+private fun ProxyBar(fraction: Float) {
+    Box(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(8.dp)
+            .clip(RoundedCornerShape(4.dp))
+            .background(Color.White.copy(alpha = 0.25f))
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth(fraction.coerceIn(0f, 1f))
+                .fillMaxHeight()
+                .background(Color.White)
+        )
     }
 }
 

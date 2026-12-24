@@ -11,7 +11,6 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.Clock
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.effect.FrameDropEffect
 import androidx.media3.effect.Presentation
 import androidx.media3.effect.RgbMatrix
 import androidx.media3.transformer.Composition
@@ -35,7 +34,6 @@ private const val SPARE_BYTES = 500 * MB
 private const val VIDEO_BITRATE = 8_000_000
 private const val AUDIO_BYTES_PER_SECOND = 32_000L
 private const val SHORT_SIDE = 1080
-private const val TARGET_FPS = 30f
 private val IDENTITY = floatArrayOf(1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f, 0f, 0f, 0f, 0f, 1f)
 
 /**
@@ -88,7 +86,7 @@ object VideoProxy {
     /** Panggil dari Dispatchers.IO. Null bila berkas tidak terbaca. */
     fun inspect(context: Context, uri: Uri): Source? = runCatching {
         val size = context.contentResolver.openFileDescriptor(uri, "r")?.use { it.statSize } ?: 0L
-        val target = File(File(context.cacheDir, DIR), "${uri.lastPathSegment}_${size}_30fps.mp4")
+        val target = File(File(context.cacheDir, DIR), "${uri.lastPathSegment}_${size}.mp4")
         val retriever = MediaMetadataRetriever()
         try {
             retriever.setDataSource(context, uri)
@@ -194,11 +192,7 @@ object VideoProxy {
             IDENTITY
         }
         val item = EditedMediaItem.Builder(Media3MediaItem.fromUri(uri))
-            .setEffects(Effects(emptyList<AudioProcessor>(), listOf(
-                FrameDropEffect.createDefaultFrameDropEffect(TARGET_FPS),
-                Presentation.createForHeight(targetHeight),
-                meter
-            )))
+            .setEffects(Effects(emptyList<AudioProcessor>(), listOf(Presentation.createForHeight(targetHeight), meter)))
             .build()
         val export = Export(transformer, part, processedUs, source.durationMs * 1_000)
         handle = export

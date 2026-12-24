@@ -3,6 +3,21 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch225 — 2026-12-24 · Salinan 1080p di latar belakang</b></summary>
+
+- Salinan tetap dibuat walau layar video ditutup atau HP dikunci.
+- Notifikasi menampilkan progres dan tombol Batal; panel diberi judul dan bilah progres.
+
+</details>
+
+<details>
+<summary><b>Batch224 — 2026-12-24 · Salinan 1080p kembali 60 fps</b></summary>
+
+- Mode 30 fps dicabut karena hampir tidak lebih cepat. Durasi pembuatan tetap tercatat di laporan log.
+
+</details>
+
+<details>
 <summary><b>Batch223 — 2026-12-24 · Percobaan salinan 30 fps</b></summary>
 
 - Salinan 1080p dibuat 30 fps; durasi pembuatannya tercatat di laporan log.
