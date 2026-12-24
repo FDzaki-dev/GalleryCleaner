@@ -330,6 +330,9 @@ internal fun FullscreenViewer(item: MediaItem, onDismiss: () -> Unit) {
             // ALL video-player nav (this row + VideoControlBar, which
             // already reused this same state before this batch) must fade
             // out on idle, not just the bottom control bar.
+            // Di luar AnimatedVisibility: dialog tidak boleh ikut hilang saat kontrol memudar.
+            var showVideoInfo by rememberSaveable(item.uri) { mutableStateOf(false) }
+            if (showVideoInfo) VideoInfoDialog(item = item, onDismiss = { showVideoInfo = false })
             AnimatedVisibility(
                 visible = controlsVisible,
                 enter = fadeIn(animationSpec = tween(200)),
@@ -365,7 +368,6 @@ internal fun FullscreenViewer(item: MediaItem, onDismiss: () -> Unit) {
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     )
                     Spacer(modifier = Modifier.width(4.dp))
-                    var showVideoInfo by rememberSaveable(item.uri) { mutableStateOf(false) }
                     Box(
                         modifier = Modifier.size(48.dp).clip(CircleShape).clickable { showVideoInfo = true },
                         contentAlignment = Alignment.Center
@@ -380,7 +382,6 @@ internal fun FullscreenViewer(item: MediaItem, onDismiss: () -> Unit) {
                                 .padding(6.dp)
                         )
                     }
-                    if (showVideoInfo) VideoInfoDialog(item = item, onDismiss = { showVideoInfo = false })
                 }
             }
         } else {
