@@ -2,8 +2,6 @@ package com.example.gallerycleaner
 
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.filled.Info
-import com.example.gallerycleaner.ui.components.ReliefDialog
-import com.example.gallerycleaner.ui.components.ReliefTextButton
 import com.example.gallerycleaner.ui.components.ReliefIconButton
 import com.example.gallerycleaner.ui.components.ReliefSlider
 import com.example.gallerycleaner.ui.components.ReliefSpinner
@@ -57,8 +55,6 @@ import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import java.text.SimpleDateFormat
-import java.util.Date
 import java.util.Locale
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
@@ -1353,42 +1349,3 @@ private fun formatPlaybackTime(ms: Long): String {
     val seconds = totalSeconds % 60
     return String.format(Locale.getDefault(), "%d:%02d", minutes, seconds)
 }
-
-@Composable
-internal fun FileInfoDialog(item: MediaItem, onDismiss: () -> Unit) {
-    val dateFormat = remember { SimpleDateFormat("d MMM yyyy, HH:mm", Locale.forLanguageTag("id-ID")) }
-    ReliefDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Info Berkas") },
-        text = {
-            Column {
-                FileInfoRow("Nama", item.displayName)
-                FileInfoRow("Album", item.bucketName)
-                FileInfoRow("Tanggal diambil", dateFormat.format(Date(item.dateTakenMillis)))
-                FileInfoRow("Ukuran", formatBytes(item.sizeBytes))
-                if (item.width > 0 && item.height > 0) {
-                    FileInfoRow("Dimensi", "${item.width} × ${item.height}")
-                }
-                FileInfoRow("Lokasi", item.relativePath)
-            }
-        },
-        confirmButton = {
-            ReliefTextButton(onClick = onDismiss) { Text("Oke") }
-        }
-    )
-}
-
-@Composable
-internal fun FileInfoRow(label: String, value: String) {
-    Row(modifier = Modifier.padding(vertical = 3.dp)) {
-        Text(
-            label,
-            modifier = Modifier.width(112.dp).padding(end = 8.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))
-    }
-}
-
-

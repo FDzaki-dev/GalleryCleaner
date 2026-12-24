@@ -89,7 +89,10 @@ enum class MaterialStyle {
     PAINTED,
 
     /** Old Money Burgundy: relief dengan bingkai emas ganda. */
-    HERITAGE
+    HERITAGE,
+
+    /** Nocturnal Mangrove: kartu datar berbingkai gradasi di atas latar laut statis. */
+    MANGROVE
 }
 
 /** [AppTheme] → [MaterialStyle]. Signature keeps the original glass
@@ -108,6 +111,7 @@ fun materialStyleFor(appTheme: AppTheme): MaterialStyle = when (appTheme) {
     AppTheme.INDIGO_NOIR -> MaterialStyle.CUPERTINO
     AppTheme.SAGE_WASH -> MaterialStyle.PAINTED
     AppTheme.BURGUNDY -> MaterialStyle.HERITAGE
+    AppTheme.MANGROVE -> MaterialStyle.MANGROVE
 }
 
 /** Defaults to GLASS so any Composable that reads this without a provider

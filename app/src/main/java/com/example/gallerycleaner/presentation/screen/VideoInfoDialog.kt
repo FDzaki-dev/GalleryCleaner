@@ -1,24 +1,61 @@
 package com.example.gallerycleaner
 
+import android.content.ActivityNotFoundException
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.content.Context
+import android.content.Intent
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.net.Uri
+import android.os.Build
 import android.util.Log
+import android.widget.Toast
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.IntrinsicSize
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.OpenInNew
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Share
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Icon
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.Text
+import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
-import com.example.gallerycleaner.ui.components.ReliefDialog
-import com.example.gallerycleaner.ui.components.ReliefTextButton
+import androidx.compose.ui.unit.dp
+import com.example.gallerycleaner.ui.components.ReliefButton
+import com.example.gallerycleaner.ui.components.reliefRecessed
+import com.example.gallerycleaner.ui.components.rememberReliefTokens
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import java.text.SimpleDateFormat
+import java.util.Date
 import java.util.Locale
 
 private const val TAG = "VideoInfo"
@@ -32,7 +69,7 @@ private data class VideoMeta(
     val codec: String?,
     val frameRate: String?,
     val bitrate: String?,
-    val hasConvertedCopy: Boolean
+    val convertedCopy: Uri?
 )
 
 @Composable
@@ -42,35 +79,175 @@ internal fun VideoInfoDialog(item: MediaItem, onDismiss: () -> Unit) {
     val meta by produceState<VideoMeta?>(initialValue = null, item.uri) {
         value = withContext(Dispatchers.IO) { readMeta(context, item.uri, item.sizeBytes) }
     }
-    ReliefDialog(
-        onDismissRequest = onDismiss,
-        title = { Text("Info Video") },
-        text = {
-            Column(modifier = Modifier.verticalScroll(rememberScrollState())) {
-                val info = meta
-                FileInfoRow(
-                    "Status",
-                    when {
-                        converted -> "Hasil konversi Snaply"
-                        info?.hasConvertedCopy == true -> "Asli (versi 1080p sudah ada)"
-                        else -> "Bukan hasil konversi Snaply"
-                    }
-                )
-                if (info == null) Text("Membaca metadata…")
-                info?.resolution?.let { FileInfoRow("Resolusi", it) }
-                info?.codec?.let { FileInfoRow("Codec", it) }
-                info?.frameRate?.let { FileInfoRow("Frame rate", it) }
-                info?.bitrate?.let { FileInfoRow("Bitrate", it) }
-                info?.duration?.let { FileInfoRow("Durasi", it) }
-                FileInfoRow("Ukuran", formatBytes(item.sizeBytes))
-                FileInfoRow("Nama", item.displayName)
-                FileInfoRow("Lokasi", item.relativePath)
-            }
-        },
-        confirmButton = {
-            ReliefTextButton(onClick = onDismiss) { Text("Oke") }
-        }
+    val info = meta
+    val stats = listOfNotNull(
+        "Ukuran" to formatBytes(item.sizeBytes),
+        info?.resolution?.let { "Resolusi" to it },
+        info?.duration?.let { "Durasi" to it },
+        info?.codec?.let { "Codec" to it },
+        info?.frameRate?.let { "Frame rate" to it },
+        info?.bitrate?.let { "Bitrate" to it }
     )
+    val status = when {
+        info == null -> "Membaca metadata…"
+        converted -> "Hasil konversi Snaply"
+        info.convertedCopy != null -> "Asli, versi 1080p sudah ada"
+        else -> "Berkas asli"
+    }
+    MediaInfoSheet(item, status, stats, info?.convertedCopy.takeIf { !converted }, onDismiss)
+}
+
+@Composable
+internal fun FileInfoDialog(item: MediaItem, onDismiss: () -> Unit) {
+    if (item.mediaType == MediaType.VIDEO) {
+        VideoInfoDialog(item, onDismiss)
+        return
+    }
+    val pixels = item.width.toLong() * item.height
+    val format = item.displayName.substringAfterLast('.', "").uppercase(Locale.US)
+    val stats = listOfNotNull(
+        "Ukuran" to formatBytes(item.sizeBytes),
+        if (pixels > 0) "Dimensi" to "${item.width} × ${item.height}" else null,
+        if (pixels > 0) "Megapiksel" to String.format(Locale.US, "%.1f MP", pixels / 1_000_000.0) else null,
+        if (format.isNotEmpty()) "Format" to format else null
+    )
+    MediaInfoSheet(item, "Foto", stats, null, onDismiss)
+}
+
+/** Lembar info bersama: ringkasan, tindakan, lalu rincian yang bisa disalin. */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun MediaInfoSheet(
+    item: MediaItem,
+    status: String,
+    stats: List<Pair<String, String>>,
+    convertedCopy: Uri?,
+    onDismiss: () -> Unit
+) {
+    val context = LocalContext.current
+    val tokens = rememberReliefTokens()
+    val video = item.mediaType == MediaType.VIDEO
+    val mime = if (video) "video/*" else "image/*"
+    val date = remember(item.dateTakenMillis, item.dateModifiedMillis) {
+        val millis = item.dateTakenMillis.takeIf { it > 0 } ?: item.dateModifiedMillis
+        SimpleDateFormat("d MMM yyyy, HH:mm", Locale.forLanguageTag("id-ID")).format(Date(millis))
+    }
+    ModalBottomSheet(
+        onDismissRequest = onDismiss,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
+        containerColor = tokens.canvas,
+        contentColor = MaterialTheme.colorScheme.onBackground
+    ) {
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .verticalScroll(rememberScrollState())
+                .padding(start = 20.dp, end = 20.dp, bottom = 24.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            Column {
+                Text(item.displayName, style = MaterialTheme.typography.titleMedium)
+                Text(
+                    "$status, $date",
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            stats.chunked(2).forEach { pair ->
+                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    pair.forEach { (label, value) -> StatTile(label, value, Modifier.weight(1f).fillMaxHeight()) }
+                    if (pair.size == 1) Spacer(Modifier.weight(1f))
+                }
+            }
+            if (convertedCopy != null) {
+                SheetAction("Putar versi 1080p", Icons.Filled.PlayArrow, Modifier.fillMaxWidth()) {
+                    open(context, viewIntent(Intent.ACTION_VIEW, convertedCopy, mime))
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SheetAction("Bagikan", Icons.Filled.Share, Modifier.weight(1f)) {
+                    val send = Intent(Intent.ACTION_SEND)
+                        .setType(mime)
+                        .putExtra(Intent.EXTRA_STREAM, item.uri)
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                    send.clipData = ClipData.newRawUri(item.displayName, item.uri)
+                    open(context, send)
+                }
+                SheetAction("Buka dengan", Icons.AutoMirrored.Filled.OpenInNew, Modifier.weight(1f)) {
+                    open(context, viewIntent(Intent.ACTION_VIEW, item.uri, mime))
+                }
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                SheetAction("Edit", Icons.Filled.Edit, Modifier.weight(1f)) {
+                    open(context, viewIntent(Intent.ACTION_EDIT, item.uri, mime))
+                }
+                SheetAction("Salin info", Icons.Filled.ContentCopy, Modifier.weight(1f)) {
+                    val lines = listOf("Nama" to item.displayName) + stats +
+                        listOf("Tanggal" to date, "Lokasi" to item.relativePath)
+                    copy(context, lines.joinToString("\n") { "${it.first}: ${it.second}" })
+                }
+            }
+            CopyRow("Nama", item.displayName) { copy(context, item.displayName) }
+            CopyRow("Album", item.bucketName) { copy(context, item.bucketName) }
+            CopyRow("Lokasi", item.relativePath) { copy(context, item.relativePath) }
+        }
+    }
+}
+
+@Composable
+private fun StatTile(label: String, value: String, modifier: Modifier) {
+    val tokens = rememberReliefTokens()
+    Column(modifier.reliefRecessed(tokens.chip, tokens, inset = 2).padding(12.dp)) {
+        Text(value, style = MaterialTheme.typography.titleMedium)
+        Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+    }
+}
+
+@Composable
+private fun SheetAction(label: String, icon: ImageVector, modifier: Modifier, onClick: () -> Unit) {
+    ReliefButton(onClick = onClick, modifier = modifier.heightIn(min = 48.dp)) {
+        Icon(icon, contentDescription = null, modifier = Modifier.size(20.dp))
+        Spacer(Modifier.width(8.dp))
+        Text(label)
+    }
+}
+
+@Composable
+private fun CopyRow(label: String, value: String, onCopy: () -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .clickable(remember { MutableInteractionSource() }, indication = null, onClick = onCopy),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Column(Modifier.weight(1f).padding(end = 12.dp)) {
+            Text(label, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.bodyMedium)
+        }
+        Icon(Icons.Filled.ContentCopy, contentDescription = "Salin $label", modifier = Modifier.size(20.dp))
+    }
+}
+
+private fun viewIntent(action: String, uri: Uri, mime: String): Intent = Intent(action)
+    .setDataAndType(uri, mime)
+    .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+
+private fun open(context: Context, intent: Intent) {
+    try {
+        context.startActivity(Intent.createChooser(intent, null))
+    } catch (e: ActivityNotFoundException) {
+        Log.w(TAG, "Tidak ada aplikasi untuk ${intent.action}", e)
+        Toast.makeText(context, "Tidak ada aplikasi yang bisa membukanya", Toast.LENGTH_SHORT).show()
+    }
+}
+
+private fun copy(context: Context, text: String) {
+    context.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText("Snaply", text))
+    // Android 13+ sudah menampilkan konfirmasinya sendiri.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
+        Toast.makeText(context, "Disalin", Toast.LENGTH_SHORT).show()
+    }
 }
 
 /** Jangan di utas utama. Nilai yang tidak terbaca dibiarkan null. */
@@ -120,6 +297,6 @@ private fun readMeta(context: Context, uri: Uri, sizeBytes: Long): VideoMeta {
         } else {
             null
         },
-        hasConvertedCopy = VideoProxy.inspect(context, uri)?.existing != null
+        convertedCopy = VideoProxy.inspect(context, uri)?.existing
     )
 }

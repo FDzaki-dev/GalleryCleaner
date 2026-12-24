@@ -240,14 +240,10 @@ private fun saveToGallery(context: Context, file: File, name: String, cancelled:
     var complete = false
     try {
         checkNotNull(resolver.openOutputStream(target)) { "Galeri tidak bisa ditulis" }.use { out ->
-            file.inputStream().use { input ->
-                val buffer = ByteArray(COPY_BUFFER_BYTES)
-                var count = input.read(buffer)
-                while (count >= 0) {
-                    check(!cancelled.get()) { "Dibatalkan" }
-                    out.write(buffer, 0, count)
-                    count = input.read(buffer)
-                }
+            // forEachBlock mengelola stream masukan sendiri.
+            file.forEachBlock(COPY_BUFFER_BYTES) { buffer, count ->
+                check(!cancelled.get()) { "Dibatalkan" }
+                out.write(buffer, 0, count)
             }
         }
         val published = ContentValues().apply { put(MediaStore.MediaColumns.IS_PENDING, 0) }

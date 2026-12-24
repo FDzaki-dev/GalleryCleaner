@@ -7,8 +7,6 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.foundation.background
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -41,7 +39,7 @@ fun iosTransition(forward: Boolean, depth: Int): ContentTransform {
 /** Halaman buram dengan lapisan gambar sendiri, agar geser tidak tembus dan tidak menggambar ulang. */
 @Composable
 fun IosPage(content: @Composable () -> Unit) {
-    Box(Modifier.fillMaxSize().graphicsLayer {}.background(rememberReliefTokens().canvas)) {
+    AppCanvas(Modifier.fillMaxSize().graphicsLayer {}) {
         content()
     }
 }

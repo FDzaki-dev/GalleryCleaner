@@ -12,6 +12,7 @@ import com.example.gallerycleaner.ui.components.IosPage
 import com.example.gallerycleaner.ui.components.iosTransition
 import androidx.compose.animation.AnimatedContent
 import com.example.gallerycleaner.ui.theme.Burgundy
+import com.example.gallerycleaner.ui.theme.Mangrove
 import com.example.gallerycleaner.ui.theme.materialStyleFor
 import com.example.gallerycleaner.ui.components.withAccent
 import com.example.gallerycleaner.ui.components.extrudedShadow
@@ -939,6 +940,13 @@ private class ThemeStyle(
 )
 
 private val THEME_STYLES = listOf(
+    ThemeStyle(
+        appTheme = AppTheme.MANGROVE,
+        labelRes = R.string.settings_theme_mangrove_label,
+        descriptionRes = R.string.settings_theme_mangrove_desc,
+        swatchKeep = Mangrove.BiolumeTeal,
+        swatchDelete = Mangrove.CoralWarning
+    ),
     ThemeStyle(
         appTheme = AppTheme.BURGUNDY,
         labelRes = R.string.settings_theme_burgundy_label,

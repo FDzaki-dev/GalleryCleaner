@@ -19,6 +19,7 @@ import android.os.PowerManager
 import android.util.Log
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
+import java.util.concurrent.atomic.AtomicReference
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -42,7 +43,7 @@ sealed interface ProxyState {
 object ProxyJob {
     private val mutable = MutableStateFlow<ProxyState>(ProxyState.Idle)
     val state: StateFlow<ProxyState> = mutable.asStateFlow()
-    internal var request: Pair<Uri, VideoProxy.Source>? = null
+    internal val request = AtomicReference<Pair<Uri, VideoProxy.Source>?>()
 
     internal fun publish(next: ProxyState) {
         mutable.value = next
@@ -50,13 +51,13 @@ object ProxyJob {
 
     fun start(context: Context, uri: Uri, source: VideoProxy.Source) {
         if (mutable.value is ProxyState.Running) return
-        request = uri to source
+        request.set(uri to source)
         publish(ProxyState.Running(uri, null))
         runCatching {
             ContextCompat.startForegroundService(context, Intent(context, VideoProxyService::class.java))
         }.onFailure {
             Log.w(TAG, "Layanan ekspor tidak bisa dimulai", it)
-            request = null
+            request.set(null)
             publish(ProxyState.Failed(uri, "Ekspor tidak bisa dimulai"))
         }
     }
@@ -99,8 +100,7 @@ class VideoProxyService : Service() {
             abort(ProxyState.Idle)
             return START_NOT_STICKY
         }
-        val request = ProxyJob.request
-        ProxyJob.request = null
+        val request = ProxyJob.request.getAndSet(null)
         if (!enterForeground()) {
             abort(request?.let { ProxyState.Failed(it.first, "Ekspor tidak bisa dimulai") } ?: ProxyState.Idle)
         } else if (request != null && export == null) {
@@ -119,7 +119,7 @@ class VideoProxyService : Service() {
     override fun onDestroy() {
         release()
         // Sistem menghentikan layanan saat ekspor belum selesai.
-        if (ProxyJob.state.value is ProxyState.Running && ProxyJob.request == null) ProxyJob.publish(ProxyState.Idle)
+        if (ProxyJob.state.value is ProxyState.Running && ProxyJob.request.get() == null) ProxyJob.publish(ProxyState.Idle)
         super.onDestroy()
     }
 

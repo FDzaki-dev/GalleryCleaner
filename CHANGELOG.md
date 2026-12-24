@@ -3,6 +3,15 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch230 — 2026-12-24 · Lembar info berkas dan tema Nocturnal Mangrove</b></summary>
+
+- Info foto/video jadi lembar bawah: ringkasan dua kolom, Bagikan, Buka dengan, Edit, Salin, dan Putar versi 1080p bila ada.
+- Tema baru Nocturnal Mangrove di Pengaturan; pilihan tema tersimpan tidak berubah.
+- Perbaikan 4 temuan SpotBugs.
+
+</details>
+
+<details>
 <summary><b>Batch229 — 2026-12-24 · Info video tidak hilang sendiri</b></summary>
 
 - Dialog info video tetap terbuka saat kontrol pemutar memudar; ditutup lewat Oke atau kembali.

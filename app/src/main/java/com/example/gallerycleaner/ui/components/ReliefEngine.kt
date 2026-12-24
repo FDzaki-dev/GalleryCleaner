@@ -12,6 +12,7 @@ import androidx.compose.foundation.interaction.InteractionSource
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.example.gallerycleaner.ui.theme.LocalMaterialStyle
 import com.example.gallerycleaner.ui.theme.MaterialStyle
+import com.example.gallerycleaner.ui.theme.MangroveEdge
 import com.example.gallerycleaner.ui.theme.NeumorphShape
 import com.example.gallerycleaner.ui.theme.PaintedShape
 import androidx.compose.material3.MaterialTheme
@@ -59,7 +60,8 @@ data class ReliefTokens(
     val chip: Shape,
     val depth: Int,
     val bevelWidth: Float,
-    val frame: Color = Color.Unspecified
+    val frame: Color = Color.Unspecified,
+    val edge: Brush? = null
 )
 
 private class Ladder(
@@ -80,7 +82,8 @@ private class ReliefProfile(
     val chip: Shape,
     val depth: Int,
     val bevelWidth: Float,
-    val frame: Color = Color.Unspecified
+    val frame: Color = Color.Unspecified,
+    val edge: Brush? = null
 )
 
 private val Glass = ReliefProfile(
@@ -134,6 +137,23 @@ private val Heritage = ReliefProfile(
     frame = Color(0xFFC5A059)
 )
 
+private val Mangrove = ReliefProfile(
+    dark = Ladder(
+        Color(0xFF040B10), Color(0xFF06111A), Color(0xFF06111A), Color(0xE00B1C26),
+        Color(0xFF1F5A60), Color(0xFF193847), Color(0xFF040B10)
+    ),
+    light = Ladder(
+        Color(0xFFA9C4C0), Color(0xFFD6E7E4), Color(0xFFE9F3F1), Color(0xFFF8FCFB),
+        Color(0xFFFFFFFF), Color(0xFFA8CBC4), Color(0xFF8FB3AC)
+    ),
+    card = RoundedCornerShape(16.dp),
+    button = RoundedCornerShape(12.dp),
+    chip = RoundedCornerShape(8.dp),
+    depth = 0,
+    bevelWidth = 0.5f,
+    edge = MangroveEdge
+)
+
 private const val WALL_SHADE = 0.35f
 private const val RIM_TINT = 0.45f
 
@@ -145,7 +165,8 @@ private fun ReliefProfile.tokens(accent: Color, isDark: Boolean): ReliefTokens {
         accentWall = lerp(accent, Color.Black, WALL_SHADE),
         accentRim = lerp(accent, Color.White, RIM_TINT),
         card = card, button = button, chip = chip, depth = depth, bevelWidth = bevelWidth,
-        frame = frame
+        frame = frame,
+        edge = edge
     )
 }
 
@@ -155,6 +176,7 @@ fun reliefTokensFor(style: MaterialStyle, accent: Color, dark: Boolean): ReliefT
         MaterialStyle.CUPERTINO -> Indigo
         MaterialStyle.PAINTED -> Sage
         MaterialStyle.HERITAGE -> Heritage
+        MaterialStyle.MANGROVE -> Mangrove
         MaterialStyle.GLASS, MaterialStyle.SKEUO_LITE -> Glass
     }
     return profile.tokens(accent, dark)
@@ -289,6 +311,8 @@ fun Modifier.reliefRaised(
         }
         if (framed) drawOutline(outline, velvet) else drawOutline(outline, fill)
         paintEdge()
+        val edge = tokens.edge
+        if (!accent && edge != null) drawOutline(outline, edge, style = frameStroke)
         if (framed) {
             drawOutline(outline, tokens.frame, style = frameStroke)
             drawPath(diamonds, tokens.frame)

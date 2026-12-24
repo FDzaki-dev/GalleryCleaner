@@ -194,4 +194,6 @@
     <string name="settings_app_lock_delay_seconds">%1$d detik</string>
     <string name="settings_app_lock_delay_minutes">%1$d menit</string>
     <string name="update_installing">Memasang pembaruan. Snaply akan tertutup setelah selesai.</string>
+    <string name="settings_theme_mangrove_label">Nocturnal Mangrove</string>
+    <string name="settings_theme_mangrove_desc">Biru laut dalam dan hijau bakau, dengan siluet akar dan riak air.</string>
 </resources>

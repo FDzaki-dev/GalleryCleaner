@@ -199,6 +199,7 @@ private fun colorSchemeFor(appTheme: AppTheme, darkTheme: Boolean): ColorScheme 
     AppTheme.INDIGO_NOIR -> if (darkTheme) IndigoNoirDark else IndigoNoirLight
     AppTheme.SAGE_WASH -> if (darkTheme) SageWashDark else SageWashLight
     AppTheme.BURGUNDY -> if (darkTheme) DarkBurgundyScheme else LightBurgundyScheme
+    AppTheme.MANGROVE -> if (darkTheme) MangroveDarkScheme else MangroveLightScheme
 }
 
 /** [appTheme] → [Typography]. Batch80: Amber Reserve now reads its own
@@ -251,7 +252,8 @@ fun GalleryCleanerTheme(
     // material language.
     CompositionLocalProvider(
         LocalMaterialStyle provides materialStyleFor(appTheme),
-        LocalExtendedColors provides if (darkTheme) DarkExtendedColors else LightExtendedColors
+        LocalExtendedColors provides if (darkTheme) DarkExtendedColors else LightExtendedColors,
+        LocalMangroveColors provides if (darkTheme) MangroveDarkColors else MangroveLightColors
     ) {
         MaterialTheme(
             colorScheme = colorSchemeFor(appTheme, darkTheme),
