@@ -3,6 +3,13 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch228 — 2026-12-24 · Info video di pemutar</b></summary>
+
+- Tombol info di baris atas pemutar: status hasil konversi, resolusi, codec, frame rate, bitrate, durasi, ukuran, lokasi.
+
+</details>
+
+<details>
 <summary><b>Batch227 — 2026-12-24 · Konversi permanen ke 1080p</b></summary>
 
 - Video di atas 1080p bisa dikonversi ke 1080p HEVC dan disimpan di Galeri (Movies/Snaply); video asli tetap ada.

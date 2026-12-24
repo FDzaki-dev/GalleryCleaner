@@ -1,5 +1,7 @@
 package com.example.gallerycleaner
 
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.material.icons.filled.Info
 import com.example.gallerycleaner.ui.components.ReliefDialog
 import com.example.gallerycleaner.ui.components.ReliefTextButton
 import com.example.gallerycleaner.ui.components.ReliefIconButton
@@ -362,6 +364,23 @@ internal fun FullscreenViewer(item: MediaItem, onDismiss: () -> Unit) {
                             .background(Color.Black.copy(alpha = 0.45f), RoundedCornerShape(6.dp))
                             .padding(horizontal = 8.dp, vertical = 4.dp)
                     )
+                    Spacer(modifier = Modifier.width(4.dp))
+                    var showVideoInfo by rememberSaveable(item.uri) { mutableStateOf(false) }
+                    Box(
+                        modifier = Modifier.size(48.dp).clip(CircleShape).clickable { showVideoInfo = true },
+                        contentAlignment = Alignment.Center
+                    ) {
+                        Icon(
+                            Icons.Filled.Info,
+                            contentDescription = "Info video",
+                            tint = Color.White,
+                            modifier = Modifier
+                                .size(32.dp)
+                                .background(Color.Black.copy(alpha = 0.45f), CircleShape)
+                                .padding(6.dp)
+                        )
+                    }
+                    if (showVideoInfo) VideoInfoDialog(item = item, onDismiss = { showVideoInfo = false })
                 }
             }
         } else {
@@ -1359,7 +1378,7 @@ internal fun FileInfoDialog(item: MediaItem, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun FileInfoRow(label: String, value: String) {
+internal fun FileInfoRow(label: String, value: String) {
     Row(modifier = Modifier.padding(vertical = 3.dp)) {
         Text(
             label,
