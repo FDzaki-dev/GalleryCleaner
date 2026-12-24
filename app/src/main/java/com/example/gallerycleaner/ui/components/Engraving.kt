@@ -1,5 +1,6 @@
 package com.example.gallerycleaner.ui.components
 
+import android.util.LruCache
 import androidx.compose.ui.draw.CacheDrawScope
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -14,14 +15,20 @@ import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.example.gallerycleaner.ui.theme.MaterialStyle
 
+private data class CarvingKey(val style: MaterialStyle, val width: Float, val height: Float, val density: Float)
+
+/** Jalur ukiran dipakai ulang antar kartu seukuran. Hanya diakses dari utas utama. */
+private val carvings = LruCache<CarvingKey, Path>(64)
+
 /**
  * Ukiran tipis pada permukaan kartu dan panel: satu garis gelap dan satu garis
  * terang yang bergeser, sehingga terbaca terpahat. Null untuk tombol beraksen
- * dan permukaan yang terlalu kecil. Jalur dihitung sekali per ukuran.
+ * dan permukaan yang terlalu kecil. Jalur dibuat sekali per ukuran lalu disimpan.
  */
 internal fun CacheDrawScope.carvingFor(tokens: ReliefTokens, accent: Boolean): (DrawScope.() -> Unit)? {
     if (accent || size.width < 120.dp.toPx() || size.height < 56.dp.toPx()) return null
-    val path = engraving(tokens.motif, size)
+    val key = CarvingKey(tokens.motif, size.width, size.height, density)
+    val path = carvings[key] ?: engraving(tokens.motif, size).also { carvings.put(key, it) }
     val stroke = Stroke(1.dp.toPx())
     val shift = 1.dp.toPx()
     val groove = tokens.cavity.copy(alpha = 0.8f)

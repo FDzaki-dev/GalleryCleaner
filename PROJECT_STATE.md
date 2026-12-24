@@ -37,8 +37,8 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch232, rekaman pengguna 24-12: info berkas dan pemutar muncul tanpa transisi, kartu polos. `IosModal` (`IosTransition.kt`) dipakai `VideoInfoDialog.kt` dan `FullscreenViewer` (`SwipeScreenCard.kt`). Ukiran per tema di mesin relief (`Engraving.kt` baru, `ReliefEngine.kt`). 5 berkas karena dua permintaan lintas layar dan token relief bertambah `motif`.
-- **STATUS:** `NOT_VERIFIED`. Batch232 tidak dikompilasi. Batch231 terpasang di perangkat (v1.0.342, log 24-12 12:22: tanpa crash di bagian Masalah yang dibaca, janky 0,97%).
-- **BERIKUTNYA:** baca laporan CI Batch232. Di perangkat: geser masuk/keluar info dan pemutar (terutama permukaan video saat bergerak), tombol kembali, putar layar, keterbacaan teks di atas ukiran.
+- **FITUR/BUG:** Batch233, permintaan pengguna: tujuan tanpa urutan memakai cross-dissolve (`DissolveModal`, `dissolveTransition` di `IosTransition.kt`; `MainActivity.kt`, `VideoInfoDialog.kt`, `SwipeScreenCard.kt`); navigasi bertingkat tetap geser iOS. Latar tema dipanggang ke `ImageBitmap` (`ThemeScenery.kt`), komposabelnya terisolasi (`AppCanvas.kt`), jalur ukiran disimpan (`Engraving.kt`). 6 berkas karena kontrak modal berganti nama.
+- **STATUS:** `NOT_VERIFIED`. Batch233 tidak dikompilasi; kelancaran belum diukur.
+- **BERIKUTNYA:** baca laporan CI Batch233. Di perangkat: dissolve info dan penampil (permukaan video mungkin tidak ikut memudar), ganti tema dan putar layar (latar dipanggang ulang sekali), bandingkan waktu bingkai: log Batch231 90th 27 ms, 99th 57 ms; log Batch232 (v1.0.343) 90th 48 ms, 99th 97 ms (sampel lebih kecil, penyebab belum terbukti).
 - **BUG TERBUKA:** `getFrameAtTime: videoFrame is a NULL pointer` (thumbnail video). Video tersendat (penyebab belum diketahui).
 - Riwayat titik lanjut: [arsip](docs/arsip/STATUS_RESUME_SD_BATCH229.md).

@@ -1,47 +1,82 @@
 package com.example.gallerycleaner.ui.components
 
+import android.util.LruCache
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.CacheDrawScope
-import androidx.compose.ui.draw.DrawResult
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Canvas
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
+import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.example.gallerycleaner.ui.theme.MangroveColors
 import com.example.gallerycleaner.ui.theme.MaterialStyle
 
+private data class SceneryKey(
+    val style: MaterialStyle,
+    val tokens: ReliefTokens,
+    val mangrove: MangroveColors,
+    val width: Int,
+    val density: Float
+)
+
+/** Dua entri: potret dan lanskap. Hanya diakses dari utas utama saat menggambar. */
+private val baked = LruCache<SceneryKey, ImageBitmap>(2)
+
 /**
- * Latar tiap tema, dihitung sekali per ukuran layar. Sengaja berkontras rendah
- * agar teks di atasnya tetap terbaca.
+ * Latar tiap tema, dirender sekali ke bitmap lalu cukup disalin. Area yang menyusut
+ * memakai bitmap yang sama, jadi perubahan tinggi tidak memanggang ulang.
+ * Sengaja berkontras rendah agar teks di atasnya tetap terbaca.
  */
 internal fun Modifier.themeScenery(
     style: MaterialStyle,
     tokens: ReliefTokens,
     mangrove: MangroveColors
 ): Modifier = drawWithCache {
-    when (style) {
-        MaterialStyle.MANGROVE -> mangroveScene(tokens, mangrove)
-        MaterialStyle.HERITAGE -> arcadeScene(tokens)
-        MaterialStyle.NEUMORPH -> facetScene(tokens)
-        MaterialStyle.CUPERTINO -> orbitScene(tokens)
-        MaterialStyle.PAINTED -> hillScene(tokens)
-        MaterialStyle.GLASS, MaterialStyle.SKEUO_LITE -> nightScene(tokens)
-    }
+    val width = size.width.toInt()
+    val height = size.height.toInt()
+    if (width <= 0 || height <= 0) return@drawWithCache onDrawBehind {}
+    val key = SceneryKey(style, tokens, mangrove, width, density)
+    val bitmap = baked[key]?.takeIf { it.height >= height } ?: bake(key, height).also { baked.put(key, it) }
+    val target = IntSize(width, height)
+    onDrawBehind { drawImage(bitmap, dstSize = target) }
 }
 
-private fun CacheDrawScope.glow(color: Color, x: Float, y: Float, radius: Float): Brush = Brush.radialGradient(
+private fun CacheDrawScope.bake(key: SceneryKey, height: Int): ImageBitmap {
+    val bitmap = ImageBitmap(key.width, height)
+    val area = Size(key.width.toFloat(), height.toFloat())
+    CanvasDrawScope().draw(this, layoutDirection, Canvas(bitmap), area) {
+        drawRect(key.tokens.canvas)
+        when (key.style) {
+            MaterialStyle.MANGROVE -> mangroveScene(key.tokens, key.mangrove)
+            MaterialStyle.HERITAGE -> arcadeScene(key.tokens)
+            MaterialStyle.NEUMORPH -> facetScene(key.tokens)
+            MaterialStyle.CUPERTINO -> orbitScene(key.tokens)
+            MaterialStyle.PAINTED -> hillScene(key.tokens)
+            MaterialStyle.GLASS, MaterialStyle.SKEUO_LITE -> nightScene(key.tokens)
+        }
+    }
+    bitmap.prepareToDraw()
+    return bitmap
+}
+
+private fun DrawScope.glow(color: Color, x: Float, y: Float, radius: Float): Brush = Brush.radialGradient(
     listOf(color, Color.Transparent),
     center = Offset(size.width * x, size.height * y),
     radius = (size.width * radius).coerceAtLeast(1f)
 )
 
 /** Bukit selebar layar: tepi atas bergelombang, isi sampai dasar. */
-private fun CacheDrawScope.ridge(left: Float, peak: Float, dip: Float, right: Float): Path = Path().apply {
+private fun DrawScope.ridge(left: Float, peak: Float, dip: Float, right: Float): Path = Path().apply {
     val w = size.width
     val h = size.height
     moveTo(0f, h * left)
@@ -53,7 +88,7 @@ private fun CacheDrawScope.ridge(left: Float, peak: Float, dip: Float, right: Fl
 }
 
 /** Bulan, pantulannya, pohon bakau berakar tunjang, air, dan kunang-kunang. */
-private fun CacheDrawScope.mangroveScene(tokens: ReliefTokens, colors: MangroveColors): DrawResult {
+private fun DrawScope.mangroveScene(tokens: ReliefTokens, colors: MangroveColors) {
     val w = size.width
     val h = size.height
     val water = Brush.verticalGradient(listOf(colors.waterTop, colors.waterBottom, colors.waterTop))
@@ -91,21 +126,19 @@ private fun CacheDrawScope.mangroveScene(tokens: ReliefTokens, colors: MangroveC
     val thin = Stroke(width = 1.5.dp.toPx(), cap = StrokeCap.Round)
     val leaf = tokens.accent.copy(alpha = 0.14f)
     val wood = tokens.accent.copy(alpha = 0.26f)
-    return onDrawBehind {
-        drawRect(water)
-        drawRect(halo)
-        drawCircle(tokens.accent.copy(alpha = 0.30f), w * 0.085f, moon)
-        drawPath(far, colors.rootSilhouette.copy(alpha = 0.55f))
-        drawPath(crowns, leaf)
-        drawPath(trunks, wood, style = trunkStroke)
-        drawRect(colors.rootSilhouette.copy(alpha = 0.6f), Offset(0f, shore), size.copy(height = h - shore))
-        drawPath(ripples, wood, style = thin)
-        fireflies.forEach { drawCircle(tokens.accent.copy(alpha = 0.45f), 1.8.dp.toPx(), it) }
-    }
+    drawRect(water)
+    drawRect(halo)
+    drawCircle(tokens.accent.copy(alpha = 0.30f), w * 0.085f, moon)
+    drawPath(far, colors.rootSilhouette.copy(alpha = 0.55f))
+    drawPath(crowns, leaf)
+    drawPath(trunks, wood, style = trunkStroke)
+    drawRect(colors.rootSilhouette.copy(alpha = 0.6f), Offset(0f, shore), size.copy(height = h - shore))
+    drawPath(ripples, wood, style = thin)
+    fireflies.forEach { drawCircle(tokens.accent.copy(alpha = 0.45f), 1.8.dp.toPx(), it) }
 }
 
 /** Old Money: deret lengkung klasik berbingkai ganda dan wajik emas. */
-private fun CacheDrawScope.arcadeScene(tokens: ReliefTokens): DrawResult {
+private fun DrawScope.arcadeScene(tokens: ReliefTokens) {
     val w = size.width
     val h = size.height
     val halo = glow(tokens.bevel.copy(alpha = 0.12f), 0.5f, 0.62f, 0.9f)
@@ -137,15 +170,13 @@ private fun CacheDrawScope.arcadeScene(tokens: ReliefTokens): DrawResult {
         }
     }
     val stroke = Stroke(1.dp.toPx())
-    return onDrawBehind {
-        drawRect(halo)
-        drawPath(gems, tokens.bevel.copy(alpha = 0.14f))
-        drawPath(arches, tokens.bevel.copy(alpha = 0.28f), style = stroke)
-    }
+    drawRect(halo)
+    drawPath(gems, tokens.bevel.copy(alpha = 0.14f))
+    drawPath(arches, tokens.bevel.copy(alpha = 0.28f), style = stroke)
 }
 
 /** Amber Reserve: bidang potong bersudut dan garis miring berjenjang. */
-private fun CacheDrawScope.facetScene(tokens: ReliefTokens): DrawResult {
+private fun DrawScope.facetScene(tokens: ReliefTokens) {
     val w = size.width
     val h = size.height
     val halo = glow(tokens.accent.copy(alpha = 0.14f), 0.85f, 0.55f, 0.8f)
@@ -167,19 +198,17 @@ private fun CacheDrawScope.facetScene(tokens: ReliefTokens): DrawResult {
         lines.lineTo(w, y - h * 0.09f)
     }
     val stroke = Stroke(1.5.dp.toPx())
-    return onDrawBehind {
-        drawRect(halo)
-        drawPath(lines, tokens.bevel.copy(alpha = 0.22f), style = stroke)
-        drawPath(back, tokens.raised.copy(alpha = 0.45f))
-        drawPath(back, tokens.bevel.copy(alpha = 0.30f), style = stroke)
-        drawPath(middle, tokens.rim.copy(alpha = 0.22f))
-        drawPath(front, tokens.accent.copy(alpha = 0.10f))
-        drawPath(front, tokens.accent.copy(alpha = 0.35f), style = stroke)
-    }
+    drawRect(halo)
+    drawPath(lines, tokens.bevel.copy(alpha = 0.22f), style = stroke)
+    drawPath(back, tokens.raised.copy(alpha = 0.45f))
+    drawPath(back, tokens.bevel.copy(alpha = 0.30f), style = stroke)
+    drawPath(middle, tokens.rim.copy(alpha = 0.22f))
+    drawPath(front, tokens.accent.copy(alpha = 0.10f))
+    drawPath(front, tokens.accent.copy(alpha = 0.35f), style = stroke)
 }
 
 /** Indigo Noir: orbit konsentris tipis dengan beberapa benda kecil. */
-private fun CacheDrawScope.orbitScene(tokens: ReliefTokens): DrawResult {
+private fun DrawScope.orbitScene(tokens: ReliefTokens) {
     val w = size.width
     val h = size.height
     val center = Offset(w * 0.82f, h * 0.74f)
@@ -189,16 +218,14 @@ private fun CacheDrawScope.orbitScene(tokens: ReliefTokens): DrawResult {
     val bodies = listOf(-0.8f to -0.6f, -0.96f to 0.28f, -0.28f to -0.96f, -0.6f to -0.8f)
         .mapIndexed { i, (x, y) -> center + Offset(x, y) * rings[i + 1] }
     val stroke = Stroke(1.dp.toPx())
-    return onDrawBehind {
-        drawRect(halo)
-        rings.forEach { drawCircle(tokens.bevel.copy(alpha = 0.30f), it, center, style = stroke) }
-        drawCircle(tokens.accent.copy(alpha = 0.28f), w * 0.09f, center)
-        bodies.forEach { drawCircle(tokens.accent.copy(alpha = 0.45f), 4.dp.toPx(), it) }
-    }
+    drawRect(halo)
+    rings.forEach { drawCircle(tokens.bevel.copy(alpha = 0.30f), it, center, style = stroke) }
+    drawCircle(tokens.accent.copy(alpha = 0.28f), w * 0.09f, center)
+    bodies.forEach { drawCircle(tokens.accent.copy(alpha = 0.45f), 4.dp.toPx(), it) }
 }
 
 /** Sage Wash: tiga lapis bukit dengan matahari terakota. */
-private fun CacheDrawScope.hillScene(tokens: ReliefTokens): DrawResult {
+private fun DrawScope.hillScene(tokens: ReliefTokens) {
     val w = size.width
     val h = size.height
     val sun = Offset(w * 0.74f, h * 0.48f)
@@ -206,17 +233,15 @@ private fun CacheDrawScope.hillScene(tokens: ReliefTokens): DrawResult {
     val back = ridge(0.62f, 0.50f, 0.70f, 0.56f)
     val middle = ridge(0.68f, 0.78f, 0.62f, 0.74f)
     val front = ridge(0.86f, 0.76f, 0.92f, 0.82f)
-    return onDrawBehind {
-        drawRect(halo)
-        drawCircle(tokens.rim.copy(alpha = 0.55f), w * 0.11f, sun)
-        drawPath(back, tokens.accent.copy(alpha = 0.10f))
-        drawPath(middle, tokens.accent.copy(alpha = 0.14f))
-        drawPath(front, tokens.rim.copy(alpha = 0.24f))
-    }
+    drawRect(halo)
+    drawCircle(tokens.rim.copy(alpha = 0.55f), w * 0.11f, sun)
+    drawPath(back, tokens.accent.copy(alpha = 0.10f))
+    drawPath(middle, tokens.accent.copy(alpha = 0.14f))
+    drawPath(front, tokens.rim.copy(alpha = 0.24f))
 }
 
 /** Signature: langit malam berbintang, bulan, dan pegunungan berlapis. */
-private fun CacheDrawScope.nightScene(tokens: ReliefTokens): DrawResult {
+private fun DrawScope.nightScene(tokens: ReliefTokens) {
     val w = size.width
     val h = size.height
     val halo = glow(tokens.bevel.copy(alpha = 0.18f), 0.22f, 0.46f, 0.7f)
@@ -225,14 +250,12 @@ private fun CacheDrawScope.nightScene(tokens: ReliefTokens): DrawResult {
     val front = ridge(0.82f, 0.88f, 0.72f, 0.80f)
     val stars = List(36) { Offset(w * ((it * 53 + 7) % 101) / 101f, h * (0.12f + ((it * 31) % 53) / 100f)) }
     val stroke = Stroke(1.dp.toPx())
-    return onDrawBehind {
-        drawRect(halo)
-        stars.forEachIndexed { i, star ->
-            drawCircle(tokens.bevel.copy(alpha = 0.45f), (1 + i % 3 / 2f).dp.toPx(), star)
-        }
-        drawCircle(tokens.bevel.copy(alpha = 0.28f), w * 0.08f, moon)
-        drawPath(back, tokens.raised.copy(alpha = 0.55f))
-        drawPath(back, tokens.bevel.copy(alpha = 0.30f), style = stroke)
-        drawPath(front, tokens.rim.copy(alpha = 0.32f))
+    drawRect(halo)
+    stars.forEachIndexed { i, star ->
+        drawCircle(tokens.bevel.copy(alpha = 0.45f), (1 + i % 3 / 2f).dp.toPx(), star)
     }
+    drawCircle(tokens.bevel.copy(alpha = 0.28f), w * 0.08f, moon)
+    drawPath(back, tokens.raised.copy(alpha = 0.55f))
+    drawPath(back, tokens.bevel.copy(alpha = 0.30f), style = stroke)
+    drawPath(front, tokens.rim.copy(alpha = 0.32f))
 }

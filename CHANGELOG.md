@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch233 — 2026-12-24 · Cross-dissolve dan latar dipanggang</b></summary>
+
+- Info berkas, penampil foto/video, serta layar izin dan perkenalan kini berganti dengan cross-dissolve.
+- Latar tema dirender sekali ke gambar lalu dipakai ulang; ukiran kartu tidak dibuat ulang untuk ukuran yang sama.
+
+</details>
+
+<details>
 <summary><b>Batch232 — 2026-12-24 · Transisi ala iOS dan ukiran kartu</b></summary>
 
 - Halaman info berkas dan penampil foto/video kini naik saat dibuka dan turun saat ditutup.

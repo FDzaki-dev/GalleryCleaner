@@ -5,6 +5,7 @@ import com.example.gallerycleaner.ui.components.ReliefDialog
 import com.example.gallerycleaner.ui.components.ReliefButton
 import com.example.gallerycleaner.ui.components.IosPage
 import com.example.gallerycleaner.ui.components.iosTransition
+import com.example.gallerycleaner.ui.components.dissolveTransition
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.compose.runtime.mutableFloatStateOf
 import android.Manifest
@@ -1190,7 +1191,13 @@ fun AppRoot(
             targetState = currentScreen,
             transitionSpec = {
                 val target = screenDepth(targetState)
-                iosTransition(forward = target >= screenDepth(initialState), depth = target)
+                val from = screenDepth(initialState)
+                // Layar gerbang (izin, perkenalan) tidak punya urutan dengan Beranda.
+                if (minOf(from, target) < screenDepth(Screen.Home)) {
+                    dissolveTransition()
+                } else {
+                    iosTransition(forward = target >= from, depth = target)
+                }
             },
             label = "screen-transition"
         ) { screen ->

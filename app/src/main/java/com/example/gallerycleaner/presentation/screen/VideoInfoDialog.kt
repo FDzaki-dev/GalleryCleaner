@@ -51,8 +51,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
+import com.example.gallerycleaner.ui.components.DissolveModal
 import com.example.gallerycleaner.ui.components.AppCanvas
-import com.example.gallerycleaner.ui.components.IosModal
 import com.example.gallerycleaner.ui.components.ReliefButton
 import com.example.gallerycleaner.ui.components.ReliefIconButton
 import com.example.gallerycleaner.ui.components.reliefRecessed
@@ -144,7 +144,7 @@ private fun MediaInfoSheet(
         val millis = item.dateTakenMillis.takeIf { it > 0 } ?: item.dateModifiedMillis
         SimpleDateFormat("d MMM yyyy, HH:mm", Locale.forLanguageTag("id-ID")).format(Date(millis))
     }
-    IosModal(onDismiss, Modifier.zIndex(1f).fillMaxSize()) { close ->
+    DissolveModal(onDismiss, Modifier.zIndex(1f).fillMaxSize()) { close ->
         AppCanvas(Modifier.fillMaxSize()) {
             Column(
                 modifier = Modifier

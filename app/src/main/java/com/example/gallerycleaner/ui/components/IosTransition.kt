@@ -4,14 +4,13 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -29,6 +28,8 @@ private val IosEasing = CubicBezierEasing(0.32f, 0.72f, 0f, 1f)
 private const val DURATION_MS = 350
 private const val PARALLAX = 0.3f
 private const val DIMMED = 0.7f
+private const val DISSOLVE_MS = 300
+private val dissolve = tween<Float>(DISSOLVE_MS, easing = FastOutSlowInEasing)
 
 /** Dorong/tarik ala iOS. [depth] tujuan menentukan lapisan: yang lebih dalam selalu di atas. */
 fun iosTransition(forward: Boolean, depth: Int): ContentTransform {
@@ -56,12 +57,16 @@ fun IosPage(content: @Composable () -> Unit) {
     }
 }
 
+/** Cross-dissolve untuk tujuan tanpa hubungan urutan: hanya alpha lapisan yang berubah. */
+fun dissolveTransition(): ContentTransform =
+    ContentTransform(fadeIn(dissolve), fadeOut(dissolve), sizeTransform = null)
+
 /**
- * Halaman yang naik dari bawah dan turun saat ditutup, seperti lembar modal iOS.
+ * Halaman modal yang larut masuk dan keluar (cross-dissolve).
  * Semua jalur tutup harus memanggil `close`; [onDismiss] dipanggil setelah animasi selesai.
  */
 @Composable
-fun IosModal(onDismiss: () -> Unit, modifier: Modifier = Modifier, content: @Composable (close: () -> Unit) -> Unit) {
+fun DissolveModal(onDismiss: () -> Unit, modifier: Modifier = Modifier, content: @Composable (close: () -> Unit) -> Unit) {
     // Setelah layar diputar, halaman yang sudah terbuka tidak masuk ulang.
     var entered by rememberSaveable { mutableStateOf(false) }
     val state = remember { MutableTransitionState(entered).apply { targetState = true } }
@@ -72,12 +77,11 @@ fun IosModal(onDismiss: () -> Unit, modifier: Modifier = Modifier, content: @Com
         if (state.isIdle && !state.currentState && !state.targetState) latest()
     }
     BackHandler(onBack = close)
-    val slide = tween<IntOffset>(DURATION_MS, easing = IosEasing)
     AnimatedVisibility(
         visibleState = state,
         modifier = modifier,
-        enter = slideInVertically(slide) { it },
-        exit = slideOutVertically(slide) { it }
+        enter = fadeIn(dissolve),
+        exit = fadeOut(dissolve)
     ) {
         content(close)
     }
