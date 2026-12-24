@@ -37,8 +37,8 @@
 
 ## [RESUME POINT]
 
-- **FITUR/BUG:** Batch231, rekaman pengguna 24-12: lembar info muncul setengah, melompat saat metadata terbaca, dan terpotong di bawah. Kini halaman penuh di jendela yang sama (`VideoInfoDialog.kt`), metadata dibaca sejak video dibuka (`SwipeScreenCard.kt`). Ruang kosong semua tema: latar statis per gaya (`ThemeScenery.kt` baru, `AppCanvas.kt`, `MangroveTheme.kt`). 5 berkas karena kontrak `VideoInfoDialog` berubah dan permintaan mencakup semua tema.
-- **STATUS:** `NOT_VERIFIED`. Batch230 dan Batch231: laporan CI belum dibaca; Batch231 tidak dikompilasi.
-- **BERIKUTNYA:** baca laporan CI Batch231. Di perangkat: halaman info (foto, video, tombol kembali), keterbacaan teks di atas latar tiap tema mode Gelap dan Terang, kelancaran geser halaman.
+- **FITUR/BUG:** Batch232, rekaman pengguna 24-12: info berkas dan pemutar muncul tanpa transisi, kartu polos. `IosModal` (`IosTransition.kt`) dipakai `VideoInfoDialog.kt` dan `FullscreenViewer` (`SwipeScreenCard.kt`). Ukiran per tema di mesin relief (`Engraving.kt` baru, `ReliefEngine.kt`). 5 berkas karena dua permintaan lintas layar dan token relief bertambah `motif`.
+- **STATUS:** `NOT_VERIFIED`. Batch232 tidak dikompilasi. Batch231 terpasang di perangkat (v1.0.342, log 24-12 12:22: tanpa crash di bagian Masalah yang dibaca, janky 0,97%).
+- **BERIKUTNYA:** baca laporan CI Batch232. Di perangkat: geser masuk/keluar info dan pemutar (terutama permukaan video saat bergerak), tombol kembali, putar layar, keterbacaan teks di atas ukiran.
 - **BUG TERBUKA:** `getFrameAtTime: videoFrame is a NULL pointer` (thumbnail video). Video tersendat (penyebab belum diketahui).
 - Riwayat titik lanjut: [arsip](docs/arsip/STATUS_RESUME_SD_BATCH229.md).

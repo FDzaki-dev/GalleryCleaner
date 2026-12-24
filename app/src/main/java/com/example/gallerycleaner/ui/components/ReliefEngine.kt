@@ -61,7 +61,8 @@ data class ReliefTokens(
     val depth: Int,
     val bevelWidth: Float,
     val frame: Color = Color.Unspecified,
-    val edge: Brush? = null
+    val edge: Brush? = null,
+    val motif: MaterialStyle = MaterialStyle.GLASS
 )
 
 private class Ladder(
@@ -179,7 +180,7 @@ fun reliefTokensFor(style: MaterialStyle, accent: Color, dark: Boolean): ReliefT
         MaterialStyle.MANGROVE -> Mangrove
         MaterialStyle.GLASS, MaterialStyle.SKEUO_LITE -> Glass
     }
-    return profile.tokens(accent, dark)
+    return profile.tokens(accent, dark).copy(motif = style)
 }
 
 fun ReliefTokens.withAccent(color: Color): ReliefTokens = copy(
@@ -305,12 +306,14 @@ fun Modifier.reliefRaised(
         ),
         endY = size.height
     )
+    val carving = carvingFor(tokens, accent)
     onDrawBehind {
         for (i in depth downTo 1) {
             translate(i * step, i * step) { drawOutline(outline, if (i == depth) tokens.rim else wall) }
         }
         if (framed) drawOutline(outline, velvet) else drawOutline(outline, fill)
         paintEdge()
+        carving?.invoke(this)
         val edge = tokens.edge
         if (!accent && edge != null) drawOutline(outline, edge, style = frameStroke)
         if (framed) {
@@ -336,10 +339,12 @@ fun Modifier.reliefRecessed(
     val dark = if (accent) tokens.accentWall else tokens.cavity
     val light = if (accent) tokens.accentRim else tokens.rim
     val paintEdge = edgePainter(outline, splitLight(dark, light, size), (tokens.bevelWidth * 2 + 0.5f).dp.toPx())
+    val carving = carvingFor(tokens, accent)
     onDrawBehind {
         drawOutline(outline, fill)
         drawPath(shadow, dark)
         paintEdge()
+        carving?.invoke(this)
     }
 }
 

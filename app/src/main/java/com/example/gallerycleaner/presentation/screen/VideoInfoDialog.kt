@@ -12,7 +12,6 @@ import android.net.Uri
 import android.os.Build
 import android.util.Log
 import android.widget.Toast
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -53,6 +52,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import com.example.gallerycleaner.ui.components.AppCanvas
+import com.example.gallerycleaner.ui.components.IosModal
 import com.example.gallerycleaner.ui.components.ReliefButton
 import com.example.gallerycleaner.ui.components.ReliefIconButton
 import com.example.gallerycleaner.ui.components.reliefRecessed
@@ -144,66 +144,67 @@ private fun MediaInfoSheet(
         val millis = item.dateTakenMillis.takeIf { it > 0 } ?: item.dateModifiedMillis
         SimpleDateFormat("d MMM yyyy, HH:mm", Locale.forLanguageTag("id-ID")).format(Date(millis))
     }
-    BackHandler(onBack = onDismiss)
-    AppCanvas(Modifier.zIndex(1f).fillMaxSize()) {
-        Column(
-            modifier = Modifier
-                .statusBarsPadding()
-                .navigationBarsPadding()
-                .verticalScroll(rememberScrollState())
-                .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
-            verticalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                ReliefIconButton(onClick = onDismiss) {
-                    Icon(Icons.Filled.Close, contentDescription = "Tutup info")
+    IosModal(onDismiss, Modifier.zIndex(1f).fillMaxSize()) { close ->
+        AppCanvas(Modifier.fillMaxSize()) {
+            Column(
+                modifier = Modifier
+                    .statusBarsPadding()
+                    .navigationBarsPadding()
+                    .verticalScroll(rememberScrollState())
+                    .padding(start = 20.dp, end = 20.dp, top = 8.dp, bottom = 24.dp),
+                verticalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    ReliefIconButton(onClick = close) {
+                        Icon(Icons.Filled.Close, contentDescription = "Tutup info")
+                    }
+                    Column(Modifier.weight(1f).padding(start = 8.dp)) {
+                        Text(item.displayName, style = MaterialTheme.typography.titleMedium)
+                        Text(
+                            "$status, $date",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    }
                 }
-                Column(Modifier.weight(1f).padding(start = 8.dp)) {
-                    Text(item.displayName, style = MaterialTheme.typography.titleMedium)
-                    Text(
-                        "$status, $date",
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                stats.chunked(2).forEach { pair ->
+                    Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        pair.forEach { (label, value) -> StatTile(label, value, Modifier.weight(1f).fillMaxHeight()) }
+                        if (pair.size == 1) Spacer(Modifier.weight(1f))
+                    }
                 }
+                if (convertedCopy != null) {
+                    SheetAction("Putar versi 1080p", Icons.Filled.PlayArrow, Modifier.fillMaxWidth()) {
+                        open(context, viewIntent(Intent.ACTION_VIEW, convertedCopy, mime))
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SheetAction("Bagikan", Icons.Filled.Share, Modifier.weight(1f)) {
+                        val send = Intent(Intent.ACTION_SEND)
+                            .setType(mime)
+                            .putExtra(Intent.EXTRA_STREAM, item.uri)
+                            .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+                        send.clipData = ClipData.newRawUri(item.displayName, item.uri)
+                        open(context, send)
+                    }
+                    SheetAction("Buka dengan", Icons.AutoMirrored.Filled.OpenInNew, Modifier.weight(1f)) {
+                        open(context, viewIntent(Intent.ACTION_VIEW, item.uri, mime))
+                    }
+                }
+                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    SheetAction("Edit", Icons.Filled.Edit, Modifier.weight(1f)) {
+                        open(context, viewIntent(Intent.ACTION_EDIT, item.uri, mime))
+                    }
+                    SheetAction("Salin info", Icons.Filled.ContentCopy, Modifier.weight(1f)) {
+                        val lines = listOf("Nama" to item.displayName) + stats +
+                            listOf("Tanggal" to date, "Lokasi" to item.relativePath)
+                        copy(context, lines.joinToString("\n") { "${it.first}: ${it.second}" })
+                    }
+                }
+                CopyRow("Nama", item.displayName) { copy(context, item.displayName) }
+                CopyRow("Album", item.bucketName) { copy(context, item.bucketName) }
+                CopyRow("Lokasi", item.relativePath) { copy(context, item.relativePath) }
             }
-            stats.chunked(2).forEach { pair ->
-                Row(Modifier.height(IntrinsicSize.Min), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    pair.forEach { (label, value) -> StatTile(label, value, Modifier.weight(1f).fillMaxHeight()) }
-                    if (pair.size == 1) Spacer(Modifier.weight(1f))
-                }
-            }
-            if (convertedCopy != null) {
-                SheetAction("Putar versi 1080p", Icons.Filled.PlayArrow, Modifier.fillMaxWidth()) {
-                    open(context, viewIntent(Intent.ACTION_VIEW, convertedCopy, mime))
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SheetAction("Bagikan", Icons.Filled.Share, Modifier.weight(1f)) {
-                    val send = Intent(Intent.ACTION_SEND)
-                        .setType(mime)
-                        .putExtra(Intent.EXTRA_STREAM, item.uri)
-                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
-                    send.clipData = ClipData.newRawUri(item.displayName, item.uri)
-                    open(context, send)
-                }
-                SheetAction("Buka dengan", Icons.AutoMirrored.Filled.OpenInNew, Modifier.weight(1f)) {
-                    open(context, viewIntent(Intent.ACTION_VIEW, item.uri, mime))
-                }
-            }
-            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                SheetAction("Edit", Icons.Filled.Edit, Modifier.weight(1f)) {
-                    open(context, viewIntent(Intent.ACTION_EDIT, item.uri, mime))
-                }
-                SheetAction("Salin info", Icons.Filled.ContentCopy, Modifier.weight(1f)) {
-                    val lines = listOf("Nama" to item.displayName) + stats +
-                        listOf("Tanggal" to date, "Lokasi" to item.relativePath)
-                    copy(context, lines.joinToString("\n") { "${it.first}: ${it.second}" })
-                }
-            }
-            CopyRow("Nama", item.displayName) { copy(context, item.displayName) }
-            CopyRow("Album", item.bucketName) { copy(context, item.bucketName) }
-            CopyRow("Lokasi", item.relativePath) { copy(context, item.relativePath) }
         }
     }
 }

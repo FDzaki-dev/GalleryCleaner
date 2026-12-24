@@ -3,6 +3,14 @@
 [⬅️ Beranda](README.md) · [Unduh APK](https://github.com/FDzaki-dev/GalleryCleaner/releases/latest) · [Riwayat lama](docs/arsip/CHANGELOG_SD_BATCH150.md)
 
 <details open>
+<summary><b>Batch232 — 2026-12-24 · Transisi ala iOS dan ukiran kartu</b></summary>
+
+- Halaman info berkas dan penampil foto/video kini naik saat dibuka dan turun saat ditutup.
+- Kartu dan panel di semua tema mendapat ukiran tipis khas tema masing-masing.
+
+</details>
+
+<details>
 <summary><b>Batch231 — 2026-12-24 · Info berkas satu halaman dan latar tiap tema</b></summary>
 
 - Info foto/video kini halaman penuh yang tampil sekaligus lengkap; tidak lagi mengembang atau terpotong di bawah.

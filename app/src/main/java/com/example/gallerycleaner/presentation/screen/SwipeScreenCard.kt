@@ -2,6 +2,7 @@ package com.example.gallerycleaner
 
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.material.icons.filled.Info
+import com.example.gallerycleaner.ui.components.IosModal
 import com.example.gallerycleaner.ui.components.ReliefIconButton
 import com.example.gallerycleaner.ui.components.ReliefSlider
 import com.example.gallerycleaner.ui.components.ReliefSpinner
@@ -257,6 +258,11 @@ private tailrec fun Context.findActivity(): Activity? = when (this) {
 // like it does for the rest of the app. No windowInsetsPadding needed here.
 @Composable
 internal fun FullscreenViewer(item: MediaItem, onDismiss: () -> Unit) {
+    IosModal(onDismiss, Modifier.fillMaxSize()) { close -> FullscreenContent(item, close) }
+}
+
+@Composable
+private fun FullscreenContent(item: MediaItem, onDismiss: () -> Unit) {
     BackHandler(onBack = onDismiss)
     // [Batch134] Hoisted up from VideoPlayerSurface (was private/internal to
     // it, remember(uri)-keyed) so the SAME auto-hide state/timer that

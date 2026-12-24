@@ -1,14 +1,26 @@
 package com.example.gallerycleaner.ui.components
 
+import androidx.activity.compose.BackHandler
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.core.CubicBezierEasing
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
+import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.IntOffset
@@ -41,5 +53,32 @@ fun iosTransition(forward: Boolean, depth: Int): ContentTransform {
 fun IosPage(content: @Composable () -> Unit) {
     AppCanvas(Modifier.fillMaxSize().graphicsLayer {}) {
         content()
+    }
+}
+
+/**
+ * Halaman yang naik dari bawah dan turun saat ditutup, seperti lembar modal iOS.
+ * Semua jalur tutup harus memanggil `close`; [onDismiss] dipanggil setelah animasi selesai.
+ */
+@Composable
+fun IosModal(onDismiss: () -> Unit, modifier: Modifier = Modifier, content: @Composable (close: () -> Unit) -> Unit) {
+    // Setelah layar diputar, halaman yang sudah terbuka tidak masuk ulang.
+    var entered by rememberSaveable { mutableStateOf(false) }
+    val state = remember { MutableTransitionState(entered).apply { targetState = true } }
+    val close: () -> Unit = remember(state) { { state.targetState = false } }
+    val latest by rememberUpdatedState(onDismiss)
+    LaunchedEffect(Unit) { entered = true }
+    LaunchedEffect(state.isIdle, state.currentState) {
+        if (state.isIdle && !state.currentState && !state.targetState) latest()
+    }
+    BackHandler(onBack = close)
+    val slide = tween<IntOffset>(DURATION_MS, easing = IosEasing)
+    AnimatedVisibility(
+        visibleState = state,
+        modifier = modifier,
+        enter = slideInVertically(slide) { it },
+        exit = slideOutVertically(slide) { it }
+    ) {
+        content(close)
     }
 }
